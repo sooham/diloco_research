@@ -21,4 +21,4 @@ Define the precise subnetwork assignment, local training and synchronization rul
 
 Start from the user-confirmed question in [AGENTS.md](../AGENTS.md). Do not substitute a specialized scheduling or fault-tolerance project for the basic OSP + DiLoCo feasibility question.
 
-Phase 2 design is complete and reviewed: see the [overview](phase2/README.md), [protocol](phase2/PROTOCOL.md), [experiment contract](phase2/EXPERIMENTS.md), and [review](phase2/REVIEW.md). Numeric screening thresholds and local work caps in that contract are design defaults, not additional user answers. Phase 3 has not started; no implementation or experiments have begun.
+Phase 2 design is complete and reviewed: see the [overview](phase2/README.md), [protocol](phase2/PROTOCOL.md), [experiment contract](phase2/EXPERIMENTS.md), and [review](phase2/REVIEW.md). Numeric screening thresholds and local work caps in that contract are design defaults, not additional user answers. This was the status at Phase 2 completion. For implementation progress and subsequent evidence, use [the current roadmap](../PROJECT_PHASES.md).
