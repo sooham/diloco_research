@@ -1,0 +1,117 @@
+{
+  "concurrent_probes": "Both resource-censored by OS pressure during profiling; no retry or complete concurrent memory claim. Normal pressure and child cleanup confirmed before test gate.",
+  "freeze_sha256": "8a99212dc57cb1b46e107080b1ff5b842cd13b2febd1c7a209bef9b66f61324f",
+  "reviewer": "parent agent",
+  "selected_endpoints": [
+    {
+      "checkpoint": ".phase5/runs/21-lm-confirmation-O-s1/checkpoint-2048",
+      "id": "21-lm-confirmation-O-s1",
+      "state_hash": "f86dff8580756651d1479a69f56ea9104ffc14ca9cc76e2e265de9bd385e865c",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/22-lm-confirmation-D8-s1/checkpoint-2048",
+      "id": "22-lm-confirmation-D8-s1",
+      "state_hash": "9ec065541daa8414e4f73cf0cfa01e3cdbbc17aec335f2c7465c82cad6324e23",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/23-lm-confirmation-D32-s1/checkpoint-2048",
+      "id": "23-lm-confirmation-D32-s1",
+      "state_hash": "34c79e2e268d4eeeebd5307a238fe76d8b005d0e90c47feb8e5fcf703fd2a23c",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/24-lm-confirmation-C8-s1/checkpoint-2048",
+      "id": "24-lm-confirmation-C8-s1",
+      "state_hash": "cdbce40851bf72f1434b7f013a7d4dfaf3edbc476b7db8db0cb0a7a421bfa53e",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/25-lm-confirmation-C32-s1/checkpoint-2048",
+      "id": "25-lm-confirmation-C32-s1",
+      "state_hash": "491768528091790b43f2a7fc04586b35f0e7555eb51d2fe15998a92b6c38bfb9",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/26-lm-confirmation-R-s1/checkpoint-2048",
+      "id": "26-lm-confirmation-R-s1",
+      "state_hash": "d31dcc1cb89974dca5e40d9d0491e06f826db7f7cbe7bed6816fbfd6b67350a8",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/27-lm-confirmation-D32-s2/checkpoint-2048",
+      "id": "27-lm-confirmation-D32-s2",
+      "state_hash": "42accc8bf0a9a094cc4e2ae7e1dfbdb5a546eeb5bc99ae3ba0cf737219bd5b1c",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/28-lm-confirmation-C8-s2/checkpoint-2048",
+      "id": "28-lm-confirmation-C8-s2",
+      "state_hash": "3b3c640b2c17f25442a7ec35b6a67205986c706ebe8ecb81bca319bd21c32698",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/29-lm-confirmation-C32-s2/checkpoint-2048",
+      "id": "29-lm-confirmation-C32-s2",
+      "state_hash": "5a60d8b9652180504db54bc64f21e43878af639a2389ab0869b57ecc69af884b",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/30-lm-confirmation-O-s2/checkpoint-2048",
+      "id": "30-lm-confirmation-O-s2",
+      "state_hash": "f72e0ccd2703042cde8c3a76293419d20c685a796f92176f043261bd7e12ac4f",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/31-lm-confirmation-D8-s2/checkpoint-2048",
+      "id": "31-lm-confirmation-D8-s2",
+      "state_hash": "2eb47d78dfee7d43a4d8782190b04d5cdf92f9b4073fceb526a6ccbaeef24db4",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/32-lm-confirmation-C32-s3/checkpoint-2048",
+      "id": "32-lm-confirmation-C32-s3",
+      "state_hash": "9f3b2cd9765e07aaed4bd56cd426efb3a00b3d6d408c571a674da151411a29fe",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/33-lm-confirmation-O-s3/checkpoint-2048",
+      "id": "33-lm-confirmation-O-s3",
+      "state_hash": "ce3c1f193e82bbd29ba9fa55caf582224053ab3563a52d208f4c7704164b3877",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/34-lm-confirmation-D8-s3/checkpoint-2048",
+      "id": "34-lm-confirmation-D8-s3",
+      "state_hash": "97dcfab41df9a2f90d4c9dada735673cabc3240f512e2954bea2470473b901ca",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/35-lm-confirmation-D32-s3/checkpoint-2048",
+      "id": "35-lm-confirmation-D32-s3",
+      "state_hash": "1b48f0fa0c119ba885a1996565f5bb2226cb456d9472d3c5470091c9258aaf49",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/36-lm-confirmation-C8-s3/checkpoint-2048",
+      "id": "36-lm-confirmation-C8-s3",
+      "state_hash": "0f0d1edd317fd528712ad8c536e229ea3267af86a485acab8dbe9b44844fe2f1",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/37-lm-ablation-C1-s1/checkpoint-2048",
+      "id": "37-lm-ablation-C1-s1",
+      "state_hash": "2c81a86fd94db10b44907dafebbf92f1ae103d19fa823ac87a936ff97e8a3010",
+      "step": 2048
+    },
+    {
+      "checkpoint": ".phase5/runs/38-lm-ablation-A32-s1/checkpoint-2048",
+      "id": "38-lm-ablation-A32-s1",
+      "state_hash": "01f490101af44f2a79429dfd5fad6f51ab89a49c635ca3dd06f7238b71376f32",
+      "step": 2048
+    }
+  ],
+  "status": "approved for once-only official test",
+  "unix": 1793690100.939944
+}
