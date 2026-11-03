@@ -102,6 +102,19 @@ def reconcile(attempt_id):
             pass
         else:
             raise ValueError('recorded process is still alive')
+        if attempt.get('phase') == 5:
+            # The last live sender counters/partial round cannot be reconstructed
+            # after SIGKILL. Fail closed and consume the remaining step allowance.
+            attempt.update(status='failed', reason='hard interruption: incomplete IPC accounting; full attempt step cap charged; cannot resume',
+                           elapsed_seconds=attempt.get('previous_elapsed_seconds', 0)+time.time()-attempt['started_unix'],
+                           consumed_steps=attempt['steps'])
+            report_path = ROOT / 'research/phase5/results' / (attempt_id+'.json')
+            if report_path.exists():
+                report = json.loads(report_path.read_text())
+                report.update({k: attempt[k] for k in ('status', 'reason', 'elapsed_seconds', 'consumed_steps')})
+                report['accounting_complete'] = False
+                report_path.write_text(json.dumps(report, indent=2, sort_keys=True)+'\n')
+            return dict(attempt)
         path = ROOT / '.phase4/runs' / attempt_id / 'steps.jsonl'
         rows = [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
         consumed = len(rows)

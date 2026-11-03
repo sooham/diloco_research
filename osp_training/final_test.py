@@ -1,0 +1,63 @@
+"""One official test evaluation of each preselected final checkpoint."""
+import argparse
+import json
+import time
+import torch
+from .budget import ROOT, finish, open_session
+from .data import prepare_test
+from .engine import provenance
+from .phase5 import communication, write
+from .processes import ProcessTraining
+from .resources import Monitor
+from .study import DIRECTORY
+
+
+def evaluate(attempt_id):
+    path = DIRECTORY/'results'/f'{attempt_id}.json'
+    report = json.loads(path.read_text()); cfg = report['config']
+    frozen = json.loads((DIRECTORY/'freeze.json').read_text())
+    if frozen['runtime_source'] != provenance() or report['runtime_source'] != provenance(): raise ValueError('test source/runtime differs from freeze/checkpoint')
+    if cfg['stage'] not in ('confirmation', 'ablation', 'diagnosis'): raise ValueError('not a selected final evaluation arm')
+    if report.get('test_status'): raise ValueError('test already attempted; no metric-based repeats')
+    if report['status'] not in ('complete', 'censored') or 'last_checkpoint' not in report: raise ValueError('no selected complete boundary')
+    if report['status'] == 'complete' and report['last_checkpoint']['step'] != 2048: raise ValueError('wrong selected endpoint')
+    test_manifest = json.loads((ROOT/'.phase5/data/test_manifest.json').read_text())
+    from hashlib import sha256
+    if test_manifest['freeze_sha256'] != sha256((DIRECTORY/'freeze.json').read_bytes()).hexdigest(): raise ValueError('test prepared for different freeze')
+    report['test_status'] = 'running'; write(path, report)
+    original_elapsed = report['elapsed_seconds']; start = time.monotonic()-original_elapsed
+    report['training_attempt_elapsed_seconds'] = original_elapsed
+    monitor = Monitor(start); train = None
+    try:
+        train = ProcessTraining('lm', cfg['arm'], cfg['seed'], cfg['lr'], cfg['coverage'], run_id=attempt_id+'-test',
+                                data_root=ROOT/'.phase4/data', checkpoint=ROOT/report['last_checkpoint']['path'], on_spawn=monitor.add)
+        if train.step != report['last_checkpoint']['step'] or train.state_hash() != report['last_checkpoint']['state_hash']: raise ValueError('selected checkpoint differs')
+        result = train.evaluate('test'); inspection = train.inspect(); train.close()
+        result.update(communication=communication(train, inspection), test_manifest=test_manifest,
+                      complete_endpoint=train.step == 2048, elapsed_seconds_including_restart=time.monotonic()-start-original_elapsed,
+                      estimated_forward_flops=result['target_count']*(6*(8*128**2+4*128*512+4*128*128)+2*128*256))
+        report['test'] = result; report['test_status'] = 'complete'
+    except BaseException as exc:
+        report['test_status'], report['test_reason'] = 'failed', type(exc).__name__+': '+str(exc)
+        if train: train.close(abort=True)
+    finally:
+        try: monitor.close()
+        except BaseException as exc: report['test_status'], report['test_reason'] = 'failed', type(exc).__name__+': '+str(exc)
+        report['test_resources'] = monitor.samples
+        report['elapsed_seconds'] = time.monotonic()-start
+        report['end_to_end_including_final_test_seconds'] = report['elapsed_seconds']
+        write(path, report); finish(attempt_id, report)
+    return {'id': attempt_id, 'test_status': report['test_status'], 'loss': report.get('test', {}).get('loss'), 'reason': report.get('test_reason')}
+
+
+def main():
+    parser = argparse.ArgumentParser(); parser.add_argument('--prepare', action='store_true'); parser.add_argument('--id')
+    args = parser.parse_args()
+    torch.set_num_threads(2); torch.set_num_interop_threads(1); torch.use_deterministic_algorithms(True); open_session()
+    if args.prepare: result = prepare_test(ROOT/'.phase5/data', DIRECTORY/'freeze.json')
+    elif args.id: result = evaluate(args.id)
+    else: parser.error('--prepare or --id required')
+    print(json.dumps(result), flush=True)
+
+
+if __name__ == '__main__': main()

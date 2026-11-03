@@ -10,5 +10,7 @@ __pycache__/
 node_modules/
 dist/
 .phase4/
+.phase5/
+research/phase5/*.tmp
 research/phase4/ledger.lock
 research/phase4/*.tmp
