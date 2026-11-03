@@ -12,6 +12,8 @@ The specific contribution and novelty remain to be established through literatur
 
 ## Working principles
 
+Future experiment ideas and their priorities are tracked in [EXPERIMENT_BACKLOG.md](EXPERIMENT_BACKLOG.md). The backlog does not authorize runs or bypass the phase gates below.
+
 - Work through the phases sequentially, completing and reviewing each phase before opening the next.
 - Treat each phase as an evidence gate: continue, narrow the scope, revise, or stop based on its results.
 - Rent GPUs only after the research question, protocol, implementation, and experiment pipeline pass local validation.
