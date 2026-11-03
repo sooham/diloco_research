@@ -2,11 +2,13 @@
 
 This separately bounded study asks whether C32, the combined overlapping-subnetwork method synchronizing every 32 local steps, reaches the same full-model quality with less communication than both full-model DiLoCo baselines: D8 synchronizes every 8 steps and D32 every 32. All use four workers. Earlier studies remain unchanged.
 
+All nine allocated runs and nine once-only checkpoint tests are finished. **The primary three-seed comparison is incomplete:** C32 seed 5 was resource-censored by OS memory pressure and was not retried. Seeds 4 and 6 used 50.3% and 58.9% of the cheaper baseline's measured application traffic to the target, with lower observed stopping-model holdout loss. Those two pairs do not replace the required three-seed screen. See [RESULTS.md](RESULTS.md), [analysis.json](analysis.json) and [REVIEW.md](REVIEW.md).
+
 The approved [proposal](PROPOSAL.md) fixes nine fresh runs at seeds 4–6. They share a compute-based learning-rate schedule and observation grid, stop at the first two consecutive observations meeting the original Q, and retain the second-crossing checkpoint. The training cap is twice the original D32 budget; the learning rate reaches its floor at the original budget and stays there. There is no tuning, retry allocation or promise of success.
 
 The new [ledger](ledger.json) allows nine attempts and six active hours including preparation, independent review and final tests. Two-hour per-attempt and 10 GiB resource guards remain. The original forty-attempt ledger is closed and immutable. The official holdout was already examined, so this is a prospective local replication with new seeds on a previously examined corpus and holdout.
 
-Implementation and configuration require parent review before any training. Test access separately requires the parent to select exact stopping checkpoints. See [REVIEW.md](REVIEW.md) for those gates and independent checks.
+Implementation/configuration and exact stopping checkpoints passed separate parent review gates before training and testing respectively. See [REVIEW.md](REVIEW.md) for those gates and independent checks. Runtime source is `8b9614a`, the approved freeze commit is `474cade`, and the test gate is `a9393eb`.
 
 ## Execution and reproduction
 
@@ -39,10 +41,14 @@ After all runs and the parent checkpoint gate:
 .venv/bin/python -m osp_training.targetstudy test --id SELECTED_ID
 .venv/bin/python -m osp_training.targetstudy analyze
 .venv/bin/python research/phase5_target/review_checks.py
+.venv/bin/python research/phase5_target/evidence.py --local --historical
+.phase5/plot-venv/bin/python research/phase5_target/plot_results.py
 .venv/bin/python -m osp_training.targetstudy close
 ```
 
 Test each selected ID only once. Censored/nonattaining checkpoints may be reported but cannot pass the quality safeguard. Always close the active session when work ends; preparation and review time count. The ledger was initialized once from the branch timestamp minus a conservative fifteen-minute preparation allowance and must never be reset.
+
+The completed nine-slot allocation cannot be launched again under this ledger. Plots use the original isolated `.phase5/plot-venv` with [plotting requirements](../phase5/plotting-requirements.txt) and [exact plotting lock](../phase5/plotting.lock); plotting does not change the training environment or run new experiments. The evidence index hashes compact records and verifies large local checkpoints, round logs and exact source snapshots. Historical packages are checked against their retained historical source, never the current runtime. Mutable ledger/interpretation documents are excluded from the index so final review and ledger closure remain possible.
 
 ## Measurement boundaries
 
