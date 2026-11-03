@@ -146,8 +146,8 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 - [x] Phase 3 — Validate the protocol without model training (reviewed synthetic simulator)
 - [x] Phase 4 — Establish tiny-model training baselines (reviewed CPU runs and frozen target)
 - [x] Phase 5 — Integrate and test the proposed mechanism locally
-- [x] Phase 6 — Prepare and freeze the paid experiment package (reviewed local preparation; CUDA gates pending)
-- [ ] Phase 7 — Run a capped GPU pilot
+- [x] Phase 6 — Prepare and freeze the paid experiment package (reviewed preparation; single-GPU gate subsequently passed)
+- [ ] Phase 7 — Run a capped GPU pilot (Stage A passed; four-GPU B/C pending)
 - [ ] Phase 8 — Run the minimum decisive experiments
 - [ ] Phase 9 — Analyze and write
 

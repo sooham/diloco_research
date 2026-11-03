@@ -1,0 +1,91 @@
+{
+  "available_host_memory_bytes": 401126240256,
+  "commands": {
+    "nvidia_smi": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "\n==============NVSMI LOG==============\n\nTimestamp                                 : Tue Nov  3 22:51:27 2026\nDriver Version                            : 565.77\nCUDA Version                              : 12.7\n\nAttached GPUs                             : 1\nGPU 00000000:01:00.0\n    Product Name                          : NVIDIA GeForce RTX 4090\n    Product Brand                         : GeForce\n    Product Architecture                  : Ada Lovelace\n    Display Mode                          : Disabled\n    Display Active                        : Disabled\n    Persistence Mode                      : Enabled\n    Addressing Mode                       : None\n    MIG Mode\n        Current                           : N/A\n        Pending                           : N/A\n    Accounting Mode                       : Disabled\n    Accounting Mode Buffer Size           : 4000\n    Driver Model\n        Current                           : N/A\n        Pending                           : N/A\n    Serial Number                         : N/A\n    GPU UUID                              : GPU-25e28b41-093d-c206-5e42-caaca6401050\n    Minor Number                          : 4\n    VBIOS Version                         : 95.02.3C.40.1B\n    MultiGPU Board                        : No\n    Board ID                              : 0x100\n    Board Part Number                     : N/A\n    GPU Part Number                       : 2684-301-A1\n    FRU Part Number                       : N/A\n    Platform Info\n        RACK Serial Number                : N/A\n        Chassis Physical Slot Number      : N/A\n        Compute Slot Index                : N/A\n        Node Index                        : N/A\n        Peer Type                         : N/A\n        Module Id                         : 1\n    Inforom Version\n        Image Version                     : G002.0000.00.03\n        OEM Object                        : 2.0\n        ECC Object                        : 6.16\n        Power Management Object           : N/A\n    Inforom BBX Object Flush\n        Latest Timestamp                  : N/A\n        Latest Duration                   : N/A\n    GPU Operation Mode\n        Current                           : N/A\n        Pending                           : N/A\n    GPU C2C Mode                          : N/A\n    GPU Virtualization Mode\n        Virtualization Mode               : None\n        Host VGPU Mode                    : N/A\n        vGPU Heterogeneous Mode           : N/A\n    GPU Reset Status\n        Reset Required                    : No\n        Drain and Reset Recommended       : No\n    GPU Recovery Action                   : None\n    GSP Firmware Version                  : 565.77\n    IBMNPU\n        Relaxed Ordering Mode             : N/A\n    PCI\n        Bus                               : 0x01\n        Device                            : 0x00\n        Domain                            : 0x0000\n        Base Classcode                    : 0x3\n        Sub Classcode                     : 0x0\n        Device Id                         : 0x268410DE\n        Bus Id                            : 00000000:01:00.0\n        Sub System Id                     : 0x167519DA\n        GPU Link Info\n            PCIe Generation\n                Max                       : 4\n                Current                   : 4\n                Device Current            : 4\n                Device Max                : 4\n                Host Max                  : 4\n            Link Width\n                Max                       : 16x\n                Current                   : 8x\n        Bridge Chip\n            Type                          : N/A\n            Firmware                      : N/A\n        Replays Since Reset               : 1\n        Replay Number Rollovers           : 0\n        Tx Throughput                     : 400 KB/s\n        Rx Throughput                     : 350 KB/s\n        Atomic Caps Outbound              : N/A\n        Atomic Caps Inbound               : N/A\n    Fan Speed                             : 30 %\n    Performance State                     : P0\n    Clocks Event Reasons\n        Idle                              : Not Active\n        Applications Clocks Setting       : Not Active\n        SW Power Cap                      : Not Active\n        HW Slowdown                       : Not Active\n            HW Thermal Slowdown           : Not Active\n            HW Power Brake Slowdown       : Not Active\n        Sync Boost                        : Not Active\n        SW Thermal Slowdown               : Not Active\n        Display Clock Setting             : Not Active\n    Sparse Operation Mode                 : N/A\n    FB Memory Usage\n        Total                             : 24564 MiB\n        Reserved                          : 457 MiB\n        Used                              : 393 MiB\n        Free                              : 23715 MiB\n    BAR1 Memory Usage\n        Total                             : 256 MiB\n        Used                              : 4 MiB\n        Free                              : 252 MiB\n    Conf Compute Protected Memory Usage\n        Total                             : 0 MiB\n        Used                              : 0 MiB\n        Free                              : 0 MiB\n    Compute Mode                          : Default\n    Utilization\n        Gpu                               : 0 %\n        Memory                            : 0 %\n        Encoder                           : 0 %\n        Decoder                           : 0 %\n        JPEG                              : 0 %\n        OFA                               : 0 %\n    Encoder Stats\n        Active Sessions                   : 0\n        Average FPS                       : 0\n        Average Latency                   : 0\n    FBC Stats\n        Active Sessions                   : 0\n        Average FPS                       : 0\n        Average Latency                   : 0\n    ECC Mode\n        Current                           : Disabled\n        Pending                           : Disabled\n    ECC Errors\n        Volatile\n            SRAM Correctable              : N/A\n            SRAM Uncorrectable Parity     : N/A\n            SRAM Uncorrectable SEC-DED    : N/A\n            DRAM Correctable              : N/A\n            DRAM Uncorrectable            : N/A\n        Aggregate\n            SRAM Correctable              : N/A\n            SRAM Uncorrectable Parity     : N/A\n            SRAM Uncorrectable SEC-DED    : N/A\n            DRAM Correctable              : N/A\n            DRAM Uncorrectable            : N/A\n            SRAM Threshold Exceeded       : N/A\n        Aggregate Uncorrectable SRAM Sources\n            SRAM L2                       : N/A\n            SRAM SM                       : N/A\n            SRAM Microcontroller          : N/A\n            SRAM PCIE                     : N/A\n            SRAM Other                    : N/A\n    Retired Pages\n        Single Bit ECC                    : N/A\n        Double Bit ECC                    : N/A\n        Pending Page Blacklist            : N/A\n    Remapped Rows\n        Correctable Error                 : 0\n        Uncorrectable Error               : 0\n        Pending                           : No\n        Remapping Failure Occurred        : No\n        Bank Remap Availability Histogram\n            Max                           : 192 bank(s)\n            High                          : 0 bank(s)\n            Partial                       : 0 bank(s)\n            Low                           : 0 bank(s)\n            None                          : 0 bank(s)\n    Temperature\n        GPU Current Temp                  : 21 C\n        GPU T.Limit Temp                  : 63 C\n        GPU Shutdown T.Limit Temp         : -7 C\n        GPU Slowdown T.Limit Temp         : -2 C\n        GPU Max Operating T.Limit Temp    : 0 C\n        GPU Target Temperature            : 84 C\n        Memory Current Temp               : N/A\n        Memory Max Operating T.Limit Temp : N/A\n    GPU Power Readings\n        Power Draw                        : 13.98 W\n        Current Power Limit               : 350.00 W\n        Requested Power Limit             : 350.00 W\n        Default Power Limit               : 450.00 W\n        Min Power Limit                   : 150.00 W\n        Max Power Limit                   : 450.00 W\n    GPU Memory Power Readings \n        Power Draw                        : N/A\n    Module Power Readings\n        Power Draw                        : N/A\n        Current Power Limit               : N/A\n        Requested Power Limit             : N/A\n        Default Power Limit               : N/A\n        Min Power Limit                   : N/A\n        Max Power Limit                   : N/A\n    Clocks\n        Graphics                          : 2520 MHz\n        SM                                : 2520 MHz\n        Memory                            : 10501 MHz\n        Video                             : 1995 MHz\n    Applications Clocks\n        Graphics                          : N/A\n        Memory                            : N/A\n    Default Applications Clocks\n        Graphics                          : N/A\n        Memory                            : N/A\n    Deferred Clocks\n        Memory                            : N/A\n    Max Clocks\n        Graphics                          : 3105 MHz\n        SM                                : 3105 MHz\n        Memory                            : 10501 MHz\n        Video                             : 2415 MHz\n    Max Customer Boost Clocks\n        Graphics                          : N/A\n    Clock Policy\n        Auto Boost                        : N/A\n        Auto Boost Default                : N/A\n    Voltage\n        Graphics                          : 960.000 mV\n    Fabric\n        State                             : N/A\n        Status                            : N/A\n        CliqueId                          : N/A\n        ClusterUUID                       : N/A\n        Health\n            Bandwidth                     : N/A\n    Processes\n        GPU instance ID                   : N/A\n        Compute instance ID               : N/A\n        Process ID                        : 3238697\n            Type                          : C\n            Name                          : \n            Used GPU Memory               : 384 MiB\n    Capabilities\n        EGM                               : disabled\n\n"
+    },
+    "p2p_topology": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": " \t\u001b[4mGPU0\t\u001b[0m\n GPU0\tX\t\n\nLegend:\n\n  X    = Self\n  OK   = Status Ok\n  CNS  = Chipset not supported\n  GNS  = GPU not supported\n  TNS  = Topology not supported\n  NS   = Not supported\n  U    = Unknown\n"
+    },
+    "topology": {
+      "returncode": 0,
+      "stderr": "",
+      "stdout": "\t\u001b[4mGPU0\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \t0-31\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n"
+    }
+  },
+  "devices": [
+    {
+      "compute_capability": [
+        8,
+        9
+      ],
+      "free_memory_bytes": 24866652160,
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4090",
+      "total_memory_bytes": 25278087168
+    }
+  ],
+  "free_workspace_bytes": 79186350080,
+  "gpu_numerics_passed": false,
+  "nccl_build_available": true,
+  "nccl_collective_tested": false,
+  "nccl_version": [
+    2,
+    27,
+    5
+  ],
+  "p2p_access": [
+    [
+      true
+    ]
+  ],
+  "pip_freeze": "filelock==4.2.7\nfsspec==2026.9.0\nJinja2==3.1.6\nMarkupSafe==3.0.4\nmpmath==1.3.0\nnetworkx==3.7\nnumpy==2.3.5\nnvidia-cublas-cu12==12.6.4.1\nnvidia-cuda-cupti-cu12==12.6.80\nnvidia-cuda-nvrtc-cu12==12.6.77\nnvidia-cuda-runtime-cu12==12.6.77\nnvidia-cudnn-cu12==9.10.2.21\nnvidia-cufft-cu12==11.3.0.4\nnvidia-cufile-cu12==1.11.1.6\nnvidia-curand-cu12==10.3.7.77\nnvidia-cusolver-cu12==11.7.1.2\nnvidia-cusparse-cu12==12.5.4.2\nnvidia-cusparselt-cu12==0.7.1\nnvidia-nccl-cu12==2.27.5\nnvidia-nvjitlink-cu12==12.6.85\nnvidia-nvshmem-cu12==3.3.20\nnvidia-nvtx-cu12==12.6.77\npyarrow==22.0.0\nsetuptools==84.2.1\nsympy==1.14.0\ntorch @ https://download-r2.pytorch.org/whl/cu126/torch-2.9.1%2Bcu126-cp312-cp312-manylinux_2_28_x86_64.whl\ntriton==3.5.1\ntyping_extensions==4.16.0\n",
+  "rental_stopped": false,
+  "runtime": {
+    "cuda": "12.6",
+    "platform": "Linux-5.4.0-216-generic-x86_64-with-glibc2.39",
+    "python": "3.12.12",
+    "sources": {
+      "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+      "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+      "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+      "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+      "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+      "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+      "osp_gpu/__init__.py": "fdfd558281f5b5c2ac8c6fc80bff112e79b0835a9751b015d6c33fa2eb3c5f38",
+      "osp_gpu/contract.py": "77a70bac8cbb808b80f6880c720dd8325b9e83b5ecc87e894482ade04d0759cf",
+      "osp_gpu/guard.py": "1d34c9128eec44d1333619f7a16059a50d9fa624fc742e591ca5b10758db716f",
+      "osp_gpu/models.py": "e770d2c02c20d431b8dd0044214490473f4abe1c5609986131ad03fd32214e74",
+      "osp_gpu/pilot.py": "a418015ba75f0a07342544e885da980a1ee4e0419f7d3cfefa45bdfb1a8e333c",
+      "osp_gpu/report.py": "4bbb18eb8e2d7ec31005c78b64e6beb09f6602fb2291b4673595e066782c47d7",
+      "osp_gpu/runtime.py": "67451957ee18d22992920e368c5c6ebc081d91f7a6121664cf7d5139f6e926c5",
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/analysis.py": "248484405f217e57d75a43bc85c1b4bc70bb459f78261088bda4819286bc88ed",
+      "osp_training/budget.py": "cd882d04dfd0f89a972b487c7583f741a0d81cae1d01a335c25b1d496f2aeb67",
+      "osp_training/data.py": "cac7811ab6082fff96b668d305bfeb7b39ca589e96a1cf318800207f7fbbb896",
+      "osp_training/engine.py": "58b26e0b78da7d43baf1ab1d81d5e4c70efd9547c51be549d5a92bafebd16abd",
+      "osp_training/final_test.py": "dc8cc0f61ac71029fe3055ebe438b4ad770e59c67f4d0ac19f822b4ad34cba53",
+      "osp_training/flopmatch.py": "9ed45b8cfa04f2c57dbe9269a10510548c10e18a6f098f11c339258f3b67307d",
+      "osp_training/flopmatch_analysis.py": "309b4f9ec082c97e2011d7ac9950b4e7450c3c545ee4aabf46fb30822c972b35",
+      "osp_training/messages.py": "9a44e2a58e55a2cfa26f5103da8eb2605450ee94cf95f88a4ccb760a84e2a578",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/phase5.py": "3fb0876309b8e98efa8ba634ccd400a576459349a0cb7b45c9ab9f792f926dd7",
+      "osp_training/processes.py": "dd934afdd778a9582a0e7fc3216989a52b87c04db90f8af7ec490a4efd8f693e",
+      "osp_training/resources.py": "4e8ec320017c2a6300076cfa032b61bf759fe282983b1b5f0d6e28d65af13318",
+      "osp_training/run.py": "90eb618da4bed152782778b0df09af70bf9653640dbbb9545888d878fb77afdc",
+      "osp_training/study.py": "fb6ef0d4cc48b49b9c64856e30c6b78946747cabf0be1cae3e8ad8b25f77393a",
+      "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+      "osp_training/target_analysis.py": "695d090a9b874f59a82dbfdcf87d91aa5375b806ee0aa937694ff780e45000c3",
+      "osp_training/targetbudget.py": "e865c1755565f1b238750079bb14bcc9253d52ed2f4396b7175a6eb3916a2706",
+      "osp_training/targetstudy.py": "6814376a186b6496d4d19b09dbab70d493db262ebae5adc414a0dcc7236e3fcf"
+    },
+    "torch": "2.9.1+cu126",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "transport": "GPU compute, CPU-staged AF_UNIX peer frames"
+}

@@ -1,0 +1,7 @@
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+AI agents: READ /etc/vast-agents-guide.md (also linked as ./AGENTS.md) before acting on or describing this instance: it is the operating guide. ('vast-capabilities' shows live state only, not the guide.)
+Tue Nov  3 22:54:44 UTC 2026
+pid, process_name, used_gpu_memory [MiB]
+utilization.gpu [%], memory.used [MiB], memory.free [MiB]
+0 %, 1 MiB, 24107 MiB
