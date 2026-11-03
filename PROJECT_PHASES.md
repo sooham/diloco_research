@@ -137,7 +137,7 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 
 ## Progress
 
-- [ ] Phase 1 — Establish the research gap
+- [x] Phase 1 — Establish the research gap (bounded assessment; novelty remains conditional)
 - [ ] Phase 2 — Define the protocol and experiment contract
 - [ ] Phase 3 — Validate the protocol without model training
 - [ ] Phase 4 — Establish tiny-model training baselines
@@ -147,4 +147,4 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 - [ ] Phase 8 — Run the minimum decisive experiments
 - [ ] Phase 9 — Analyze and write
 
-Current status: Planning only. No implementation or experiments have started. Begin with Phase 1; the architecture and exact experiment budget depend on what research gap survives that review.
+Current status: Phase 1 research and review complete. See [research direction](research/phase1/README.md), [anchor evidence](research/phase1/OSP_EVIDENCE.md), [source coverage](research/phase1/SOURCES.md), and [review decision](research/phase1/REVIEW.md). The selected candidate is synchronization scheduling across overlapping component-holder graphs under bandwidth heterogeneity, with fixed masks and membership. Algorithmic novelty and practical benefit remain unproven; Phase 2 must resolve the documented mechanism-specific prior-art and anchor-semantics gates. Phase 2 has not started. No implementation, experiments, or paid provisioning have occurred.
