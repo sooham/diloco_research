@@ -1,79 +1,65 @@
-# Phase 1: a bounded research direction
+# Phase 1: Can we combine OSP with decentralized DiLoCo?
 
-Research date: 2026-11-02. Status: **Phase 1 reviewed and complete as a bounded research-direction assessment.** Algorithmic novelty remains unproven. See [review and carried-forward gates](REVIEW.md). No implementation, training, paid services, or provisioning was performed.
+## The idea
 
-The two user-supplied **Overlapping Subnetwork Parallelism for Memory-Efficient Training** PDFs are the project anchor. These versions are marked preliminary and “Do not distribute”; their public availability is not established. The PDFs remain at their supplied local paths; research notes are tracked in the user's private project repository. [OSP evidence and source fingerprints](OSP_EVIDENCE.md) records their assumptions and unresolved ambiguities. The public SDP manuscript is related context, not a substitute for these versions. [Source register](SOURCES.md) records coverage and limitations.
+We want to combine two ways of reducing communication during training:
 
-## Decision
+- **OSP reduces how much each worker needs to send.** Each worker trains a smaller, overlapping part of the model.
+- **DiLoCo reduces how often workers need to send updates.** Workers train locally for several steps before synchronizing.
 
-Select **overlap-aware synchronization scheduling under bandwidth heterogeneity** as the one candidate systems contribution. Fix membership and structured masks; study forward-masked block OSP. Do not add ownership migration, crash recovery, or a new checkpointing system.
+If the combination works, workers could communicate smaller updates less often, while also using less memory than workers holding full models.
 
-This is a conditional research direction, not an established novelty claim. Sparse submodels, intersection averaging, local updates, asynchronous communication, topology-aware scheduling and age-aware scheduling all have precedents. The question is whether coordinating overlapping component-holder graphs sharing a network budget offers useful gains beyond applying standard schedulers to each graph. A negative result is acceptable.
+**The main question is: can OSP plus decentralized DiLoCo reach the same model quality with less total communication?**
 
-## What the anchor establishes
+## What we already know
 
-OSP assigns fixed, executable subnetworks and combines each coordinate's gradients using its holder count. Its forward-masked regime omits unowned parameters and activations; its backward-masked implementation evaluates the full model. The supplied supplement explicitly acknowledges Jacobian-truncation bias in the latter. Its ideal backward-masking theorem cannot establish convergence of an asynchronous forward-masked extension. The forward-masking analysis instead identifies a finite-ensemble surrogate objective at a common parameter state. (Main §§3.1–3.2; supplement B–D.)
+The supplied OSP paper reports that workers can train overlapping subnetworks and preserve model quality at some tested sizes and overlap settings. Reducing the subnetwork too far can hurt performance. These results use frequent synchronization; they do not establish that the same settings will work with long periods of independent training. See the [paper audit](OSP_EVIDENCE.md).
 
-The manuscript reports memory/quality improvements at selected settings through 1B parameters, including 28% lower peak memory at the 1B operating point. Its 28% communication reduction is **per step**; FLOP matching buys extra OSP steps. Standalone B-OSP takes about 0.8% longer than DDP in Table 2, while B-OSP+FSDP is faster. These are reported results on NVLink/InfiniBand setups, not a demonstrated unreliable-WAN protocol. (Main §4.1, Table 2; supplement K, N.)
+[DiLoCo](https://arxiv.org/html/2311.08105) shows that full-model replicas can train locally between synchronizations. [OpenDiLoCo](https://arxiv.org/html/2407.07852v1) demonstrates this approach across geographically distributed resources.
 
-## Closest literature
+The individual results make the combination worth investigating. They do not prove that its benefits will carry over automatically.
 
-“Full model” below means a logical training replica; it may be sharded across several devices. Reported results are authors' measurements, not reproductions by this project.
+## What we need to find out
 
-| Work | Established mechanism / evidence | Consequence for this project |
+When two workers train the same block independently, their copies drift apart. OSP normally prevents this by combining their gradients every step. With DiLoCo-style training, we must decide how to combine their updates after several local steps, including how to handle the optimizer's stored state.
+
+We need to answer three practical questions:
+
+1. **How much overlap do workers need?** Enough to preserve training quality, while keeping each worker's model small.
+2. **How long can workers train independently?** Longer intervals reduce communication, but may make their models harder to combine.
+3. **Do the savings survive a complete training run?** Smaller messages are not enough if reaching the same quality requires many more updates or much more computation.
+
+Decentralized communication also needs to connect the workers that share each component. We can start with coordinated synchronization rounds; decentralization does not require making everything asynchronous immediately.
+
+## What would count as success?
+
+Compare three starting points:
+
+| Method | Model held by each worker | Synchronization |
 |---|---|---|
-| [DiLoCo](https://arxiv.org/html/2311.08105), §2, Algorithm 1 | Full replicas take local AdamW steps, then aggregate pseudo-gradients with an outer optimizer. | Infrequent synchronization is already established; a masked local-update baseline is necessary. |
-| [Streaming DiLoCo](https://arxiv.org/html/2501.18512), §2 | Staggered parameter-fragment synchronization, compute/communication overlap and quantization; learning experiments and systems simulations. | Fragment scheduling or overlapping communication alone is not new. Fragments are communicated subsets of full replicas, not permanently absent forward blocks. |
-| [Asynchronous Local-SGD](https://arxiv.org/abs/2401.09135); [Eager Updates](https://arxiv.org/abs/2502.12996); [EDiT/A-EDiT](https://arxiv.org/abs/2412.07210) | Respectively study stale asynchronous local updates, communication overlap, and sharded/layer-wise local-SGD synchronization. | Avoid claiming that removing barriers or accommodating slow workers is new; optimizer state and stale updates are substantive issues. |
-| [Decoupled DiLoCo](https://arxiv.org/html/2604.21428v1), §§3–4 | Independent learners send fragments to a central synchronizer with quorums and adaptive waiting. | Strong recent resilience precedent; logically complete replicas and a synchronizer distinguish it from the proposed setting. |
-| [OpenDiLoCo](https://arxiv.org/html/2407.07852v1), §§2–3; [Hivemind](https://github.com/learning-at-home/hivemind); [Moshpit SGD](https://arxiv.org/abs/2103.03239) | Practical decentralized averaging and peer discovery already exist. OpenDiLoCo reports training across two continents and three countries. | Internet training and peer discovery are infrastructure precedents, not contributions to re-invent. |
-| [SparseLoCo](https://arxiv.org/html/2508.15706v3), §3, Algorithm 1 | Sparse, quantized pseudo-gradients with error feedback and local outer momentum. | Message sparsity does not imply subnetwork-only model residency. Compression is an optional later control, not the primary contribution. |
-| [Partial Parameter Updates](https://arxiv.org/html/2509.22418v1), §2.2, Algorithm 1 | Fixed overlapping trainable slices, frozen remaining weights, full forward, local steps and count-normalized aggregation; 1.3B evaluation. | Very close combination of partial training and low communication. The distinguishing constraint here is no full forward/model replica at a worker. |
-| [HeteroFL](https://arxiv.org/html/2010.01264v3), §3.1 | Nested model widths; parameters averaged over clients that contain them; central global model. | Heterogeneous capacity and holder-normalized aggregation are precedents. |
-| [FedRolex](https://arxiv.org/html/2212.01548v2), §3.2, Appendix A.2 | Rolling extraction trains server-model coordinates over successive rounds, with selective aggregation. | Parameter coverage and balanced exposure are established concerns; fixed masks avoid its reassignment problem but do not invent coverage accounting. |
-| [FjORD](https://arxiv.org/html/2102.13451v5), §§3–4, Algorithm 1 | Ordered dropout creates nested submodels; resource-dependent local training and server aggregation. | Submodel execution on weaker clients is not new. Its target is federated nested models, not owner-graph scheduling for one assembled model. |
-| [ResIST](https://arxiv.org/html/2107.00961v2), §§2.2–2.3 | Locally trained shallow ResNets are periodically reassembled and repartitioned. Some blocks are shared; partitioned blocks may also overlap. | Block subnetworks plus local SGD already exist. Calling ResIST wholly non-overlapping would be inaccurate. |
-| [DisPFL](https://arxiv.org/html/2206.00187v1), §3.2, Algorithm 1 | Peer-to-peer averaging on sparse-model intersections, several local steps and evolving masks; personalized-model evaluation. | The closest direct warning against “OSP plus gossip” novelty. The output objective and fixed structural masks differ, but the communication primitive is prior art. |
-| [GASLoC](https://arxiv.org/html/2606.11081v1), §§3.1–3.2, 4.2 | Sparse randomized peer communication, adaptive inner/outer optimization and worker-specific local-step counts; simulated bandwidth stragglers. | Closest modern decentralized LLM comparator. A straightforward restriction to parameter holders is a mandatory strong baseline, not automatically a contribution. |
-| [Hop](https://arxiv.org/abs/1902.01064); [Ripples](https://arxiv.org/abs/1909.08029) | Bounded staleness/queues; asynchronous partial all-reduce and group scheduling. | Bounds on lag, queues, and conflict-free group scheduling are established systems techniques. |
-| [MATCHA](https://arxiv.org/html/1905.09435), §3; [Age-Based Scheduling](https://arxiv.org/html/1910.14648), §3, Algorithm 2 | Respectively prioritize connectivity-critical links under a communication budget and combine update age with channel/resource cost. | Topology or age/cost priority alone is not new. Applying these ideas to holder graphs is a necessary baseline. |
-| [Consensus Control](https://proceedings.mlr.press/v139/kong21a.html); [Discount Yourself](https://arxiv.org/abs/2610.28545), abstract | Consensus error guides communication; the latter tracks inherited lag rather than just model age and discounts stale self/neighbor models. | Good coverage or low age need not mean well-mixed parameters. The latter changes aggregation and addresses outages, outside the fixed scheduling-only comparison. |
-| [SWARM](https://arxiv.org/html/2301.11913v2), §3.2; [GWTF](https://arxiv.org/html/2509.21221v1), §§III–VI | Decentralized pipelines, routing/rebalancing and failure handling; require inter-stage activation traffic. | Memory-constrained unreliable-device training already exists. Avoid blanket claims that pipeline methods cannot use slow links. |
-| [Partial decentralized gossip for heterogeneous IoT](https://ieeexplore.ieee.org/abstract/document/11353170), abstract only | Overlapping shared subvectors, staleness-aware mixing, asynchronous operation and open membership; full local models include private portions. | Direct prior-art warning. Full text was not obtained, so absence of a comparable scheduler is **not verified**. |
+| Standard OSP | An overlapping subnetwork | Every training step |
+| Full-model DiLoCo | A full model replica | After several local steps |
+| OSP + decentralized DiLoCo | An overlapping subnetwork | After several local steps |
 
-## Focused question and hypothesis
+Success means reaching a predefined full-model quality target with less total communication than the relevant baselines, while retaining useful memory savings. We must also report training time, computation and data consumed so that hidden costs do not make the comparison misleading. Count the cost of assembling and evaluating the full model too.
 
-**Question:** With fixed forward-masked OSP subnetworks and no full-model training replica, can a decentralized scheduler that considers recent communication coverage among each component's holders reach a fixed full-model validation target faster than tuned local-update and gossip baselines, under the same memory limit, communication budget and training-work accounting?
+The idea is unsuccessful in a tested setting if quality falls too far, extra training erases the communication savings, or the synchronization machinery erases the memory advantage. Exact targets and fair comparison rules belong in Phase 2.
 
-**Hypothesis H1:** Under persistent bandwidth asymmetry, competition among overlapping component-holder graphs creates uneven communication coverage that independently scheduled graphs do not adequately control. Coordinating their exchanges using holder sets and recent successful communication will lower end-to-end time to the validation target beyond age/cost-aware and topology-aware scheduling controls. The benefit must survive accounting for metadata, buffering, retries, extra optimization steps and evaluation assembly.
+## Is the combination new?
 
-The intended mechanism changes **which eligible component exchange happens next**. It should not change the local optimizer, parameter weighting, data allocation or mask construction relative to its scheduling controls. Phase 2 must specify exact update and optimizer-state semantics before this becomes executable; local Adam followed by weight averaging is not equivalent to the anchor's synchronized-gradient Adam.
+**We do not know yet whether our eventual method will be a new research contribution.** Closely related ideas already exist:
 
-Why this might matter is an inference, not an OSP result. A connected worker communication graph can induce a disconnected graph among a particular component's holders; repeated fast exchanges can also leave some holders poorly mixed. A scheduler cannot repair permanently unreachable holders without relaying or reassignment, both excluded here. The experiment must use reachable holder sets and distinguish hard connectivity failures from a scheduling opportunity. These observations are diagnostic motivations, not claimed new theorems.
+- [ResIST](https://arxiv.org/html/2107.00961v2) trains smaller, sometimes overlapping networks locally before combining them.
+- [DisPFL](https://arxiv.org/html/2206.00187v1) exchanges shared parts of sparse models between peers, primarily to produce personalized models.
+- [Partial Parameter Updates](https://arxiv.org/html/2509.22418v1) combines partial updates with infrequent communication, but workers still run the full model in the forward pass.
+- [GASLoC](https://arxiv.org/html/2606.11081v1) combines local training with decentralized peer communication.
 
-The strongest counterargument is that a standard scheduler applied per holder graph already solves the problem. Phase 2 may reach exactly that conclusion; then reject algorithmic novelty rather than rename the adaptation. Moreover, OSP's embedding, head and boundary blocks are shared by everyone; these can reintroduce a global bottleneck. The proposal must succeed with them present. Diagnose component/holder exchange age and disagreement, including an all-shared control, to separate an overlap-specific effect from generic network unfairness or masking-induced learning degradation.
+These are important comparisons. Making OSP work with decentralized DiLoCo would establish feasibility; showing what our method adds beyond existing work is a separate requirement. The [source register](SOURCES.md) records the broader review and incomplete source coverage.
 
-## Decisive comparisons and rejection conditions
+## Where we start
 
-The primary comparison holds **the same masks, training objective and update rule** fixed and varies only scheduling. Include synchronous B-OSP as the correctness/quality reference; tuned periodic masked local averaging; uniform/round-robin and bandwidth-aware owner gossip; **per-component oldest-first/fair gossip with the same metadata and lag limit**; age/cost priority; and a MATCHA-style topology-aware schedule applied to holder graphs with shared-link arbitration. These adaptations are controls, not exact reproductions of different learning systems. A masked GASLoC-style baseline is also relevant. Phase 2 must bound and tune this comparison set fairly. Full-replica DiLoCo is contextual where it fits the memory cap.
+Start with a fixed group of workers and fixed overlapping subnetworks. First define how their updates are combined, then validate the protocol locally and test tiny models. Worker failures, changing membership and elaborate communication schedules can wait until we know whether the basic combination works.
 
-The provisional useful-effect target is at least **10% lower time to a preregistered validation target than the best feasible simple scheduler**, at no higher byte budget or resident-state cap. This number is a project decision, not a literature result; Phase 2 must freeze it, the quality tolerance, statistical decision rule and bounded scenario matrix before measurements. Report both data/token and compute totals rather than claiming that one matching convention controls the other. Positive evidence requires multiple seeds/traces and a benefit larger than measured variation.
+The earlier Phase 1 report proposed a specialized synchronization scheduler. That was too narrow too soon. **Scheduling is a possible later direction, not the project's starting commitment.** The earlier [review](REVIEW.md) remains a record of that assessment; its scheduler-specific targets do not govern this revised direction.
 
-Reject H1 if any of the following occurs:
-
-- A fair/oldest-first, age/cost-aware, topology-aware or bandwidth-aware masked scheduler matches the candidate within the predefined useful-effect margin.
-- Improved throughput does not improve time to the same held-out full-model quality, or requires materially more data/compute outside the allowed budget.
-- Shared components dominate synchronization so that owner-specific scheduling has no useful end-to-end effect.
-- Metadata, moment copies, temporary buffers or reconciliation cost erases the memory/communication benefit.
-- Gains require changing masks, dropping slow holders, retuning the optimizer only for the candidate, or selecting traces after seeing results.
-- A fuller prior-art review finds the same scheduling mechanism and comparison already demonstrated in this setting.
-
-## Scope and local feasibility
-
-Use a fixed small set of cooperative workers, known masks, a common data distribution, bounded transient network delays and no permanent state loss. Preserve an executable input-to-loss path on every worker. The primary metric is **end-to-end elapsed time to confirmed full-model validation quality**, including every reconciliation, snapshot assembly and evaluation needed to establish the target. Freeze the assembly rule and evaluation cadence across methods. Training-only timing is supplemental; an evaluator may gather a full snapshot, but its memory and communication costs must also be reported. Evaluating only local submodels would not test the stated question.
-
-Exclude churn, owner reassignment, Byzantine behavior, privacy/non-IID learning, a new optimizer, compression research and crash-consistent distributed snapshots. Ordinary reproducible saving is supporting engineering. The wider unreliable-network ambition remains future work; this phase selects a bandwidth/straggler subproblem only.
-
-Local feasibility is a reasoned plan, not a benchmark: a deterministic small-array harness can test communication coverage and invariants before model training. A later 1–5M-parameter residual model with four CPU processes is a reasonable starting scale, subject to measuring available memory and process overhead. FP32 parameters, gradients and two Adam moments alone cost about 16 bytes per active parameter, before activations, framework overhead, message copies and any outer state. No large dataset or model download is needed to define or initially debug the protocol. Tiny-model training later tests whether the scheduling signal survives actual learning; synthetic updates alone cannot establish convergence or validation quality. Laptop timing cannot establish WAN/GPU speedups, and no rental is justified by Phase 1.
-
-**Phase 1 acceptance:** a reviewer may accept this bounded question and its rejection criteria as the selected direction without accepting algorithmic novelty. **Phase 2 gate:** resolve the anchor semantics and screen the concrete mechanism against generic scheduling and the IoT full text before claiming protocol novelty or authorizing implementation/spending. If that text remains unavailable, the novelty gate remains unresolved. No paid resource is justified here. There is evidence against broad novelty claims, but none yet that the candidate is useful or publishably novel.
+Phase 1's literature review is complete, with documented limitations. Phase 2 has not started. No implementation, training experiments or GPU rentals have occurred. The two supplied OSP PDFs remain the authoritative references for this project.

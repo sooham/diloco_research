@@ -2,6 +2,8 @@
 
 Date: 2026-11-02.
 
+**Scope update after user clarification:** This review records the earlier scheduler-focused proposal. The current [README](README.md) instead centers on establishing OSP + decentralized DiLoCo feasibility and communication savings first. Scheduler-specific hypotheses, baselines and the provisional 10% target below are historical, not current commitments. The source limitations and correctness concerns still apply.
+
 Research performed by the user-requested GPT-6 Astra sub-agent at extra-high reasoning effort. The parent agent reviewed the draft, requested revisions, and inspected the revised artifacts.
 
 ## Decision
