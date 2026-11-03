@@ -15,10 +15,10 @@ Confirmed by the user on 2026-11-02. These decisions guide the technical specifi
 | Budget | Keep costs low. No maximum budget has been set and no paid provisioning is authorized. Agree on a cap before renting resources. |
 | Deadline | None. Favor staged validation over rushing to paid experiments. |
 
-## Remaining Phase 2 work
+## Design work following these decisions
 
 Define the precise subnetwork assignment, local training and synchronization rules, update aggregation, optimizer-state handling, full-model assembly and evaluation. Select a minimal set of baselines and a small experiment matrix, with explicit quality, communication, compute, memory and time accounting. Check the concrete design against the closest prior work.
 
 Start from the user-confirmed question in [AGENTS.md](../AGENTS.md). Do not substitute a specialized scheduling or fault-tolerance project for the basic OSP + DiLoCo feasibility question.
 
-No implementation or experiments have begun. Phase 2 is in progress: user preferences are recorded; the technical specification and experiment plan remain to be written.
+Phase 2 design is complete and reviewed: see the [overview](phase2/README.md), [protocol](phase2/PROTOCOL.md), [experiment contract](phase2/EXPERIMENTS.md), and [review](phase2/REVIEW.md). Numeric screening thresholds and local work caps in that contract are design defaults, not additional user answers. Phase 3 has not started; no implementation or experiments have begun.

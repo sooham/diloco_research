@@ -62,4 +62,4 @@ Start with a fixed group of workers and fixed overlapping subnetworks. First def
 
 The earlier Phase 1 report proposed a specialized synchronization scheduler. That was too narrow too soon. **Scheduling is a possible later direction, not the project's starting commitment.** The earlier [review](REVIEW.md) remains a record of that assessment; its scheduler-specific targets do not govern this revised direction.
 
-Phase 1's literature review is complete, with documented limitations. Phase 2 has not started. No implementation, training experiments or GPU rentals have occurred. The two supplied OSP PDFs remain the authoritative references for this project.
+Phase 1's literature review is complete, with documented limitations. The [Phase 2 design](../phase2/README.md) is now complete and reviewed; Phase 3 has not started. No implementation, training experiments or GPU rentals have occurred. The two supplied OSP PDFs remain the authoritative references for this project.

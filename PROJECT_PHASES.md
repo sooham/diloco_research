@@ -138,7 +138,7 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 ## Progress
 
 - [x] Phase 1 — Establish the research gap (bounded assessment; novelty remains conditional)
-- [ ] Phase 2 — Define the protocol and experiment contract
+- [x] Phase 2 — Define the protocol and experiment contract (reviewed design; untested)
 - [ ] Phase 3 — Validate the protocol without model training
 - [ ] Phase 4 — Establish tiny-model training baselines
 - [ ] Phase 5 — Integrate and test the proposed mechanism locally
@@ -147,4 +147,4 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 - [ ] Phase 8 — Run the minimum decisive experiments
 - [ ] Phase 9 — Analyze and write
 
-Current status: Phase 1 research and review complete. See [research direction](research/phase1/README.md), [anchor evidence](research/phase1/OSP_EVIDENCE.md), [source coverage](research/phase1/SOURCES.md), and [review decision](research/phase1/REVIEW.md). Following the user’s clarification, the starting question is whether OSP combined with decentralized DiLoCo can preserve model quality while reducing total communication. Start with fixed masks and membership; specialized synchronization scheduling is a possible later direction, not the selected starting contribution. Algorithmic novelty and practical benefit remain unproven; Phase 2 must resolve the documented mechanism-specific prior-art and anchor-semantics gates. Phase 2 is in progress: [user decisions](research/PHASE2_DECISIONS.md) are recorded; the technical specification and experiment plan remain to be written. No implementation, experiments, or paid provisioning have occurred.
+Current status: Phases 1 and 2 are complete as research/design stages. The central question remains whether OSP plus DiLoCo-style infrequent synchronization reduces total communication while preserving full-model quality. See the [Phase 2 overview](research/phase2/README.md), [protocol](research/phase2/PROTOCOL.md), [experiment contract](research/phase2/EXPERIMENTS.md), [source/reconstruction decisions](research/phase2/SOURCES.md), and [review](research/phase2/REVIEW.md). These follow the [user decisions](research/PHASE2_DECISIONS.md). The OSP baseline is a documented reconstruction, and novelty remains unproven; neither prevents the scoped feasibility study. Phase 3 is next, with [handoff tasks](research/phase2/HANDOFF.md), but has not started. No implementation, experiments, or paid provisioning have occurred.
