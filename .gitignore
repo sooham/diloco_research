@@ -11,6 +11,8 @@ node_modules/
 dist/
 .phase4/
 .phase5/
+.phase5_flops/
+research/phase5_flops/*.tmp
 research/phase5/*.tmp
 research/phase4/ledger.lock
 research/phase4/*.tmp

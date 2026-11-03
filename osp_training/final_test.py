@@ -12,38 +12,48 @@ from .resources import Monitor
 from .study import DIRECTORY
 
 
-def evaluate(attempt_id):
-    path = DIRECTORY/'results'/f'{attempt_id}.json'
+def evaluate(attempt_id, *, flop_matched=False):
+    directory = DIRECTORY
+    if flop_matched:
+        from . import flopmatch
+        directory = flopmatch.DIRECTORY
+    path = directory/'results'/f'{attempt_id}.json'
     report = json.loads(path.read_text()); cfg = report['config']
-    frozen = json.loads((DIRECTORY/'freeze.json').read_text())
+    frozen = flopmatch.check_test_selection(report) if flop_matched else json.loads((directory/'freeze.json').read_text())
+    expected_step = flopmatch.allocation(cfg['arm'])['steps'] if flop_matched else 2048
     if frozen['runtime_source'] != provenance() or report['runtime_source'] != provenance(): raise ValueError('test source/runtime differs from freeze/checkpoint')
-    if cfg['stage'] not in ('confirmation', 'ablation', 'diagnosis'): raise ValueError('not a selected final evaluation arm')
+    if cfg['stage'] not in (('flopmatch',) if flop_matched else ('confirmation', 'ablation', 'diagnosis')): raise ValueError('not a selected final evaluation arm')
     if report.get('test_status'): raise ValueError('test already attempted; no metric-based repeats')
     if report['status'] not in ('complete', 'censored') or 'last_checkpoint' not in report: raise ValueError('no selected complete boundary')
-    if report['status'] == 'complete' and report['last_checkpoint']['step'] != 2048: raise ValueError('wrong selected endpoint')
+    if report['status'] == 'complete' and report['last_checkpoint']['step'] != expected_step: raise ValueError('wrong selected endpoint')
     test_manifest = json.loads((ROOT/'.phase5/data/test_manifest.json').read_text())
     from hashlib import sha256
-    if test_manifest['freeze_sha256'] != sha256((DIRECTORY/'freeze.json').read_bytes()).hexdigest(): raise ValueError('test prepared for different freeze')
+    if not flop_matched and test_manifest['freeze_sha256'] != sha256((directory/'freeze.json').read_bytes()).hexdigest(): raise ValueError('test prepared for different freeze')
     report['test_status'] = 'running'; write(path, report)
     original_elapsed = report['elapsed_seconds']; start = time.monotonic()-original_elapsed
     report['training_attempt_elapsed_seconds'] = original_elapsed
-    monitor = Monitor(start); train = None
+    monitor = train = None
     try:
+        monitor = Monitor(start)
         train = ProcessTraining('lm', cfg['arm'], cfg['seed'], cfg['lr'], cfg['coverage'], run_id=attempt_id+'-test',
-                                data_root=ROOT/'.phase4/data', checkpoint=ROOT/report['last_checkpoint']['path'], on_spawn=monitor.add)
+                                data_root=ROOT/'.phase4/data', checkpoint=ROOT/report['last_checkpoint']['path'], on_spawn=monitor.add,
+                                compute_schedule=report['manifest'].get('compute_schedule'))
         if train.step != report['last_checkpoint']['step'] or train.state_hash() != report['last_checkpoint']['state_hash']: raise ValueError('selected checkpoint differs')
         result = train.evaluate('test'); inspection = train.inspect(); train.close()
         result.update(communication=communication(train, inspection), test_manifest=test_manifest,
-                      complete_endpoint=train.step == 2048, elapsed_seconds_including_restart=time.monotonic()-start-original_elapsed,
+                      complete_endpoint=train.step == expected_step, elapsed_seconds_including_restart=time.monotonic()-start-original_elapsed,
                       estimated_forward_flops=result['target_count']*(6*(8*128**2+4*128*512+4*128*128)+2*128*256))
         report['test'] = result; report['test_status'] = 'complete'
+        if flop_matched:
+            result.update(reuse_of_seen_holdout=True, addendum_freeze_sha256=report['freeze_sha256'])
     except BaseException as exc:
         report['test_status'], report['test_reason'] = 'failed', type(exc).__name__+': '+str(exc)
         if train: train.close(abort=True)
     finally:
-        try: monitor.close()
-        except BaseException as exc: report['test_status'], report['test_reason'] = 'failed', type(exc).__name__+': '+str(exc)
-        report['test_resources'] = monitor.samples
+        if monitor:
+            try: monitor.close()
+            except BaseException as exc: report['test_status'], report['test_reason'] = 'failed', type(exc).__name__+': '+str(exc)
+        report['test_resources'] = monitor.samples if monitor else []
         report['elapsed_seconds'] = time.monotonic()-start
         report['end_to_end_including_final_test_seconds'] = report['elapsed_seconds']
         write(path, report); finish(attempt_id, report)

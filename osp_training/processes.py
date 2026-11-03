@@ -25,7 +25,7 @@ from .resources import allocation_profile
 WORKERS = [f'worker-{i}' for i in range(4)]
 
 
-def configuration(kind, arm, seed, lr, coverage=None):
+def configuration(kind, arm, seed, lr, coverage=None, compute_schedule=None):
     if arm not in ('R', 'O', 'D8', 'D32', 'C1', 'C8', 'C32', 'A32'): raise ValueError('unknown arm')
     local = arm.startswith(('D', 'C', 'A'))
     coverage = (.5 if arm.startswith(('O', 'C', 'A')) else 1.) if coverage is None else coverage
@@ -35,7 +35,7 @@ def configuration(kind, arm, seed, lr, coverage=None):
     holders = {n: [i for i in range(4) if n in shapes[i]] for n in names}
     shape = {n: shapes[holders[n][0]][n] for n in names}
     counts = {n: math.prod(s) for n, s in shape.items()}
-    return {'kind': kind, 'arm': arm, 'seed': seed, 'lr': lr, 'coverage': coverage,
+    result = {'kind': kind, 'arm': arm, 'seed': seed, 'lr': lr, 'coverage': coverage,
             'local_updates': local, 'H': int(arm[1:]) if local else 1,
             'eta': 1. if arm == 'A32' else .7, 'mu': 0. if arm == 'A32' else .9,
             'holders': holders, 'shapes': shape, 'P': sum(counts.values()),
@@ -47,6 +47,12 @@ def configuration(kind, arm, seed, lr, coverage=None):
             'optimizer': {'betas': [.9, .95], 'eps': 1e-8, 'matrix_decay': .1, 'other_decay': 0.,
                           'clip': 1., 'foreach': False, 'fused': False, 'warmup_steps': 128, 'cosine_end': 2048},
             'schema': SCHEMA, 'runtime_source': provenance()}
+    if compute_schedule is not None:
+        schedule(lr, 0, compute_schedule)
+        result['compute_schedule'] = dict(compute_schedule)
+        del result['optimizer']['warmup_steps'], result['optimizer']['cosine_end']
+        result['optimizer']['schedule'] = {'warmup_fraction': 1/16, 'final_fraction': .1, **compute_schedule}
+    return result
 
 
 def state_hash(w):
@@ -187,7 +193,7 @@ def worker_main(i, peers, run_id, cfg, timeout, data_root, checkpoint=None, prof
                     for _ in range(command['count']):
                         x, y = stream.batch_for(step, i)
                         w.opt.zero_grad(set_to_none=True)
-                        for group in w.opt.param_groups: group['lr'] = schedule(cfg['lr'], step)
+                        for group in w.opt.param_groups: group['lr'] = schedule(cfg['lr'], step, cfg.get('compute_schedule'))
                         logits = w.model(x)
                         loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
                         if not torch.isfinite(loss): raise ValueError('nonfinite loss')
@@ -305,8 +311,9 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, profile_
 
 class ProcessTraining:
     def __init__(self, kind='residual', arm='R', seed=0, lr=.001, coverage=None, *, run_id='fixture',
-                 data_root=None, concurrent=False, timeout=120, checkpoint=None, on_spawn=None, profile_dir=None):
-        self.cfg = configuration(kind, arm, seed, lr, coverage)
+                 data_root=None, concurrent=False, timeout=120, checkpoint=None, on_spawn=None, profile_dir=None,
+                 compute_schedule=None):
+        self.cfg = configuration(kind, arm, seed, lr, coverage, compute_schedule)
         # Pin data identity without putting a corpus or model tensor in the coordinator.
         if kind == 'lm': self.cfg['data_hash'] = json.loads((Path(data_root) / 'manifest.json').read_bytes())['hash']
         else:

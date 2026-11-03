@@ -51,24 +51,34 @@ def write(path, obj):
     temp = path.with_suffix('.tmp'); temp.write_text(json.dumps(obj, indent=2, sort_keys=True)+'\n'); temp.replace(path)
 
 
-def run(args):
+def run(args, *, flop_matched=False):
     torch.set_num_threads(2); torch.set_num_interop_threads(1); torch.use_deterministic_algorithms(True)
+    directory, reserve_run, compute_schedule, evaluation_steps = DIRECTORY, reserve, None, None
+    if flop_matched:
+        from . import flopmatch
+        if args.resume_id: raise ValueError('addendum has no retry/resume allocation')
+        directory, reserve_run = flopmatch.DIRECTORY, flopmatch.reserve
+        plan = flopmatch.allocation(args.arm)
+        compute_schedule, evaluation_steps = plan['compute_schedule'], plan['evaluation_steps']
     config = {key: getattr(args, key) for key in ('arm', 'stage', 'steps', 'seed', 'lr', 'coverage', 'concurrent')}
     config.update(kind='lm', fixed=False)
     prior = resume_attempt(args.resume_id) if args.resume_id else None
     if prior:
         config = {key: prior[key] for key in config}
-    attempt_id = args.resume_id or reserve(config)
+    attempt_id = args.resume_id or reserve_run(config)
     offset = prior['previous_elapsed_seconds'] if prior else 0
     start = time.monotonic()-offset
-    out = ROOT / '.phase5/runs' / attempt_id; out.mkdir(parents=True, exist_ok=True)
-    report_dir = DIRECTORY / 'results'; report_dir.mkdir(parents=True, exist_ok=True)
+    out = ROOT / ('.phase5_flops/runs' if flop_matched else '.phase5/runs') / attempt_id; out.mkdir(parents=True, exist_ok=True)
+    report_dir = directory / 'results'; report_dir.mkdir(parents=True, exist_ok=True)
     report_path = report_dir / f'{attempt_id}.json'
     report = {'id': attempt_id, 'config': config, 'status': 'running', 'reason': '', 'steps_completed': 0,
               'consumed_steps': 0, 'elapsed_seconds': offset, 'runtime_source': provenance(),
               'commit': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'evaluations': [], 'compute_seconds': 0., 'synchronization_seconds': 0., 'evaluation_seconds': 0.,
               'checkpoint_seconds': 0., 'checkpoint_bytes_written': 0}
+    if flop_matched:
+        report.update(addendum='flop_matched', planned_allocation=plan,
+                      freeze_sha256=sha256((directory/'freeze.json').read_bytes()).hexdigest())
     old_communication = None
     prior_accounting_complete = True
     if prior:
@@ -94,7 +104,8 @@ def run(args):
         train = ProcessTraining('lm', config['arm'], config['seed'], config['lr'], config['coverage'], run_id=attempt_id,
                                 data_root=ROOT / '.phase4/data', concurrent=config['concurrent'], timeout=120,
                                 checkpoint=checkpoint, on_spawn=monitor.add,
-                                profile_dir=out / 'profiles' if config['stage'] == 'probe' else None)
+                                profile_dir=out / 'profiles' if config['stage'] == 'probe' else None,
+                                compute_schedule=compute_schedule)
         monitor.check()
         report['manifest'] = train.cfg
         report['bootstrap_metadata'] = {'canonical_manifest_bytes': len(canonical(train.cfg)), 'recipients': 5,
@@ -117,6 +128,9 @@ def run(args):
                           estimated_forward_flops=131072*(6*(8*128**2+4*128*512+4*128*128)+2*128*256),
                           state_hash=train.state_hash(inspection))
             result['estimated_total_flops'] = result['estimated_training_flops'] + result['estimated_forward_flops'] + sum(e['estimated_forward_flops'] for e in report['evaluations']+report.get('discarded_evaluations', []))
+            if flop_matched:
+                result.update(desired_training_compute_fraction=evaluation_steps.index(train.step)/16,
+                              realized_training_compute_fraction=result['estimated_training_flops']/compute_schedule['budget'])
             report['evaluations'].append(result); report['evaluation_seconds'] += result['evaluation_seconds']
             report['communication'] = result['communication']; report['snapshot_count'] = train.snapshot_count
 
@@ -134,7 +148,7 @@ def run(args):
                 report['compute_seconds'] += sum(worker['seconds'] for worker in result['workers'].values())
                 report['synchronization_seconds'] += result['synchronization_seconds']
                 log.write(json.dumps(dict(result, step=train.step, round=train.round, elapsed_seconds=time.monotonic()-start))+'\n'); log.flush()
-                if train.step % 128 == 0 or train.step == config['steps']:
+                if (train.step in evaluation_steps if flop_matched else train.step % 128 == 0 or train.step == config['steps']):
                     monitor.check()
                     if config['stage'] != 'resource': evaluation()
                     tick = time.monotonic(); path = out / f'checkpoint-{train.step}'
@@ -152,6 +166,9 @@ def run(args):
                     report.update(elapsed_seconds=time.monotonic()-start, resources=monitor.samples, snapshot_count=train.snapshot_count)
                     write(report_path, report)
                     print(json.dumps({'id': attempt_id, 'step': train.step, 'elapsed_seconds': report['elapsed_seconds'], 'loss': report['evaluations'][-1]['loss'], 'application_bytes': report['communication']['application_bytes']}), flush=True)
+        if flop_matched and ([e['step'] for e in report['evaluations']] != evaluation_steps
+                             or report['consumed_steps']*flops(train.cfg) > compute_schedule['budget']):
+            raise ValueError('matched-compute grid/budget invariant')
         report['status'] = 'complete'
     except BaseException as exc:
         actual = monitor.error if monitor and monitor.error else exc
@@ -183,6 +200,8 @@ def run(args):
         if not report['accounting_complete']:
             report['accounting_limitation'] = 'Failed/killed processes may have sent traffic after last completed inspection; retained bytes are a lower bound and cannot support a savings claim. Requested partial rounds remain charged in consumed_steps.'
         report['memory_limitations'] = 'RSS sums are conservative shared-page-double-counting upper bounds, sampled every0.5sec; host occupancy includes unrelated apps. Probe native allocator traces cover initialization/firstlocalround/allreduce phases and evaluator snapshots, not every localstep; explicit Python frame buffer observations are additional. No complete peak-live tensor or joint-memory claim.'
+        if flop_matched:
+            report['memory_limitations'] = 'RSS sums sampled every0.5sec can double-count shared pages; their maximum is not a temporal peak upper bound. Host occupancy includes unrelated apps. No native profiling or joint-memory claim in this addendum.'
         report['estimated_evaluation_flops'] = sum(e['estimated_forward_flops'] for e in report['evaluations']+report.get('discarded_evaluations', []))
         if (out/'rounds.jsonl').exists(): report['round_log_sha256'] = sha256((out/'rounds.jsonl').read_bytes()).hexdigest()
         write(report_path, report); finish(attempt_id, report)

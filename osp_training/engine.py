@@ -37,9 +37,16 @@ def optimizer(model, lr):
     return torch.optim.AdamW(groups, lr=lr, betas=(.9, .95), eps=1e-8, foreach=False, fused=False)
 
 
-def schedule(peak, step):
+def schedule(peak, step, compute=None):
     """Zero-based next step: first update peak/128; update 2048 reaches .1 peak."""
     completed = step + 1
+    if compute is not None:
+        if (set(compute) != {'budget', 'per_step'}
+                or any(type(v) is not int or v <= 0 for v in compute.values())):
+            raise ValueError('invalid compute schedule')
+        # Express cumulative training FLOPs in equivalent original schedule steps.
+        # The default path and a full-model 2048-step budget remain bit-identical.
+        completed = min(2048, completed * compute['per_step'] * 2048 / compute['budget'])
     if completed <= 128:
         return peak * completed / 128
     return peak * (.1 + .9 * .5 * (1 + math.cos(math.pi * (completed - 128) / (2048 - 128))))
@@ -58,11 +65,14 @@ class Worker:
 
 
 class Training:
-    def __init__(self, kind='residual', arm='R', seed=0, lr=.001, coverage=None):
+    def __init__(self, kind='residual', arm='R', seed=0, lr=.001, coverage=None, compute_schedule=None):
         if arm not in ('R', 'O', 'D8', 'D32', 'C1', 'C8', 'C32', 'A32'):
             raise ValueError('unknown training arm')
         self.config = {'kind': kind, 'arm': arm, 'seed': seed, 'lr': lr}
         if coverage is not None: self.config['coverage'] = coverage
+        if compute_schedule is not None:
+            schedule(lr, 0, compute_schedule)
+            self.config['compute_schedule'] = dict(compute_schedule)
         self.local_updates = arm.startswith(('D', 'C', 'A'))
         self.H = int(arm[1:]) if self.local_updates else 1
         self.eta, self.mu = (1., 0.) if arm == 'A32' else (.7, .9)
@@ -118,7 +128,7 @@ class Training:
     def validate_optimizer(self, w, saved):
         expected = copy.deepcopy(w.expected_groups)
         for group in expected:
-            group['lr'] = schedule(self.config['lr'], self.step - 1) if self.step else self.config['lr']
+            group['lr'] = schedule(self.config['lr'], self.step - 1, self.config.get('compute_schedule')) if self.step else self.config['lr']
         if saved['param_groups'] != expected:
             raise ValueError('optimizer group settings or parameter association changed')
         ids = {i for group in expected for i in group['params']}
@@ -166,7 +176,7 @@ class Training:
             for w, (x, y) in zip(self.workers, batches):
                 w.opt.zero_grad(set_to_none=True)
                 for group in w.opt.param_groups:
-                    group['lr'] = schedule(self.config['lr'], self.step)
+                    group['lr'] = schedule(self.config['lr'], self.step, self.config.get('compute_schedule'))
                 logits = w.model(x)
                 loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
                 if not torch.isfinite(loss): raise ValueError('nonfinite loss')
@@ -259,7 +269,8 @@ class Training:
                 'initialization': 'torch CPU normal(.0,.02), sha256 compact JSON [seed,name] first 64 bits; norms=1,bias=0',
                 'optimizer': {'betas': [.9, .95], 'eps': 1e-8, 'matrix_decay': .1, 'other_decay': 0,
                               'clip': 1, 'foreach': False, 'fused': False, 'outer_eta': self.eta, 'outer_mu': self.mu},
-                'schedule': {'warmup': 128, 'cosine_end': 2048, 'final_fraction': .1},
+                'schedule': ({'warmup_fraction': 1/16, 'final_fraction': .1, **self.config['compute_schedule']}
+                             if 'compute_schedule' in self.config else {'warmup': 128, 'cosine_end': 2048, 'final_fraction': .1}),
                 'training_payload_bytes_per_round': 8 * sum((len(self.holders[n]) - 1) * count for n, count in sizes.items())}
 
     def state_hash(self):

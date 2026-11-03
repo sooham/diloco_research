@@ -108,7 +108,8 @@ def reconcile(attempt_id):
             attempt.update(status='failed', reason='hard interruption: incomplete IPC accounting; full attempt step cap charged; cannot resume',
                            elapsed_seconds=attempt.get('previous_elapsed_seconds', 0)+time.time()-attempt['started_unix'],
                            consumed_steps=attempt['steps'])
-            report_path = ROOT / 'research/phase5/results' / (attempt_id+'.json')
+            directory = 'phase5_flops' if attempt.get('addendum') == 'flop_matched' else 'phase5'
+            report_path = ROOT / 'research' / directory / 'results' / (attempt_id+'.json')
             if report_path.exists():
                 report = json.loads(report_path.read_text())
                 report.update({k: attempt[k] for k in ('status', 'reason', 'elapsed_seconds', 'consumed_steps')})
@@ -128,6 +129,7 @@ def resume_attempt(attempt_id):
     with ledger() as data:
         if any(a['status'] == 'running' for a in data['attempts']): raise ValueError('another attempt remains active')
         attempt = next(a for a in data['attempts'] if a['id'] == attempt_id)
+        if attempt.get('addendum') == 'flop_matched': raise ValueError('addendum has no retry/resume allocation')
         if attempt['status'] not in ('interrupted', 'censored'): raise ValueError('only interrupted/resource-censored attempts may resume')
         if attempt['elapsed_seconds'] >= 7200 or attempt.get('consumed_steps', 0) >= (128 if attempt['kind'] == 'residual' else 2048):
             raise ValueError('attempt budget exhausted')
