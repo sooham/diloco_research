@@ -1,0 +1,71 @@
+{
+  "freeze_sha256": "a12e99ef82cb17a3880d4958a81295691d8ac2c99d6db319fba35af26825762a",
+  "notes": "Eight exact first-confirmed-Q models; resource-censored C32 seed5 checkpoint352 is diagnostic only and ineligible for primary success. All checkpoint files and retained state/source hashes verified. No replacement or repeat tests.",
+  "reviewer": "parent independent review",
+  "selected_endpoints": [
+    {
+      "checkpoint": ".phase5_target/runs/01-lm-targetquality-D8-s4/checkpoint-2168",
+      "id": "01-lm-targetquality-D8-s4",
+      "state_hash": "dedf28e97f43cf9fe82bfdae2b946f9d9847dfbc66aa21ab94953d4eec56d7fd",
+      "step": 2168,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/02-lm-targetquality-D32-s4/checkpoint-2176",
+      "id": "02-lm-targetquality-D32-s4",
+      "state_hash": "4bdf63e8ba84b4ee5b30784f9792f32ee933abfa05f6eb9f24a13a248f1ea618",
+      "step": 2176,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/03-lm-targetquality-C32-s4/checkpoint-1888",
+      "id": "03-lm-targetquality-C32-s4",
+      "state_hash": "b35a0fa86194f59782f3704e2d2affb77a68daae5312d10e6939474389234fdc",
+      "step": 1888,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/04-lm-targetquality-D32-s5/checkpoint-2304",
+      "id": "04-lm-targetquality-D32-s5",
+      "state_hash": "78ff23e92530375c0ab0b4345cdec4cc3637b05e199e22f79078ac32de9e2e99",
+      "step": 2304,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/05-lm-targetquality-C32-s5/checkpoint-352",
+      "id": "05-lm-targetquality-C32-s5",
+      "state_hash": "f104e755d32378f5a03c2aa4110c4ee9a6b00d603af7e619fa26e9ea48ec3674",
+      "step": 352,
+      "target_attained": false
+    },
+    {
+      "checkpoint": ".phase5_target/runs/06-lm-targetquality-D8-s5/checkpoint-2040",
+      "id": "06-lm-targetquality-D8-s5",
+      "state_hash": "a16ca98082ce1ca0d3798aae402533563a6145e1598b8f81c30d220663c34a74",
+      "step": 2040,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/07-lm-targetquality-C32-s6/checkpoint-2080",
+      "id": "07-lm-targetquality-C32-s6",
+      "state_hash": "29a1c8fc75a34a8111c13c45f18337ba1a0386fc2900c60d2ff3c4d3db87c4c8",
+      "step": 2080,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/08-lm-targetquality-D8-s6/checkpoint-2552",
+      "id": "08-lm-targetquality-D8-s6",
+      "state_hash": "6e0bd1d33050fbc092e7661fd42b96f2db79ab11904f0df2a1f95b021f9ae108",
+      "step": 2552,
+      "target_attained": true
+    },
+    {
+      "checkpoint": ".phase5_target/runs/09-lm-targetquality-D32-s6/checkpoint-2048",
+      "id": "09-lm-targetquality-D32-s6",
+      "state_hash": "26d133225c5b4c17ef1657561c8a91c8ab86df5e78e347f188be8b5ed52e9102",
+      "step": 2048,
+      "target_attained": true
+    }
+  ],
+  "status": "approved for once-only seen-holdout test"
+}
