@@ -1,0 +1,735 @@
+{
+  "application_bytes": null,
+  "boundary_tensor_inventory": [
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    }
+  ],
+  "checkpoint_bytes_written": 2943058,
+  "checkpoint_seconds": 0.06296287523582578,
+  "clipped_steps_by_worker": [
+    119,
+    119,
+    119,
+    119
+  ],
+  "commit": "347b2f06d51a2fd3c44a6078de3ce3e3ad2a319c",
+  "communication_limit": "Payload formulas only; headers, controls, scalar norms not implemented/measured here. All Phase5 comparisons must rerun baselines with the same actual transport/accounting as C.",
+  "compute_seconds": 1.9740141239017248,
+  "config": {
+    "arm": "R",
+    "fixed": false,
+    "kind": "residual",
+    "lr": 0.001,
+    "seed": 0,
+    "stage": "sanity",
+    "steps": 128
+  },
+  "consumed_steps": 128,
+  "data_manifest": {
+    "hash": "e54e95518beae0b7ca7a58c9ace008100b060dd7ae4fb81d0ad3c504922bfd1e",
+    "kind": "seeded residual",
+    "train": 4096,
+    "train_seed": 10001,
+    "validation": 1024,
+    "validation_seed": 10002
+  },
+  "data_state": {
+    "cursor": 128,
+    "dataset_hash": "e54e95518beae0b7ca7a58c9ace008100b060dd7ae4fb81d0ad3c504922bfd1e",
+    "dropped_segments_per_epoch": 0,
+    "fixed": false,
+    "kind": "residual",
+    "seed": 0
+  },
+  "discarded_evaluations": [],
+  "discarded_snapshot_count": 0,
+  "elapsed_seconds": 3.5544269159436226,
+  "estimated_evaluation_flops": 154533888,
+  "estimated_flops_per_training_step": 11519278,
+  "estimated_training_flops": 1474467584,
+  "evaluation_seconds": 0.05175916710868478,
+  "evaluations": [
+    {
+      "accuracy": 0.5419921875,
+      "bits_per_byte": null,
+      "byte_perplexity": null,
+      "elapsed_seconds": 0.6297036670148373,
+      "estimated_forward_flops": 51511296,
+      "evaluation_seconds": 0.014839750248938799,
+      "loss": 0.6882613748311996,
+      "split": "validation",
+      "state_hash": "9ad3f44505278ac4da4964a19483472a1dc807639ca37564aab427fc8895a321",
+      "step": 0,
+      "target_count": 1024
+    },
+    {
+      "accuracy": 0.962890625,
+      "bits_per_byte": null,
+      "byte_perplexity": null,
+      "elapsed_seconds": 1.638047874905169,
+      "estimated_forward_flops": 51511296,
+      "evaluation_seconds": 0.017368624918162823,
+      "loss": 0.27811151184141636,
+      "split": "validation",
+      "state_hash": "70afb07d89e20f526a50b60955127523c630f1818a1d15e96a4c093accb763cc",
+      "step": 64,
+      "target_count": 1024
+    },
+    {
+      "accuracy": 0.966796875,
+      "bits_per_byte": null,
+      "byte_perplexity": null,
+      "elapsed_seconds": 3.481039791367948,
+      "estimated_forward_flops": 51511296,
+      "evaluation_seconds": 0.019550791941583157,
+      "loss": 0.1253651618026197,
+      "split": "validation",
+      "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+      "step": 128,
+      "target_count": 1024
+    }
+  ],
+  "flop_limitations": "Matrix products exact structural counts; backward estimated 2x forward, Adam ~16 ops/parameter, aggregation estimated; LayerNorm/GELU/softmax/embedding/index/clip/nonfinite/hash/serialization operators not included. CPU time reported separately.",
+  "id": "02-residual-sanity-R",
+  "last_checkpoint": {
+    "bytes": 1471531,
+    "files": {
+      "rng.pt": "7b061bc35aa91080f4112b1e95c2ff5b8bfe2cc3aa37341a3735a135dbda5fc0",
+      "worker-0.pt": "794f4bad439f62f2d0f667870a7b5f3751a64834e300232b5a99e42a904440b4",
+      "worker-1.pt": "21c6fad23aae47ea7ac5b99997061fde36134454eb31e8b8c3af9fa2712be3a3",
+      "worker-2.pt": "1182eb8224d9d430485402d3cac57b73c636d817f86167485798fb88061b7827",
+      "worker-3.pt": "d9a95463c2023f0bc129b4c309a4f6bc08ded407e3feb6031317b81a2255f9d5"
+    },
+    "path": ".phase4/runs/02-residual-sanity-R/checkpoint-128",
+    "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+    "step": 128
+  },
+  "logical_tensor_bytes": 107356160,
+  "manifest": {
+    "H": 1,
+    "P": 26210,
+    "P_i": [
+      26210,
+      26210,
+      26210,
+      26210
+    ],
+    "P_shared": 26210,
+    "aliases": {},
+    "backend": "cpu",
+    "config": {
+      "arm": "R",
+      "kind": "residual",
+      "lr": 0.001,
+      "seed": 0
+    },
+    "dtype": "float32",
+    "execution": "sequential logical workers",
+    "holders": {
+      "blocks.0.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.weight": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "initialization": "torch CPU normal(.0,.02), sha256 compact JSON [seed,name] first 64 bits; norms=1,bias=0",
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1,
+      "eps": 1e-08,
+      "foreach": false,
+      "fused": false,
+      "matrix_decay": 0.1,
+      "other_decay": 0,
+      "outer_eta": 0.7,
+      "outer_mu": 0.9
+    },
+    "q_i": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "reducers": {
+      "blocks.0.fc1.bias": 0,
+      "blocks.0.fc1.weight": 0,
+      "blocks.0.fc2.bias": 0,
+      "blocks.0.fc2.weight": 0,
+      "blocks.0.norm.bias": 0,
+      "blocks.0.norm.weight": 0,
+      "blocks.1.fc1.bias": 0,
+      "blocks.1.fc1.weight": 0,
+      "blocks.1.fc2.bias": 0,
+      "blocks.1.fc2.weight": 0,
+      "blocks.1.norm.bias": 0,
+      "blocks.1.norm.weight": 0,
+      "blocks.2.fc1.bias": 0,
+      "blocks.2.fc1.weight": 0,
+      "blocks.2.fc2.bias": 0,
+      "blocks.2.fc2.weight": 0,
+      "blocks.2.norm.bias": 0,
+      "blocks.2.norm.weight": 0,
+      "blocks.3.fc1.bias": 0,
+      "blocks.3.fc1.weight": 0,
+      "blocks.3.fc2.bias": 0,
+      "blocks.3.fc2.weight": 0,
+      "blocks.3.norm.bias": 0,
+      "blocks.3.norm.weight": 0,
+      "blocks.4.fc1.bias": 0,
+      "blocks.4.fc1.weight": 0,
+      "blocks.4.fc2.bias": 0,
+      "blocks.4.fc2.weight": 0,
+      "blocks.4.norm.bias": 0,
+      "blocks.4.norm.weight": 0,
+      "blocks.5.fc1.bias": 0,
+      "blocks.5.fc1.weight": 0,
+      "blocks.5.fc2.bias": 0,
+      "blocks.5.fc2.weight": 0,
+      "blocks.5.norm.bias": 0,
+      "blocks.5.norm.weight": 0,
+      "head.bias": 0,
+      "head.weight": 0,
+      "norm.bias": 0,
+      "norm.weight": 0,
+      "stem.bias": 0,
+      "stem.weight": 0
+    },
+    "runtime_source": {
+      "deterministic": true,
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "python": "3.12.12",
+      "sources": {
+        "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+        "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+        "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+        "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+        "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+        "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+        "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_training/budget.py": "01bcbbcbb1fca9f17b5d8a071e90e6643291f2cc2fbd34ccbb63cedfb4a5133f",
+        "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+        "osp_training/engine.py": "124eeb8f7f1cd4e6826f2d677036cd2795be1e9ec3fd4f50e20dacee4e4dc101",
+        "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+        "osp_training/run.py": "6623a0f6ae3bcd9cbcab1e8a29b4109623bdcfe49b2121952e5dbee44331128a",
+        "osp_training/summarize.py": "e7a841ec07117c320c014cc09f3db02df0edb1893c92d112808f4cc58e2ff1d9",
+        "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+      },
+      "threads": 2,
+      "torch": "2.9.1",
+      "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+    },
+    "schedule": {
+      "cosine_end": 2048,
+      "final_fraction": 0.1,
+      "warmup": 128
+    },
+    "shapes": {
+      "blocks.0.fc1.bias": [
+        64
+      ],
+      "blocks.0.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.0.fc2.bias": [
+        32
+      ],
+      "blocks.0.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.0.norm.bias": [
+        32
+      ],
+      "blocks.0.norm.weight": [
+        32
+      ],
+      "blocks.1.fc1.bias": [
+        64
+      ],
+      "blocks.1.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.1.fc2.bias": [
+        32
+      ],
+      "blocks.1.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.1.norm.bias": [
+        32
+      ],
+      "blocks.1.norm.weight": [
+        32
+      ],
+      "blocks.2.fc1.bias": [
+        64
+      ],
+      "blocks.2.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.2.fc2.bias": [
+        32
+      ],
+      "blocks.2.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.2.norm.bias": [
+        32
+      ],
+      "blocks.2.norm.weight": [
+        32
+      ],
+      "blocks.3.fc1.bias": [
+        64
+      ],
+      "blocks.3.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.3.fc2.bias": [
+        32
+      ],
+      "blocks.3.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.3.norm.bias": [
+        32
+      ],
+      "blocks.3.norm.weight": [
+        32
+      ],
+      "blocks.4.fc1.bias": [
+        64
+      ],
+      "blocks.4.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.4.fc2.bias": [
+        32
+      ],
+      "blocks.4.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.4.norm.bias": [
+        32
+      ],
+      "blocks.4.norm.weight": [
+        32
+      ],
+      "blocks.5.fc1.bias": [
+        64
+      ],
+      "blocks.5.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.5.fc2.bias": [
+        32
+      ],
+      "blocks.5.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.5.norm.bias": [
+        32
+      ],
+      "blocks.5.norm.weight": [
+        32
+      ],
+      "head.bias": [
+        2
+      ],
+      "head.weight": [
+        2,
+        32
+      ],
+      "norm.bias": [
+        32
+      ],
+      "norm.weight": [
+        32
+      ],
+      "stem.bias": [
+        32
+      ],
+      "stem.weight": [
+        32,
+        16
+      ]
+    },
+    "training_payload_bytes_per_round": 629040
+  },
+  "max_sampled_host_occupied_bytes": 16443392000,
+  "memory_limitations": "One process holds four sequential workers plus evaluator; RSS includes runtime and observed scratch. Numeric boundary inventory excludes activation/scratch peaks. Host occupancy samples include unrelated applications. No concurrent/per-worker peak or memory-saving claim.",
+  "modeled_snapshot_payload_bytes": 314520,
+  "modeled_training_tensor_payload_bytes": 80517120,
+  "peak_process_rss_bytes": 280166400,
+  "reason": "",
+  "resources": [
+    {
+      "host_occupied_bytes": 16399564800,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 200622080,
+      "pressure_level": 1,
+      "rss_bytes": 200048640,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196621,
+      "swapouts_pages": 14009046,
+      "unix": 1793679778.086832
+    },
+    {
+      "host_occupied_bytes": 16431267840,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280166400,
+      "pressure_level": 1,
+      "rss_bytes": 280166400,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196641,
+      "swapouts_pages": 14009046,
+      "unix": 1793679779.72002
+    },
+    {
+      "host_occupied_bytes": 16421879808,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 199098368,
+      "pressure_level": 1,
+      "rss_bytes": 198590464,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196645,
+      "swapouts_pages": 14009046,
+      "unix": 1793679782.128473
+    },
+    {
+      "host_occupied_bytes": 16443392000,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 279052288,
+      "pressure_level": 1,
+      "rss_bytes": 277676032,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196681,
+      "swapouts_pages": 14009046,
+      "unix": 1793679783.9143429
+    }
+  ],
+  "rounds_completed": 128,
+  "runtime_source": {
+    "deterministic": true,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.12",
+    "sources": {
+      "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+      "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+      "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+      "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+      "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+      "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/budget.py": "01bcbbcbb1fca9f17b5d8a071e90e6643291f2cc2fbd34ccbb63cedfb4a5133f",
+      "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+      "osp_training/engine.py": "124eeb8f7f1cd4e6826f2d677036cd2795be1e9ec3fd4f50e20dacee4e4dc101",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/run.py": "6623a0f6ae3bcd9cbcab1e8a29b4109623bdcfe49b2121952e5dbee44331128a",
+      "osp_training/summarize.py": "e7a841ec07117c320c014cc09f3db02df0edb1893c92d112808f4cc58e2ff1d9",
+      "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+    },
+    "threads": 2,
+    "torch": "2.9.1",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "snapshot_count": 3,
+  "status": "complete",
+  "step_log": {
+    "path": ".phase4/runs/02-residual-sanity-R/steps.jsonl",
+    "sha256": "6942f4ef473cc627a9d166e42ed05005c9439dc1b7fa54fbbac6ed44981486d4"
+  },
+  "steps_completed": 128,
+  "training_target_exposures": 8192,
+  "unique_training_segments": 4096,
+  "wire_bytes": null
+}

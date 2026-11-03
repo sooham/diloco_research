@@ -1,0 +1,267 @@
+{
+  "attempts": {
+    "01-residual-sanity-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/01-residual-sanity-R/checkpoint-128/complete.json",
+        "sha256": "888502761a286f8e31eb0158c7e4f9676a668c15d7e2f01800bc13e8b7bb3431"
+      },
+      "config_sha256": "7db5f030887c520e3cb51a264bc62e4c1a01fd25d84d9fed2ed5476bd28fa101",
+      "manifest_sha256": "b9727a3cfd05f886feaf5a9fba0504aef23f00d72e9b9db2412b74303e9733a9",
+      "runtime_source_sha256": "214f91ed9bf65acd5f5897e0dc3fef7d3cd7ca274571082f15f23a277ae06e27",
+      "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+      "step_log": {
+        "path": ".phase4/runs/01-residual-sanity-R/steps.jsonl",
+        "sha256": "192c2fca079dac8af45bce9908dc1a14a8e7219f7e67709f6c90601013283787"
+      }
+    },
+    "02-residual-sanity-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/02-residual-sanity-R/checkpoint-128/complete.json",
+        "sha256": "c3348f8f8ef94bc8c57930d9b1254cbeb5964d828cadd6095c28c40af7b02ab7"
+      },
+      "config_sha256": "8c83ad94e306cc0178ba837b976812944045a3fd0998718e11a0e7b7c8bc6385",
+      "manifest_sha256": "1f1d27956701804a59df80b0bf4b4e38409da957bc87b20a1e2bad4f2a155327",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+      "step_log": {
+        "path": ".phase4/runs/02-residual-sanity-R/steps.jsonl",
+        "sha256": "6942f4ef473cc627a9d166e42ed05005c9439dc1b7fa54fbbac6ed44981486d4"
+      }
+    },
+    "03-residual-sanity-O": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/03-residual-sanity-O/checkpoint-128/complete.json",
+        "sha256": "4f8202d69a36d440dd1e42650ba671133597070680d5b03da04cbf52a0667017"
+      },
+      "config_sha256": "aea4ba521d9b4737ac867e1653e6fa56f652d97e925568783a99fd9caaf522cf",
+      "manifest_sha256": "bec3d229305493c6d6e87e8503dd1464ceb1ec811f90ebc4bdee9b26386f4341",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "a6178825553d63d1fee327eb55134c6f4448e8661de45be96625dbe2b10f327b",
+      "step_log": {
+        "path": ".phase4/runs/03-residual-sanity-O/steps.jsonl",
+        "sha256": "2d105d7513240a29773c741d33062623aa90b46c71ae28999e78bb71a641df92"
+      }
+    },
+    "04-residual-sanity-D8": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/04-residual-sanity-D8/checkpoint-128/complete.json",
+        "sha256": "a01da20be55196d05e5b34973ff71ceca0e6369caae66135ee23f62cb02edeeb"
+      },
+      "config_sha256": "173e39a73ca556ec26c4a3bc695fed4cf46f767154a668d8579c398233641e0b",
+      "manifest_sha256": "58c90b2235c14e8c861ba47f810a89c4df48bb49d42fa76e26e41dc84a80a1b5",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "a2b56cb2957ef1eabd81b0880622a19cecb44376e79d24a62e4eae76a5b1f8f4",
+      "step_log": {
+        "path": ".phase4/runs/04-residual-sanity-D8/steps.jsonl",
+        "sha256": "19d40209a8179fc62b7a05ba1883fe0832f7f842eaa8e8a6833a2be4d1b50a2b"
+      }
+    },
+    "05-residual-sanity-D32": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/05-residual-sanity-D32/checkpoint-128/complete.json",
+        "sha256": "7d821537ca76c0703e8fc56071855e36b4a57633360f600f1618b48b980e19a4"
+      },
+      "config_sha256": "a6f4d1fa6280bcb0e4ceae49eb50d6f90b838ba1d50f395eb9c0eefdd7e472b1",
+      "manifest_sha256": "a3f0b971d1879f208008d597d74ee85d14e8441e4499dbd588c006777e486c07",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "075a1ceed2afc4a72f13f5154741f6b570acc44fb3b942a01adf3807e977c2ac",
+      "step_log": {
+        "path": ".phase4/runs/05-residual-sanity-D32/steps.jsonl",
+        "sha256": "c688c6b4f0d373cb6f0ecfc10482cb6b5cd5a7db6a997ed9d5a980b9e151a8be"
+      }
+    },
+    "06-residual-sanity-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/06-residual-sanity-R/checkpoint-128/complete.json",
+        "sha256": "a067587031ae992876d245368f7dfffb099490f572060e19c23e40d8908240b5"
+      },
+      "config_sha256": "16b1ea907d51fba3f33fcb51bb98b2e935f14f58d2cfb1fa94f8773313bec84d",
+      "manifest_sha256": "1f1d27956701804a59df80b0bf4b4e38409da957bc87b20a1e2bad4f2a155327",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "56fa806ec5014a0032ba68b83907a70ac1c0d057e1a30cf97974d789e46572f9",
+      "step_log": {
+        "path": ".phase4/runs/06-residual-sanity-R/steps.jsonl",
+        "sha256": "d7874956960aff921d498dfbb48c9ae0a680e0c2370b78e674a5a09ef040b19e"
+      }
+    },
+    "07-lm-resource-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/07-lm-resource-R/checkpoint-32/complete.json",
+        "sha256": "7730d27db0082e4cbac02faff6b50b7f4cdd33cde9bdad4841502f9b688566a5"
+      },
+      "config_sha256": "3ed637a5ecdba5172699fde997989f1a88fd6fa527c811a0ac8bbb83c7254de8",
+      "manifest_sha256": "dea44dad765d190977da3c81387c43b515d8c8fad487f947b6ec74e24e135e58",
+      "runtime_source_sha256": "767eb9b5e5caba0825ef24a048d96ba5d8a6b34eb7687232a721255ffbaba313",
+      "state_hash": "b010fd50e12d1c3237c2e266fc260d493413adefc979b4bd3eac2d6e5760b806",
+      "step_log": {
+        "path": ".phase4/runs/07-lm-resource-R/steps.jsonl",
+        "sha256": "797e710825fe255c70cce1766a69b8b2708f98e0695c68d9912b3d658fa7edf0"
+      }
+    },
+    "08-lm-resource-O": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/08-lm-resource-O/checkpoint-32/complete.json",
+        "sha256": "d192d2dc84ae3718bf9e7e430c90b3f34e921835e709fa22cf2e2dc6769043c9"
+      },
+      "config_sha256": "12fbb180561554253d9a463ffa9fa8674ab2fb762748dad3102c0fd93128b228",
+      "manifest_sha256": "6eb000817f56b26773c69cfaa74c0766bf4b8e631241c6c16f6e65306c65a253",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "77e7cf66c22f3da6e6b27281df70d7944049cbbe50ab608a9f3f2f656e0ea03f",
+      "step_log": {
+        "path": ".phase4/runs/08-lm-resource-O/steps.jsonl",
+        "sha256": "906edb46d262d9a732493178e91ec730d043ed18ddd188b02eb28564a49e7b72"
+      }
+    },
+    "09-lm-resource-D8": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/09-lm-resource-D8/checkpoint-32/complete.json",
+        "sha256": "27c8e7a0cc833d04e0d398eae0198b67d112f7882257d134a5a77d31ea0b9470"
+      },
+      "config_sha256": "df404e69ea121a0cfdf54a60a31c21083909f1cd37cd13f09ba958f4f93ff7c9",
+      "manifest_sha256": "60a51f84937b00122b37cbafd8fd69bbf04650ae3d317efab515da649fe393c8",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "ae5b34ee456e8057f452fa644e3f5694ec84a1c73a42cb54021e42eb1ec077e0",
+      "step_log": {
+        "path": ".phase4/runs/09-lm-resource-D8/steps.jsonl",
+        "sha256": "d97e472661f1f721ec9546c7b22af6664d0d55d30f19a2ba244f5ee056d81893"
+      }
+    },
+    "10-lm-tuning-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/10-lm-tuning-R/checkpoint-256/complete.json",
+        "sha256": "2fee9c86c43dea3624911531716f2a9c64f49e27ff18b59cf00e3eb2def56ea3"
+      },
+      "config_sha256": "8ba080b01d71a1ce1a8495023f2a2c9850c4606dfb85acf596aa7589c6c188a8",
+      "manifest_sha256": "5652490be7c8fcfa30b1fa0d637728787e70402bac1c2496d546557417ab414b",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "715fa7223a99eaf96aaba25a48c3d3019c4d7bc8456f18dcbd7a4fd357520c0a",
+      "step_log": {
+        "path": ".phase4/runs/10-lm-tuning-R/steps.jsonl",
+        "sha256": "6ddaf2c024a9a21d040a33956fda9efb2e42c421a428179207b698b9f647519e"
+      }
+    },
+    "11-lm-tuning-R": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/11-lm-tuning-R/checkpoint-256/complete.json",
+        "sha256": "30183611f3d239419594f24fbb837df95145ec685a85eb07b75e800a4525bb44"
+      },
+      "config_sha256": "32106866adccacb1a91442d80a8c13e9211b1e64daa49e1e1262cc6862398662",
+      "manifest_sha256": "fb53795a67734c93f928ec0a43d3d24c45518dec9e3be218290c588b5220c469",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "82681e68e3bce6d7423ba28a02d053214c2b0fea78965e104f413a7d9861bada",
+      "step_log": {
+        "path": ".phase4/runs/11-lm-tuning-R/steps.jsonl",
+        "sha256": "f22857310d8bb8b3b11f67510cafa92739f9533a8e70d55675490d78ef1ea616"
+      }
+    },
+    "12-lm-tuning-O": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/12-lm-tuning-O/checkpoint-256/complete.json",
+        "sha256": "a9ee2aada8b33e96b81bd843fe0655a1fe5478dc305a9c14d16e3500a8b8ea74"
+      },
+      "config_sha256": "d0f408c140be9090ef10ed26881bb2d0de7a01c05d3b0f3a84ce55952d451835",
+      "manifest_sha256": "a06cdf605560b5ca31b0150615ab47563308db3f1e0aec58233f935757455257",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "30d5b6c130b468264ed3132a65200955d4709bdc48dcf1783e88eb9086a0cf43",
+      "step_log": {
+        "path": ".phase4/runs/12-lm-tuning-O/steps.jsonl",
+        "sha256": "d2ac83ea8ac77912e9adcf7c7591649112140b8f36ffbf5326dbe6350fd7f978"
+      }
+    },
+    "13-lm-tuning-O": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/13-lm-tuning-O/checkpoint-256/complete.json",
+        "sha256": "1a78133347e8acb67b3a2afc317569efc1ee37737d69d6c7b8e4d939ee1c75a9"
+      },
+      "config_sha256": "8edcb8eaa6fc93552d47de46b76bbb867776087541db9eccd70a3a2843482bd3",
+      "manifest_sha256": "6eb000817f56b26773c69cfaa74c0766bf4b8e631241c6c16f6e65306c65a253",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "a42eee97c5194596c8be7079be0a99d79ff2a7c059b93ddaa2f715ecae651ca2",
+      "step_log": {
+        "path": ".phase4/runs/13-lm-tuning-O/steps.jsonl",
+        "sha256": "9a88aea0db549380f23648efd4bc7deffc99d63194366081eda3fae3a9a128ac"
+      }
+    },
+    "14-lm-tuning-D8": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/14-lm-tuning-D8/checkpoint-256/complete.json",
+        "sha256": "0adbf50524ddafb97a66b37ae0fcd75741addd3aca8a78b57ba3afab9078cba1"
+      },
+      "config_sha256": "f6e7f8315b3774b1964835d1ceed44696fde61c22c8bffb5dfac3734f573d710",
+      "manifest_sha256": "87f61d146b70d8838badfa48ec4effbb1946bbbd810176a351f10ee360e836cb",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "4a679b5722cfec5e7089168a9dd54606e877577b26e0a138db6cbca26a150ad0",
+      "step_log": {
+        "path": ".phase4/runs/14-lm-tuning-D8/steps.jsonl",
+        "sha256": "99787009ff3c57f064aa086fd52cc03d65a9bb79837e77a91135be7acd084298"
+      }
+    },
+    "15-lm-tuning-D8": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/15-lm-tuning-D8/checkpoint-256/complete.json",
+        "sha256": "1c5db09ddc73ac81ca16eac0a38cc6e3e61cceb852d6a2b312f063864910da05"
+      },
+      "config_sha256": "fd83d4caa77aff9ab475100b288515de7ed74d77219740fb0b147300ce4964b9",
+      "manifest_sha256": "60a51f84937b00122b37cbafd8fd69bbf04650ae3d317efab515da649fe393c8",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "0a5dd718f1461aba4a24ec74cd604cd5496f107fe1f59aa1eb9c71d590a1f932",
+      "step_log": {
+        "path": ".phase4/runs/15-lm-tuning-D8/steps.jsonl",
+        "sha256": "8108ddf8be861035f4ed2153c9d9ed45464e1551ef9802a5bb95055dd0ca3252"
+      }
+    },
+    "16-lm-target-D8": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/16-lm-target-D8/checkpoint-2048/complete.json",
+        "sha256": "1ba53d0de63a7c988fc0a16fc622723d62f07f21803c2e8a0cc5d524a23cbb85"
+      },
+      "config_sha256": "2d7afe10abc3524ad180fc835db851f58a0d02df66dd4f1302cd4295a6667700",
+      "manifest_sha256": "60a51f84937b00122b37cbafd8fd69bbf04650ae3d317efab515da649fe393c8",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "88501afd2018fa00f10e14a7f00f0cdf0c44ca5c727032303c78172b3330a5ff",
+      "step_log": {
+        "path": ".phase4/runs/16-lm-target-D8/steps.jsonl",
+        "sha256": "17d329c8bc1b93d66585274a3d23279c74933715e9d7bd2adf3fb14d04c349cb"
+      }
+    },
+    "17-lm-target-D32": {
+      "checkpoint_complete": {
+        "path": ".phase4/runs/17-lm-target-D32/checkpoint-2048/complete.json",
+        "sha256": "ab0be70065072112a85f3eca1886580bc8c669a51331cb753c4328ffaddd0ad3"
+      },
+      "config_sha256": "76bcb0ddfa038f3d7b6bac4f0d3c2c6b4931866509f7db895a7911284aa0654e",
+      "manifest_sha256": "54ffcf75b5649cec92dd730117fa03ff98be94b40f0dfdd4b8631d365301ffaf",
+      "runtime_source_sha256": "6b1bdc95aab47a58cbb75eeb3517336f241046023548d26a1dc6176c5d9bf50e",
+      "state_hash": "6fe600d549b09027893edad7a6c32f429bc824367b6b64785e5486d487eefea6",
+      "step_log": {
+        "path": ".phase4/runs/17-lm-target-D32/steps.jsonl",
+        "sha256": "39aa10fe50dd9ac7a3c847b819e709209fe68fce3cebed88cdd58e32fe06969f"
+      }
+    }
+  },
+  "calibration_code_revision": "fe97f9d844109d251d6b0d28ec4b4d6710fe0670",
+  "format": 1,
+  "public_files": {
+    "research/phase4/data_manifest.json": "558c42cbbef4acc87d74d0469033643f40623eaecf5c89ce758e66da49210c60",
+    "research/phase4/quality_target.json": "436359ace8ad423c79e7c0647aa58c3a30ed5ce1be1e804f5eefc3c45c8b43cd",
+    "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b",
+    "research/phase4/results/01-residual-sanity-R.json": "a33989cd67bef0ebf9ef68ffd881d605890c768776e2b38abdaa59f2d2e38390",
+    "research/phase4/results/02-residual-sanity-R.json": "a1500ca047d99d95663ba1940b3a6f1d5baffc6c19b5d26a7bc0094b4feef55e",
+    "research/phase4/results/03-residual-sanity-O.json": "774341fec6fc2e78ae2e11a5f278566d2659801dddd3708c8207f93ab0e4cd87",
+    "research/phase4/results/04-residual-sanity-D8.json": "fbcf7245c36a56f6e0aa8390f811c4327607ace491ac6b0b3b216d44a4e9adbd",
+    "research/phase4/results/05-residual-sanity-D32.json": "0992f0ac554f1bc3b1bde1b82a8e1159ae9fcd6ed7359505dbdb725050258b30",
+    "research/phase4/results/06-residual-sanity-R.json": "6e948cb8df3d68c84742fa6e4595a5df72201baab09b73c5187c9574ed0f9315",
+    "research/phase4/results/07-lm-resource-R.json": "89bcee1493e508a5d0ef6d9741dfd407a7924bfcd5208be47a7ad9c1bcf76fd3",
+    "research/phase4/results/08-lm-resource-O.json": "4fd4a1a933f9d3851487096e56266fa745bf8ace1d2053e5645cea7f03371de5",
+    "research/phase4/results/09-lm-resource-D8.json": "828e012ebe38e4a150b5f4001735241afc4d4ae510174218491c9667d0c8db16",
+    "research/phase4/results/10-lm-tuning-R.json": "430f7da04173d878f2c70474e3116b735eb70c77667cd76cf607664cbc2e0724",
+    "research/phase4/results/11-lm-tuning-R.json": "15a652fdf9d277ebd45479a49855d9674eaca3e9b5c830687ef41dc91f084c98",
+    "research/phase4/results/12-lm-tuning-O.json": "184f117365ba12351b446c32a771509f710a7268ebe6d58c79fde1c2a429e4e1",
+    "research/phase4/results/13-lm-tuning-O.json": "19526f377f578a816d2e5965527faae35e959715322fa5350a1e3c2859e04d38",
+    "research/phase4/results/14-lm-tuning-D8.json": "8fed0a039381e674a3b8b1899dce1feb13d826bbdf8062addfe225498ef257bf",
+    "research/phase4/results/15-lm-tuning-D8.json": "48a2f355ffaca6322c635efd9f2cd5582abfdca999e4df28ac2202264af4fe0d",
+    "research/phase4/results/16-lm-target-D8.json": "35e2a1fbb67a0b75d3380aa0262fbc7580e5026ba61f3adddaf2a7753f4ab569",
+    "research/phase4/results/17-lm-target-D32.json": "a8b2c3378d0f64e67269fed3dfc5920ae057b12f4be479b53d0baaffec5e254c",
+    "research/phase4/selection.json": "9c59ad3e14aaa6f0a147ae9f7fdf61cb5a49b3624dd63b2b680ded990eaffe96"
+  }
+}

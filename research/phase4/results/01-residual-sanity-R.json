@@ -1,0 +1,681 @@
+{
+  "application_bytes": null,
+  "boundary_tensor_inventory": [
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    },
+    {
+      "adam": 209848,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 104840,
+      "reference": 0
+    }
+  ],
+  "checkpoint_bytes_written": 1470834,
+  "checkpoint_seconds": 0.07461966713890433,
+  "clipped_steps_by_worker": [
+    119,
+    119,
+    119,
+    119
+  ],
+  "commit": "347b2f06d51a2fd3c44a6078de3ce3e3ad2a319c",
+  "communication_limit": "Payload formulas only; headers, controls, scalar norms not implemented/measured here. All Phase5 comparisons must rerun baselines with the same actual transport/accounting as C.",
+  "compute_seconds": 2.0047281277365983,
+  "config": {
+    "arm": "R",
+    "fixed": false,
+    "kind": "residual",
+    "lr": 0.001,
+    "prepare": false,
+    "seed": 0,
+    "stage": "sanity",
+    "steps": 128
+  },
+  "data_manifest": {
+    "hash": "e54e95518beae0b7ca7a58c9ace008100b060dd7ae4fb81d0ad3c504922bfd1e",
+    "kind": "seeded residual",
+    "train": 4096,
+    "train_seed": 10001,
+    "validation": 1024,
+    "validation_seed": 10002
+  },
+  "data_state": {
+    "cursor": 128,
+    "dataset_hash": "e54e95518beae0b7ca7a58c9ace008100b060dd7ae4fb81d0ad3c504922bfd1e",
+    "dropped_segments_per_epoch": 0,
+    "fixed": false,
+    "kind": "residual",
+    "seed": 0
+  },
+  "elapsed_seconds": 2.8502460001036525,
+  "estimated_evaluation_flops": 103022592,
+  "estimated_flops_per_training_step": 11519278,
+  "estimated_training_flops": 1474467584,
+  "evaluation_seconds": 0.03147420892491937,
+  "evaluations": [
+    {
+      "accuracy": 0.5419921875,
+      "bits_per_byte": null,
+      "byte_perplexity": null,
+      "elapsed_seconds": 0.6252221250906587,
+      "estimated_forward_flops": 51511296,
+      "evaluation_seconds": 0.014769583940505981,
+      "loss": 0.6882613748311996,
+      "split": "validation",
+      "state_hash": "9ad3f44505278ac4da4964a19483472a1dc807639ca37564aab427fc8895a321",
+      "step": 0,
+      "target_count": 1024
+    },
+    {
+      "accuracy": 0.966796875,
+      "bits_per_byte": null,
+      "byte_perplexity": null,
+      "elapsed_seconds": 2.741179957985878,
+      "estimated_forward_flops": 51511296,
+      "evaluation_seconds": 0.016704624984413385,
+      "loss": 0.1253651618026197,
+      "split": "validation",
+      "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+      "step": 128,
+      "target_count": 1024
+    }
+  ],
+  "flop_limitations": "Matrix products exact structural counts; backward estimated 2x forward, Adam ~16 ops/parameter, aggregation estimated; LayerNorm/GELU/softmax/embedding/index/clip/nonfinite/hash/serialization operators not included. CPU time reported separately.",
+  "id": "01-residual-sanity-R",
+  "last_checkpoint": {
+    "bytes": 1470834,
+    "files": {
+      "rng.pt": "845a4ec62150c854725debbdf654b1c9da34de2566627405d76ef8b375e71bff",
+      "worker-0.pt": "35c522225106a1a079118bcf463952178b731fe065ac0aedb50c26b53afaf7ae",
+      "worker-1.pt": "3543f7811e3131322a1bb661a721f1b2932f7096706357067fa80759b348694f",
+      "worker-2.pt": "8549aeb9d5bf1552a718ea5be1ee0615db20d0a8bed7e3c016ee76949aa4df1e",
+      "worker-3.pt": "7ab535bbcd5a987fa11699e539dd8d576c1c6a4800a473940a1e9627d675f9e3"
+    },
+    "path": ".phase4/runs/01-residual-sanity-R/checkpoint-128",
+    "state_hash": "436a89d77025cd17d04c421e8d2a23c8473e0a6ea5bfe30a348ed469442511b0",
+    "step": 128
+  },
+  "logical_tensor_bytes": 107356160,
+  "manifest": {
+    "H": 1,
+    "P": 26210,
+    "P_i": [
+      26210,
+      26210,
+      26210,
+      26210
+    ],
+    "P_shared": 26210,
+    "aliases": {},
+    "backend": "cpu",
+    "config": {
+      "arm": "R",
+      "kind": "residual",
+      "lr": 0.001,
+      "seed": 0
+    },
+    "dtype": "float32",
+    "execution": "sequential logical workers",
+    "holders": {
+      "blocks.0.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.2.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.3.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.4.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.weight": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "initialization": "torch CPU normal(.0,.02), sha256 compact JSON [seed,name] first 64 bits; norms=1,bias=0",
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1,
+      "eps": 1e-08,
+      "foreach": false,
+      "fused": false,
+      "matrix_decay": 0.1,
+      "other_decay": 0,
+      "outer_eta": 0.7,
+      "outer_mu": 0.9
+    },
+    "q_i": [
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "reducers": {
+      "blocks.0.fc1.bias": 0,
+      "blocks.0.fc1.weight": 0,
+      "blocks.0.fc2.bias": 0,
+      "blocks.0.fc2.weight": 0,
+      "blocks.0.norm.bias": 0,
+      "blocks.0.norm.weight": 0,
+      "blocks.1.fc1.bias": 0,
+      "blocks.1.fc1.weight": 0,
+      "blocks.1.fc2.bias": 0,
+      "blocks.1.fc2.weight": 0,
+      "blocks.1.norm.bias": 0,
+      "blocks.1.norm.weight": 0,
+      "blocks.2.fc1.bias": 0,
+      "blocks.2.fc1.weight": 0,
+      "blocks.2.fc2.bias": 0,
+      "blocks.2.fc2.weight": 0,
+      "blocks.2.norm.bias": 0,
+      "blocks.2.norm.weight": 0,
+      "blocks.3.fc1.bias": 0,
+      "blocks.3.fc1.weight": 0,
+      "blocks.3.fc2.bias": 0,
+      "blocks.3.fc2.weight": 0,
+      "blocks.3.norm.bias": 0,
+      "blocks.3.norm.weight": 0,
+      "blocks.4.fc1.bias": 0,
+      "blocks.4.fc1.weight": 0,
+      "blocks.4.fc2.bias": 0,
+      "blocks.4.fc2.weight": 0,
+      "blocks.4.norm.bias": 0,
+      "blocks.4.norm.weight": 0,
+      "blocks.5.fc1.bias": 0,
+      "blocks.5.fc1.weight": 0,
+      "blocks.5.fc2.bias": 0,
+      "blocks.5.fc2.weight": 0,
+      "blocks.5.norm.bias": 0,
+      "blocks.5.norm.weight": 0,
+      "head.bias": 0,
+      "head.weight": 0,
+      "norm.bias": 0,
+      "norm.weight": 0,
+      "stem.bias": 0,
+      "stem.weight": 0
+    },
+    "runtime_source": {
+      "deterministic": true,
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "python": "3.12.12",
+      "sources": {
+        "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_training/budget.py": "afbf04920292418412c714507bea15271e0c24756130704b5d920be2ff4e5fc5",
+        "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+        "osp_training/engine.py": "c1f103f8848f6da580e9cdf3a7dbec850144376a9788d711ee73a7e224ec5a78",
+        "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+        "osp_training/run.py": "b45564fce18571d873fc77878aa9ee6d7c71d9d328cd5f149d6557cdfd3fd0ee",
+        "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+      },
+      "threads": 2,
+      "torch": "2.9.1",
+      "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+    },
+    "schedule": {
+      "cosine_end": 2048,
+      "final_fraction": 0.1,
+      "warmup": 128
+    },
+    "shapes": {
+      "blocks.0.fc1.bias": [
+        64
+      ],
+      "blocks.0.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.0.fc2.bias": [
+        32
+      ],
+      "blocks.0.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.0.norm.bias": [
+        32
+      ],
+      "blocks.0.norm.weight": [
+        32
+      ],
+      "blocks.1.fc1.bias": [
+        64
+      ],
+      "blocks.1.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.1.fc2.bias": [
+        32
+      ],
+      "blocks.1.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.1.norm.bias": [
+        32
+      ],
+      "blocks.1.norm.weight": [
+        32
+      ],
+      "blocks.2.fc1.bias": [
+        64
+      ],
+      "blocks.2.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.2.fc2.bias": [
+        32
+      ],
+      "blocks.2.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.2.norm.bias": [
+        32
+      ],
+      "blocks.2.norm.weight": [
+        32
+      ],
+      "blocks.3.fc1.bias": [
+        64
+      ],
+      "blocks.3.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.3.fc2.bias": [
+        32
+      ],
+      "blocks.3.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.3.norm.bias": [
+        32
+      ],
+      "blocks.3.norm.weight": [
+        32
+      ],
+      "blocks.4.fc1.bias": [
+        64
+      ],
+      "blocks.4.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.4.fc2.bias": [
+        32
+      ],
+      "blocks.4.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.4.norm.bias": [
+        32
+      ],
+      "blocks.4.norm.weight": [
+        32
+      ],
+      "blocks.5.fc1.bias": [
+        64
+      ],
+      "blocks.5.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.5.fc2.bias": [
+        32
+      ],
+      "blocks.5.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.5.norm.bias": [
+        32
+      ],
+      "blocks.5.norm.weight": [
+        32
+      ],
+      "head.bias": [
+        2
+      ],
+      "head.weight": [
+        2,
+        32
+      ],
+      "norm.bias": [
+        32
+      ],
+      "norm.weight": [
+        32
+      ],
+      "stem.bias": [
+        32
+      ],
+      "stem.weight": [
+        32,
+        16
+      ]
+    },
+    "training_payload_bytes_per_round": 629040
+  },
+  "max_sampled_host_occupied_bytes": 16414244864,
+  "memory_limitations": "One process holds four sequential workers plus evaluator; RSS includes runtime and observed scratch. Numeric boundary inventory excludes activation/scratch peaks. Host occupancy samples include unrelated applications. No concurrent/per-worker peak or memory-saving claim.",
+  "modeled_snapshot_payload_bytes": 209680,
+  "modeled_training_tensor_payload_bytes": 80517120,
+  "peak_process_rss_bytes": 281182208,
+  "reason": "",
+  "resources": [
+    {
+      "host_occupied_bytes": 16309354496,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 198950912,
+      "pressure_level": 1,
+      "rss_bytes": 198410240,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10195213,
+      "swapouts_pages": 14009046,
+      "unix": 1793679454.040156
+    },
+    {
+      "host_occupied_bytes": 16414244864,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281182208,
+      "pressure_level": 1,
+      "rss_bytes": 281182208,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10195213,
+      "swapouts_pages": 14009046,
+      "unix": 1793679456.828209
+    }
+  ],
+  "rounds_completed": 128,
+  "runtime_source": {
+    "deterministic": true,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.12",
+    "sources": {
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/budget.py": "afbf04920292418412c714507bea15271e0c24756130704b5d920be2ff4e5fc5",
+      "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+      "osp_training/engine.py": "c1f103f8848f6da580e9cdf3a7dbec850144376a9788d711ee73a7e224ec5a78",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/run.py": "b45564fce18571d873fc77878aa9ee6d7c71d9d328cd5f149d6557cdfd3fd0ee",
+      "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+    },
+    "threads": 2,
+    "torch": "2.9.1",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "status": "complete",
+  "step_log": {
+    "path": ".phase4/runs/01-residual-sanity-R/steps.jsonl",
+    "sha256": "192c2fca079dac8af45bce9908dc1a14a8e7219f7e67709f6c90601013283787"
+  },
+  "steps_completed": 128,
+  "training_target_exposures": 8192,
+  "unique_training_segments": 4096,
+  "wire_bytes": null
+}

@@ -1,0 +1,1090 @@
+{
+  "application_bytes": null,
+  "boundary_tensor_inventory": [
+    {
+      "adam": 6740176,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 3369984,
+      "reference": 0
+    },
+    {
+      "adam": 6740176,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 3369984,
+      "reference": 0
+    },
+    {
+      "adam": 6740176,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 3369984,
+      "reference": 0
+    },
+    {
+      "adam": 6740176,
+      "gradients": 0,
+      "outer_momentum": 0,
+      "parameters": 3369984,
+      "reference": 0
+    }
+  ],
+  "checkpoint_bytes_written": 81411528,
+  "checkpoint_seconds": 0.4174268748611212,
+  "clipped_steps_by_worker": [
+    143,
+    143,
+    143,
+    143
+  ],
+  "commit": "347b2f06d51a2fd3c44a6078de3ce3e3ad2a319c",
+  "communication_limit": "Payload formulas only; headers, controls, scalar norms not implemented/measured here. All Phase5 comparisons must rerun baselines with the same actual transport/accounting as C.",
+  "compute_seconds": 28.273969455622137,
+  "config": {
+    "arm": "O",
+    "fixed": false,
+    "kind": "lm",
+    "lr": 0.001,
+    "seed": 0,
+    "stage": "tuning",
+    "steps": 256
+  },
+  "consumed_steps": 256,
+  "data_manifest": {
+    "attribution": "WikiText: Stephen Merity, Caiming Xiong, James Bradbury, Richard Socher; Wikipedia contributors",
+    "config": "wikitext-2-raw-v1",
+    "dataset": "Salesforce/wikitext",
+    "files": {
+      "train": {
+        "bytes": 6357543,
+        "sha256": "e83889baabc497075506f91975be5fac0d45c5290b6b20582c8cd1e853d0c9f7",
+        "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/train-00000-of-00001.parquet"
+      },
+      "validation": {
+        "bytes": 657209,
+        "sha256": "204929b7ff9d6184953f867dedb860e40aa69c078fc1e54b3baaa8fb28511c4c",
+        "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/validation-00000-of-00001.parquet"
+      }
+    },
+    "hash": "7e8adbf934a4f763c8a8b99261533788b4717edf636af8667952bc17748b4aaf",
+    "license": [
+      "CC-BY-SA-3.0",
+      "GFDL"
+    ],
+    "preprocessing": "join rows with one newline, UTF-8, validation midpoint row split before joining; segments129 stride129; targets128",
+    "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+    "splits": {
+      "monitor": {
+        "bytes": 604897,
+        "discarded_bytes": 16,
+        "evaluation_target_bytes": 131072,
+        "rows": 1880,
+        "segments": 4689,
+        "sha256": "70c0293a51caeafb63ea573b9aeb6e388b518f35004e6aac99bb5393ed7f7d4c"
+      },
+      "train": {
+        "bytes": 10951562,
+        "discarded_bytes": 107,
+        "evaluation_target_bytes": null,
+        "rows": 36718,
+        "segments": 84895,
+        "sha256": "c58d555a94ada0882d1e8c0b3dc7ba68e1c269da5ad9e7a057300245d130c4e8"
+      },
+      "tune": {
+        "bytes": 543109,
+        "discarded_bytes": 19,
+        "evaluation_target_bytes": 131072,
+        "rows": 1880,
+        "segments": 4210,
+        "sha256": "86dd67956d020456165731ba1bc0b55f82c5c6054ddf19e2d3688302f5064f47"
+      }
+    },
+    "test": "not downloaded or evaluated",
+    "validation_midpoint_row": 1880
+  },
+  "data_state": {
+    "cursor": 256,
+    "dataset_hash": "7e8adbf934a4f763c8a8b99261533788b4717edf636af8667952bc17748b4aaf",
+    "dropped_segments_per_epoch": 7,
+    "fixed": false,
+    "kind": "lm",
+    "seed": 0
+  },
+  "elapsed_seconds": 36.65417129220441,
+  "estimated_evaluation_flops": 1108101562368,
+  "estimated_flops_per_training_step": 5899478016,
+  "estimated_training_flops": 1510266372096,
+  "evaluation_seconds": 6.54831366520375,
+  "evaluations": [
+    {
+      "accuracy": null,
+      "bits_per_byte": 7.910143182243739,
+      "byte_perplexity": 240.54169550394192,
+      "elapsed_seconds": 2.8831952079199255,
+      "estimated_forward_flops": 369367187456,
+      "evaluation_seconds": 2.140775291249156,
+      "loss": 5.482893444597721,
+      "split": "tune",
+      "state_hash": "7f25ffd38828eb7fa5ae382c41053574f2c9c12b89161774253e7e2713758f4f",
+      "step": 0,
+      "target_count": 131072
+    },
+    {
+      "accuracy": null,
+      "bits_per_byte": 3.798742779642762,
+      "byte_perplexity": 13.91667619615023,
+      "elapsed_seconds": 19.575803874991834,
+      "estimated_forward_flops": 369367187456,
+      "evaluation_seconds": 2.191377791110426,
+      "loss": 2.63308784738183,
+      "split": "tune",
+      "state_hash": "f0c7c82c17c539ef8c69011cbb597ae80a0bacbf28ea30806e3a64a3723445ad",
+      "step": 128,
+      "target_count": 131072
+    },
+    {
+      "accuracy": null,
+      "bits_per_byte": 3.6389037861361717,
+      "byte_perplexity": 12.457164256409682,
+      "elapsed_seconds": 36.408581333234906,
+      "estimated_forward_flops": 369367187456,
+      "evaluation_seconds": 2.216160582844168,
+      "loss": 2.5222958996891975,
+      "split": "tune",
+      "state_hash": "a42eee97c5194596c8be7079be0a99d79ff2a7c059b93ddaa2f715ecae651ca2",
+      "step": 256,
+      "target_count": 131072
+    }
+  ],
+  "flop_limitations": "Matrix products exact structural counts; backward estimated 2x forward, Adam ~16 ops/parameter, aggregation estimated; LayerNorm/GELU/softmax/embedding/index/clip/nonfinite/hash/serialization operators not included. CPU time reported separately.",
+  "id": "13-lm-tuning-O",
+  "last_checkpoint": {
+    "bytes": 40705892,
+    "files": {
+      "rng.pt": "ff1518dae29cfed6d7ba842283961a6c6f589d3cf5ecb0b10507d4cbbab87545",
+      "worker-0.pt": "e89792c5fb6e68742a6cb8c580b2209b89bde9ddaaeb748757d3e38321d05c4f",
+      "worker-1.pt": "ac72e59a082959eb9c03b8009679672538b3da64b442f8dcce99470a4e868d6d",
+      "worker-2.pt": "88e991b8d5c4ce2a18df18cde3981d9652fb56cadf1276ceff2c955bf23f52e2",
+      "worker-3.pt": "df05173ff4269628b3e7c3508b73fb7d7428bef67a76d50d70a9a597e88ae9f5"
+    },
+    "path": ".phase4/runs/13-lm-tuning-O/checkpoint-256",
+    "state_hash": "a42eee97c5194596c8be7079be0a99d79ff2a7c059b93ddaa2f715ecae651ca2",
+    "step": 256
+  },
+  "logical_tensor_bytes": 6901727232,
+  "manifest": {
+    "H": 1,
+    "P": 1239040,
+    "P_i": [
+      842496,
+      842496,
+      842496,
+      842496
+    ],
+    "P_shared": 445952,
+    "aliases": {
+      "head.weight": "embedding.weight"
+    },
+    "backend": "cpu",
+    "config": {
+      "arm": "O",
+      "kind": "lm",
+      "lr": 0.001,
+      "seed": 0
+    },
+    "dtype": "float32",
+    "execution": "sequential logical workers",
+    "holders": {
+      "blocks.0.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.proj.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.proj.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.qkv.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.qkv.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.bias": [
+        0,
+        3
+      ],
+      "blocks.1.fc1.weight": [
+        0,
+        3
+      ],
+      "blocks.1.fc2.bias": [
+        0,
+        3
+      ],
+      "blocks.1.fc2.weight": [
+        0,
+        3
+      ],
+      "blocks.1.norm1.bias": [
+        0,
+        3
+      ],
+      "blocks.1.norm1.weight": [
+        0,
+        3
+      ],
+      "blocks.1.norm2.bias": [
+        0,
+        3
+      ],
+      "blocks.1.norm2.weight": [
+        0,
+        3
+      ],
+      "blocks.1.proj.bias": [
+        0,
+        3
+      ],
+      "blocks.1.proj.weight": [
+        0,
+        3
+      ],
+      "blocks.1.qkv.bias": [
+        0,
+        3
+      ],
+      "blocks.1.qkv.weight": [
+        0,
+        3
+      ],
+      "blocks.2.fc1.bias": [
+        0,
+        1
+      ],
+      "blocks.2.fc1.weight": [
+        0,
+        1
+      ],
+      "blocks.2.fc2.bias": [
+        0,
+        1
+      ],
+      "blocks.2.fc2.weight": [
+        0,
+        1
+      ],
+      "blocks.2.norm1.bias": [
+        0,
+        1
+      ],
+      "blocks.2.norm1.weight": [
+        0,
+        1
+      ],
+      "blocks.2.norm2.bias": [
+        0,
+        1
+      ],
+      "blocks.2.norm2.weight": [
+        0,
+        1
+      ],
+      "blocks.2.proj.bias": [
+        0,
+        1
+      ],
+      "blocks.2.proj.weight": [
+        0,
+        1
+      ],
+      "blocks.2.qkv.bias": [
+        0,
+        1
+      ],
+      "blocks.2.qkv.weight": [
+        0,
+        1
+      ],
+      "blocks.3.fc1.bias": [
+        1,
+        2
+      ],
+      "blocks.3.fc1.weight": [
+        1,
+        2
+      ],
+      "blocks.3.fc2.bias": [
+        1,
+        2
+      ],
+      "blocks.3.fc2.weight": [
+        1,
+        2
+      ],
+      "blocks.3.norm1.bias": [
+        1,
+        2
+      ],
+      "blocks.3.norm1.weight": [
+        1,
+        2
+      ],
+      "blocks.3.norm2.bias": [
+        1,
+        2
+      ],
+      "blocks.3.norm2.weight": [
+        1,
+        2
+      ],
+      "blocks.3.proj.bias": [
+        1,
+        2
+      ],
+      "blocks.3.proj.weight": [
+        1,
+        2
+      ],
+      "blocks.3.qkv.bias": [
+        1,
+        2
+      ],
+      "blocks.3.qkv.weight": [
+        1,
+        2
+      ],
+      "blocks.4.fc1.bias": [
+        2,
+        3
+      ],
+      "blocks.4.fc1.weight": [
+        2,
+        3
+      ],
+      "blocks.4.fc2.bias": [
+        2,
+        3
+      ],
+      "blocks.4.fc2.weight": [
+        2,
+        3
+      ],
+      "blocks.4.norm1.bias": [
+        2,
+        3
+      ],
+      "blocks.4.norm1.weight": [
+        2,
+        3
+      ],
+      "blocks.4.norm2.bias": [
+        2,
+        3
+      ],
+      "blocks.4.norm2.weight": [
+        2,
+        3
+      ],
+      "blocks.4.proj.bias": [
+        2,
+        3
+      ],
+      "blocks.4.proj.weight": [
+        2,
+        3
+      ],
+      "blocks.4.qkv.bias": [
+        2,
+        3
+      ],
+      "blocks.4.qkv.weight": [
+        2,
+        3
+      ],
+      "blocks.5.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.proj.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.proj.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.qkv.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.qkv.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "embedding.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "position.weight": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "initialization": "torch CPU normal(.0,.02), sha256 compact JSON [seed,name] first 64 bits; norms=1,bias=0",
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1,
+      "eps": 1e-08,
+      "foreach": false,
+      "fused": false,
+      "matrix_decay": 0.1,
+      "other_decay": 0,
+      "outer_eta": 0.7,
+      "outer_mu": 0.9
+    },
+    "q_i": [
+      0.6799586776859504,
+      0.6799586776859504,
+      0.6799586776859504,
+      0.6799586776859504
+    ],
+    "reducers": {
+      "blocks.0.fc1.bias": 0,
+      "blocks.0.fc1.weight": 0,
+      "blocks.0.fc2.bias": 0,
+      "blocks.0.fc2.weight": 0,
+      "blocks.0.norm1.bias": 0,
+      "blocks.0.norm1.weight": 0,
+      "blocks.0.norm2.bias": 0,
+      "blocks.0.norm2.weight": 0,
+      "blocks.0.proj.bias": 0,
+      "blocks.0.proj.weight": 0,
+      "blocks.0.qkv.bias": 0,
+      "blocks.0.qkv.weight": 0,
+      "blocks.1.fc1.bias": 0,
+      "blocks.1.fc1.weight": 0,
+      "blocks.1.fc2.bias": 0,
+      "blocks.1.fc2.weight": 0,
+      "blocks.1.norm1.bias": 0,
+      "blocks.1.norm1.weight": 0,
+      "blocks.1.norm2.bias": 0,
+      "blocks.1.norm2.weight": 0,
+      "blocks.1.proj.bias": 0,
+      "blocks.1.proj.weight": 0,
+      "blocks.1.qkv.bias": 0,
+      "blocks.1.qkv.weight": 0,
+      "blocks.2.fc1.bias": 0,
+      "blocks.2.fc1.weight": 0,
+      "blocks.2.fc2.bias": 0,
+      "blocks.2.fc2.weight": 0,
+      "blocks.2.norm1.bias": 0,
+      "blocks.2.norm1.weight": 0,
+      "blocks.2.norm2.bias": 0,
+      "blocks.2.norm2.weight": 0,
+      "blocks.2.proj.bias": 0,
+      "blocks.2.proj.weight": 0,
+      "blocks.2.qkv.bias": 0,
+      "blocks.2.qkv.weight": 0,
+      "blocks.3.fc1.bias": 1,
+      "blocks.3.fc1.weight": 1,
+      "blocks.3.fc2.bias": 1,
+      "blocks.3.fc2.weight": 1,
+      "blocks.3.norm1.bias": 1,
+      "blocks.3.norm1.weight": 1,
+      "blocks.3.norm2.bias": 1,
+      "blocks.3.norm2.weight": 1,
+      "blocks.3.proj.bias": 1,
+      "blocks.3.proj.weight": 1,
+      "blocks.3.qkv.bias": 1,
+      "blocks.3.qkv.weight": 1,
+      "blocks.4.fc1.bias": 2,
+      "blocks.4.fc1.weight": 2,
+      "blocks.4.fc2.bias": 2,
+      "blocks.4.fc2.weight": 2,
+      "blocks.4.norm1.bias": 2,
+      "blocks.4.norm1.weight": 2,
+      "blocks.4.norm2.bias": 2,
+      "blocks.4.norm2.weight": 2,
+      "blocks.4.proj.bias": 2,
+      "blocks.4.proj.weight": 2,
+      "blocks.4.qkv.bias": 2,
+      "blocks.4.qkv.weight": 2,
+      "blocks.5.fc1.bias": 0,
+      "blocks.5.fc1.weight": 0,
+      "blocks.5.fc2.bias": 0,
+      "blocks.5.fc2.weight": 0,
+      "blocks.5.norm1.bias": 0,
+      "blocks.5.norm1.weight": 0,
+      "blocks.5.norm2.bias": 0,
+      "blocks.5.norm2.weight": 0,
+      "blocks.5.proj.bias": 0,
+      "blocks.5.proj.weight": 0,
+      "blocks.5.qkv.bias": 0,
+      "blocks.5.qkv.weight": 0,
+      "embedding.weight": 0,
+      "norm.bias": 0,
+      "norm.weight": 0,
+      "position.weight": 0
+    },
+    "runtime_source": {
+      "deterministic": true,
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "python": "3.12.12",
+      "sources": {
+        "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+        "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+        "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+        "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+        "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+        "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+        "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_training/budget.py": "01bcbbcbb1fca9f17b5d8a071e90e6643291f2cc2fbd34ccbb63cedfb4a5133f",
+        "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+        "osp_training/engine.py": "124eeb8f7f1cd4e6826f2d677036cd2795be1e9ec3fd4f50e20dacee4e4dc101",
+        "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+        "osp_training/run.py": "6623a0f6ae3bcd9cbcab1e8a29b4109623bdcfe49b2121952e5dbee44331128a",
+        "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+        "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+      },
+      "threads": 2,
+      "torch": "2.9.1",
+      "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+    },
+    "schedule": {
+      "cosine_end": 2048,
+      "final_fraction": 0.1,
+      "warmup": 128
+    },
+    "shapes": {
+      "blocks.0.fc1.bias": [
+        512
+      ],
+      "blocks.0.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.0.fc2.bias": [
+        128
+      ],
+      "blocks.0.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.0.norm1.bias": [
+        128
+      ],
+      "blocks.0.norm1.weight": [
+        128
+      ],
+      "blocks.0.norm2.bias": [
+        128
+      ],
+      "blocks.0.norm2.weight": [
+        128
+      ],
+      "blocks.0.proj.bias": [
+        128
+      ],
+      "blocks.0.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.0.qkv.bias": [
+        384
+      ],
+      "blocks.0.qkv.weight": [
+        384,
+        128
+      ],
+      "blocks.1.fc1.bias": [
+        512
+      ],
+      "blocks.1.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.1.fc2.bias": [
+        128
+      ],
+      "blocks.1.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.1.norm1.bias": [
+        128
+      ],
+      "blocks.1.norm1.weight": [
+        128
+      ],
+      "blocks.1.norm2.bias": [
+        128
+      ],
+      "blocks.1.norm2.weight": [
+        128
+      ],
+      "blocks.1.proj.bias": [
+        128
+      ],
+      "blocks.1.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.1.qkv.bias": [
+        384
+      ],
+      "blocks.1.qkv.weight": [
+        384,
+        128
+      ],
+      "blocks.2.fc1.bias": [
+        512
+      ],
+      "blocks.2.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.2.fc2.bias": [
+        128
+      ],
+      "blocks.2.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.2.norm1.bias": [
+        128
+      ],
+      "blocks.2.norm1.weight": [
+        128
+      ],
+      "blocks.2.norm2.bias": [
+        128
+      ],
+      "blocks.2.norm2.weight": [
+        128
+      ],
+      "blocks.2.proj.bias": [
+        128
+      ],
+      "blocks.2.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.2.qkv.bias": [
+        384
+      ],
+      "blocks.2.qkv.weight": [
+        384,
+        128
+      ],
+      "blocks.3.fc1.bias": [
+        512
+      ],
+      "blocks.3.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.3.fc2.bias": [
+        128
+      ],
+      "blocks.3.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.3.norm1.bias": [
+        128
+      ],
+      "blocks.3.norm1.weight": [
+        128
+      ],
+      "blocks.3.norm2.bias": [
+        128
+      ],
+      "blocks.3.norm2.weight": [
+        128
+      ],
+      "blocks.3.proj.bias": [
+        128
+      ],
+      "blocks.3.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.3.qkv.bias": [
+        384
+      ],
+      "blocks.3.qkv.weight": [
+        384,
+        128
+      ],
+      "blocks.4.fc1.bias": [
+        512
+      ],
+      "blocks.4.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.4.fc2.bias": [
+        128
+      ],
+      "blocks.4.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.4.norm1.bias": [
+        128
+      ],
+      "blocks.4.norm1.weight": [
+        128
+      ],
+      "blocks.4.norm2.bias": [
+        128
+      ],
+      "blocks.4.norm2.weight": [
+        128
+      ],
+      "blocks.4.proj.bias": [
+        128
+      ],
+      "blocks.4.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.4.qkv.bias": [
+        384
+      ],
+      "blocks.4.qkv.weight": [
+        384,
+        128
+      ],
+      "blocks.5.fc1.bias": [
+        512
+      ],
+      "blocks.5.fc1.weight": [
+        512,
+        128
+      ],
+      "blocks.5.fc2.bias": [
+        128
+      ],
+      "blocks.5.fc2.weight": [
+        128,
+        512
+      ],
+      "blocks.5.norm1.bias": [
+        128
+      ],
+      "blocks.5.norm1.weight": [
+        128
+      ],
+      "blocks.5.norm2.bias": [
+        128
+      ],
+      "blocks.5.norm2.weight": [
+        128
+      ],
+      "blocks.5.proj.bias": [
+        128
+      ],
+      "blocks.5.proj.weight": [
+        128,
+        128
+      ],
+      "blocks.5.qkv.bias": [
+        384
+      ],
+      "blocks.5.qkv.weight": [
+        384,
+        128
+      ],
+      "embedding.weight": [
+        256,
+        128
+      ],
+      "norm.bias": [
+        128
+      ],
+      "norm.weight": [
+        128
+      ],
+      "position.weight": [
+        128,
+        128
+      ]
+    },
+    "training_payload_bytes_per_round": 17047552
+  },
+  "max_sampled_host_occupied_bytes": 16392044544,
+  "memory_limitations": "One process holds four sequential workers plus evaluator; RSS includes runtime and observed scratch. Numeric boundary inventory excludes activation/scratch peaks. Host occupancy samples include unrelated applications. No concurrent/per-worker peak or memory-saving claim.",
+  "modeled_snapshot_payload_bytes": 14868480,
+  "modeled_training_tensor_payload_bytes": 4364173312,
+  "peak_process_rss_bytes": 399966208,
+  "reason": "",
+  "resources": [
+    {
+      "host_occupied_bytes": 16156131328,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 198524928,
+      "pressure_level": 1,
+      "rss_bytes": 197984256,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196789,
+      "swapouts_pages": 14009046,
+      "unix": 1793680179.493907
+    },
+    {
+      "host_occupied_bytes": 16333733888,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 395247616,
+      "pressure_level": 1,
+      "rss_bytes": 395247616,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196793,
+      "swapouts_pages": 14009046,
+      "unix": 1793680184.57498
+    },
+    {
+      "host_occupied_bytes": 16341155840,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 395526144,
+      "pressure_level": 1,
+      "rss_bytes": 395526144,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680189.5912588
+    },
+    {
+      "host_occupied_bytes": 16353624064,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 398442496,
+      "pressure_level": 1,
+      "rss_bytes": 398442496,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680194.621919
+    },
+    {
+      "host_occupied_bytes": 16388587520,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 399966208,
+      "pressure_level": 1,
+      "rss_bytes": 399327232,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680199.245857
+    },
+    {
+      "host_occupied_bytes": 16380182528,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 399966208,
+      "pressure_level": 1,
+      "rss_bytes": 399343616,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680204.2517068
+    },
+    {
+      "host_occupied_bytes": 16392044544,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 399966208,
+      "pressure_level": 1,
+      "rss_bytes": 374276096,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680209.272991
+    },
+    {
+      "host_occupied_bytes": 16382377984,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 399966208,
+      "pressure_level": 1,
+      "rss_bytes": 378814464,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680214.280267
+    },
+    {
+      "host_occupied_bytes": 16391847936,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 399966208,
+      "pressure_level": 1,
+      "rss_bytes": 389103616,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10196797,
+      "swapouts_pages": 14009046,
+      "unix": 1793680216.0746958
+    }
+  ],
+  "rounds_completed": 256,
+  "runtime_source": {
+    "deterministic": true,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.12",
+    "sources": {
+      "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+      "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+      "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+      "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+      "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+      "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/budget.py": "01bcbbcbb1fca9f17b5d8a071e90e6643291f2cc2fbd34ccbb63cedfb4a5133f",
+      "osp_training/data.py": "f1d8e362a7793b60450eb6ce205eead11d7dc502bdb7a6ca366fcec30db727f3",
+      "osp_training/engine.py": "124eeb8f7f1cd4e6826f2d677036cd2795be1e9ec3fd4f50e20dacee4e4dc101",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/run.py": "6623a0f6ae3bcd9cbcab1e8a29b4109623bdcfe49b2121952e5dbee44331128a",
+      "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+      "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+    },
+    "threads": 2,
+    "torch": "2.9.1",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "snapshot_count": 3,
+  "status": "complete",
+  "step_log": {
+    "path": ".phase4/runs/13-lm-tuning-O/steps.jsonl",
+    "sha256": "9a88aea0db549380f23648efd4bc7deffc99d63194366081eda3fae3a9a128ac"
+  },
+  "steps_completed": 256,
+  "training_target_exposures": 262144,
+  "unique_training_segments": 2048,
+  "wire_bytes": null
+}
