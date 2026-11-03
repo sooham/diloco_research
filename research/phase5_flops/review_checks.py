@@ -89,6 +89,24 @@ def check():
                     assert pair['C_bytes'] == c['communication']['application_bytes']
                     assert pair['baseline_bytes'] == b['communication'][key]
                     assert pair['ratio'] == pair['C_bytes']/pair['baseline_bytes']
+    endpoint_path = HERE/'endpoint_summary.json'
+    if endpoint_path.exists():
+        summary = read(endpoint_path)
+        lookup = {(r['config']['arm'], r['config']['seed']): r for r in rows}
+        for comparison in summary['comparisons']:
+            for pair in comparison['pairs']:
+                c = lookup[comparison['combined'], pair['seed']]['communication']
+                d = lookup[comparison['baseline'], pair['seed']]['communication']
+                assert pair['C_final_bytes'] == c['application_bytes']
+                assert pair['D_final_bytes'] == d['application_bytes']
+                assert pair['D_favorable_final_bytes'] == d['application_bytes']-d['by_category']['snapshot_evaluation']
+                assert pair['common_ratio'] == c['application_bytes']/d['application_bytes']
+                assert pair['favorable_ratio'] == c['application_bytes']/pair['D_favorable_final_bytes']
+        for arm, claim in summary['arms'].items():
+            selected = [lookup[arm, seed] for seed in (1, 2, 3)]
+            assert claim['mean_test_loss'] == statistics.mean(r['test']['loss'] for r in selected)
+            assert claim['mean_all_in_application_bytes'] == statistics.mean(
+                r['communication']['application_bytes']+r['test']['communication']['application_bytes'] for r in selected)
     return {'completed_checked': len(completed), 'ids': completed, 'analysis_checked': analysis_path.exists()}
 
 

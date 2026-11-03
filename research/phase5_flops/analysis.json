@@ -1,0 +1,5386 @@
+{
+  "comparisons": {
+    "C32": {
+      "best_D_bytes": {
+        "common": {
+          "pairs": [
+            {
+              "C_bytes": 1090076221,
+              "baseline_bytes": 1784365835,
+              "comparator": "D32",
+              "ratio": 0.6109039971615462,
+              "seed": 1,
+              "status": "complete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D32"
+              ],
+              "seed": 2,
+              "status": "incomplete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D8",
+                "D32"
+              ],
+              "seed": 3,
+              "status": "incomplete"
+            }
+          ],
+          "status": "incomplete"
+        },
+        "favorable": {
+          "pairs": [
+            {
+              "C_bytes": 1090076221,
+              "baseline_bytes": 1707376849,
+              "comparator": "D32",
+              "ratio": 0.6384508619983051,
+              "seed": 1,
+              "status": "complete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D32"
+              ],
+              "seed": 2,
+              "status": "incomplete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D8",
+                "D32"
+              ],
+              "seed": 3,
+              "status": "incomplete"
+            }
+          ],
+          "status": "incomplete"
+        }
+      },
+      "endpoint_monitor_quality": {
+        "D32": {
+          "differences": [
+            -0.14276962913572788,
+            -0.20350063405930996,
+            -0.16798424907028675
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1714181707551082,
+          "passes": true,
+          "range": [
+            -0.20350063405930996,
+            -0.14276962913572788
+          ],
+          "sample_sd": 0.030510778478435335,
+          "status": "complete",
+          "upper_one_sided_90": -0.1382022423282697
+        },
+        "D8": {
+          "differences": [
+            -0.1483217254281044,
+            -0.14569880440831184,
+            -0.15520725771784782
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.14974259585142136,
+          "passes": true,
+          "range": [
+            -0.15520725771784782,
+            -0.14569880440831184
+          ],
+          "sample_sd": 0.004910888479165365,
+          "status": "complete",
+          "upper_one_sided_90": -0.14439629764564357
+        }
+      },
+      "individual_D_bytes": {
+        "D32": {
+          "common": {
+            "pairs": [
+              {
+                "C_bytes": 1090076221,
+                "baseline_bytes": 1784365835,
+                "comparator": "D32",
+                "ratio": 0.6109039971615462,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 2,
+                "status": "incomplete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "favorable": {
+            "pairs": [
+              {
+                "C_bytes": 1090076221,
+                "baseline_bytes": 1707376849,
+                "comparator": "D32",
+                "ratio": 0.6384508619983051,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 2,
+                "status": "incomplete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          }
+        },
+        "D8": {
+          "common": {
+            "pairs": [
+              {
+                "C_bytes": 1090076221,
+                "baseline_bytes": 7378614856,
+                "comparator": "D8",
+                "ratio": 0.14773453314392643,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "C_bytes": 1200329429,
+                "baseline_bytes": 7870197877,
+                "comparator": "D8",
+                "ratio": 0.15251578775520538,
+                "seed": 2,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D8"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "favorable": {
+            "pairs": [
+              {
+                "C_bytes": 1090076221,
+                "baseline_bytes": 7296494453,
+                "comparator": "D8",
+                "ratio": 0.14939725206695775,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "C_bytes": 1200329429,
+                "baseline_bytes": 7782944814,
+                "comparator": "D8",
+                "ratio": 0.1542256122439467,
+                "seed": 2,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D8"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          }
+        }
+      },
+      "test_quality": {
+        "D32": {
+          "differences": [
+            -0.1218016892507916,
+            -0.177586693461395,
+            -0.14283978542684017
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1474093893796756,
+          "passes": true,
+          "range": [
+            -0.177586693461395,
+            -0.1218016892507916
+          ],
+          "sample_sd": 0.02817184115226739,
+          "status": "complete",
+          "upper_one_sided_90": -0.11673977339372632
+        },
+        "D8": {
+          "differences": [
+            -0.1262156217501751,
+            -0.12655291983442063,
+            -0.13654771862896564
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1297720867378538,
+          "passes": true,
+          "range": [
+            -0.13654771862896564,
+            -0.1262156217501751
+          ],
+          "sample_sd": 0.005870292423917052,
+          "status": "complete",
+          "upper_one_sided_90": -0.12338132181078856
+        }
+      }
+    },
+    "C8": {
+      "best_D_bytes": {
+        "common": {
+          "pairs": [
+            {
+              "C_bytes": 4605470637,
+              "baseline_bytes": 1784365835,
+              "comparator": "D32",
+              "ratio": 2.5810125629310763,
+              "seed": 1,
+              "status": "complete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D32"
+              ],
+              "seed": 2,
+              "status": "incomplete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D8",
+                "D32"
+              ],
+              "seed": 3,
+              "status": "incomplete"
+            }
+          ],
+          "status": "incomplete"
+        },
+        "favorable": {
+          "pairs": [
+            {
+              "C_bytes": 4605470637,
+              "baseline_bytes": 1707376849,
+              "comparator": "D32",
+              "ratio": 2.697395504511728,
+              "seed": 1,
+              "status": "complete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D32"
+              ],
+              "seed": 2,
+              "status": "incomplete"
+            },
+            {
+              "missing_or_nonattaining": [
+                "D8",
+                "D32"
+              ],
+              "seed": 3,
+              "status": "incomplete"
+            }
+          ],
+          "status": "incomplete"
+        }
+      },
+      "endpoint_monitor_quality": {
+        "D32": {
+          "differences": [
+            -0.14080012403428555,
+            -0.2073715589940548,
+            -0.19061856903135777
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.17959675068656603,
+          "passes": true,
+          "range": [
+            -0.2073715589940548,
+            -0.14080012403428555
+          ],
+          "sample_sd": 0.03462729195114581,
+          "status": "complete",
+          "upper_one_sided_90": -0.14189933002332622
+        },
+        "D8": {
+          "differences": [
+            -0.14635222032666206,
+            -0.14956972934305668,
+            -0.17784157767891884
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1579211757828792,
+          "passes": true,
+          "range": [
+            -0.17784157767891884,
+            -0.14635222032666206
+          ],
+          "sample_sd": 0.017326422015016548,
+          "status": "complete",
+          "upper_one_sided_90": -0.13905855666122174
+        }
+      },
+      "individual_D_bytes": {
+        "D32": {
+          "common": {
+            "pairs": [
+              {
+                "C_bytes": 4605470637,
+                "baseline_bytes": 1784365835,
+                "comparator": "D32",
+                "ratio": 2.5810125629310763,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 2,
+                "status": "incomplete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "favorable": {
+            "pairs": [
+              {
+                "C_bytes": 4605470637,
+                "baseline_bytes": 1707376849,
+                "comparator": "D32",
+                "ratio": 2.697395504511728,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 2,
+                "status": "incomplete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D32"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          }
+        },
+        "D8": {
+          "common": {
+            "pairs": [
+              {
+                "C_bytes": 4605470637,
+                "baseline_bytes": 7378614856,
+                "comparator": "D8",
+                "ratio": 0.6241646605602421,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "C_bytes": 5030049816,
+                "baseline_bytes": 7870197877,
+                "comparator": "D8",
+                "ratio": 0.6391262195198297,
+                "seed": 2,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D8"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          },
+          "favorable": {
+            "pairs": [
+              {
+                "C_bytes": 4605470637,
+                "baseline_bytes": 7296494453,
+                "comparator": "D8",
+                "ratio": 0.6311894933472376,
+                "seed": 1,
+                "status": "complete"
+              },
+              {
+                "C_bytes": 5030049816,
+                "baseline_bytes": 7782944814,
+                "comparator": "D8",
+                "ratio": 0.6462913378175213,
+                "seed": 2,
+                "status": "complete"
+              },
+              {
+                "missing_or_nonattaining": [
+                  "D8"
+                ],
+                "seed": 3,
+                "status": "incomplete"
+              }
+            ],
+            "status": "incomplete"
+          }
+        }
+      },
+      "test_quality": {
+        "D32": {
+          "differences": [
+            -0.1261837205586882,
+            -0.18392849587465743,
+            -0.1672886245201899
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1591336136511785,
+          "passes": true,
+          "range": [
+            -0.18392849587465743,
+            -0.1261837205586882
+          ],
+          "sample_sd": 0.0297236088114854,
+          "status": "complete",
+          "upper_one_sided_90": -0.1267746470136194
+        },
+        "D8": {
+          "differences": [
+            -0.1305976530580717,
+            -0.13289472224768306,
+            -0.16099655772231536
+          ],
+          "interpretation": "exploratory descriptive screen; holdout and seeds already seen",
+          "mean": -0.1414963110093567,
+          "passes": true,
+          "range": [
+            -0.16099655772231536,
+            -0.1305976530580717
+          ],
+          "sample_sd": 0.016926719945552254,
+          "status": "complete",
+          "upper_one_sided_90": -0.12306883238536859
+        }
+      }
+    }
+  },
+  "costs": [
+    {
+      "accounting_complete": true,
+      "arm": "D8",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 408.2747028749436,
+      "endpoint_monitor_loss": 1.987032875418663,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 7870501748,
+        "by_category": {
+          "checkpoint": 2383540,
+          "initialization": 60808,
+          "snapshot_evaluation": 87253049,
+          "training_control": 63592159,
+          "training_tensor": 7717212192
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 32026916,
+            "by_category": {
+              "checkpoint": 32268,
+              "snapshot_evaluation": 1105657,
+              "training_control": 30888991
+            },
+            "by_recipient": {
+              "evaluator": 3574428,
+              "worker-0": 7113122,
+              "worker-1": 7113122,
+              "worker-2": 7113122,
+              "worker-3": 7113122
+            },
+            "max_explicit_frame_buffer_bytes": 74972,
+            "max_single_frame_bytes": 37486,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 4522
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 382.99793203221634
+          },
+          "evaluator": {
+            "application_bytes": 1344850,
+            "by_category": {
+              "snapshot_evaluation": 1313918,
+              "training_control": 30932
+            },
+            "by_recipient": {
+              "coordinator": 41331,
+              "worker-0": 1282837,
+              "worker-1": 6894,
+              "worker-2": 6894,
+              "worker-3": 6894
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 347.452741663903
+          },
+          "worker-0": {
+            "application_bytes": 3952162586,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 84812690,
+              "training_control": 8169964,
+              "training_tensor": 3858576912
+            },
+            "by_recipient": {
+              "coordinator": 8779912,
+              "evaluator": 84805762,
+              "worker-1": 1286192304,
+              "worker-2": 1286192304,
+              "worker-3": 1286192304
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 1057,
+              "training_tensor": 116736
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 3806330880
+            },
+            "socket_wait_seconds": 277.6300288909115
+          },
+          "worker-1": {
+            "application_bytes": 1294989152,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167444,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777392,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.4843267449178
+          },
+          "worker-2": {
+            "application_bytes": 1294989129,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167421,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777369,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.2675402490422
+          },
+          "worker-3": {
+            "application_bytes": 1294989115,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167407,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777355,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.0039855479263
+          }
+        },
+        "favorable_full_baseline_bytes": 7783248699,
+        "max_worker_bytes_current_process": 3952162586,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 8783,
+          "training_tensor": 233472
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 7612661760
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "22-lm-confirmation-D8-s1",
+      "max_sampled_aggregate_rss_bytes": 2132312064,
+      "seed": 1,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.0293541225027694,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06055229203775525,
+        "bits_per_byte": 2.8977860753041655,
+        "byte_perplexity": 7.45281823892488,
+        "communication": {
+          "application_bytes": 7378614856,
+          "by_category": {
+            "checkpoint": 2085588,
+            "initialization": 60808,
+            "snapshot_evaluation": 82120403,
+            "training_control": 59467897,
+            "training_tensor": 7234880160
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 30023414,
+              "by_category": {
+                "checkpoint": 28228,
+                "snapshot_evaluation": 1040616,
+                "training_control": 28954570
+              },
+              "by_recipient": {
+                "evaluator": 3351082,
+                "worker-0": 6668083,
+                "worker-1": 6668083,
+                "worker-2": 6668083,
+                "worker-3": 6668083
+              },
+              "max_explicit_frame_buffer_bytes": 74970,
+              "max_single_frame_bytes": 37485,
+              "messages_by_category": {
+                "checkpoint": 56,
+                "snapshot_evaluation": 80,
+                "training_control": 4230
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 359.0787942484021
+            },
+            "evaluator": {
+              "application_bytes": 1264658,
+              "by_category": {
+                "snapshot_evaluation": 1236555,
+                "training_control": 28103
+              },
+              "by_recipient": {
+                "coordinator": 37890,
+                "worker-0": 1207304,
+                "worker-1": 6488,
+                "worker-2": 6488,
+                "worker-3": 6488
+              },
+              "max_explicit_frame_buffer_bytes": 525152,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "snapshot_evaluation": 2512,
+                "training_control": 30
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 325.52272203285247
+            },
+            "worker-0": {
+              "application_bytes": 3705388963,
+              "by_category": {
+                "checkpoint": 514340,
+                "initialization": 15202,
+                "snapshot_evaluation": 79823672,
+                "training_control": 7623029,
+                "training_tensor": 3617412720
+              },
+              "by_recipient": {
+                "coordinator": 8159091,
+                "evaluator": 79817152,
+                "worker-1": 1205804240,
+                "worker-2": 1205804240,
+                "worker-3": 1205804240
+              },
+              "max_explicit_frame_buffer_bytes": 525144,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "checkpoint": 14,
+                "initialization": 1,
+                "snapshot_evaluation": 1232,
+                "training_control": 990,
+                "training_tensor": 109440
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 79298560,
+                "training_control": 0,
+                "training_tensor": 3568435200
+              },
+              "socket_wait_seconds": 260.55757658043876
+            },
+            "worker-1": {
+              "application_bytes": 1213979276,
+              "by_category": {
+                "checkpoint": 514340,
+                "initialization": 15202,
+                "snapshot_evaluation": 6520,
+                "training_control": 7620734,
+                "training_tensor": 1205822480
+              },
+              "by_recipient": {
+                "coordinator": 8156796,
+                "worker-0": 1205822480
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 14,
+                "initialization": 1,
+                "snapshot_evaluation": 16,
+                "training_control": 990,
+                "training_tensor": 36480
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1189478400
+              },
+              "socket_wait_seconds": 270.66889430070296
+            },
+            "worker-2": {
+              "application_bytes": 1213979285,
+              "by_category": {
+                "checkpoint": 514340,
+                "initialization": 15202,
+                "snapshot_evaluation": 6520,
+                "training_control": 7620743,
+                "training_tensor": 1205822480
+              },
+              "by_recipient": {
+                "coordinator": 8156805,
+                "worker-0": 1205822480
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 14,
+                "initialization": 1,
+                "snapshot_evaluation": 16,
+                "training_control": 990,
+                "training_tensor": 36480
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1189478400
+              },
+              "socket_wait_seconds": 270.4609848279506
+            },
+            "worker-3": {
+              "application_bytes": 1213979260,
+              "by_category": {
+                "checkpoint": 514340,
+                "initialization": 15202,
+                "snapshot_evaluation": 6520,
+                "training_control": 7620718,
+                "training_tensor": 1205822480
+              },
+              "by_recipient": {
+                "coordinator": 8156780,
+                "worker-0": 1205822480
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 14,
+                "initialization": 1,
+                "snapshot_evaluation": 16,
+                "training_control": 990,
+                "training_tensor": 36480
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1189478400
+              },
+              "socket_wait_seconds": 270.26102383947
+            }
+          },
+          "favorable_full_baseline_bytes": 7296494453,
+          "max_worker_bytes_current_process": 3705388963,
+          "messages_by_category": {
+            "checkpoint": 112,
+            "initialization": 4,
+            "snapshot_evaluation": 3872,
+            "training_control": 8220,
+            "training_tensor": 218880
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 79298560,
+            "training_control": 0,
+            "training_tensor": 7136870400
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "elapsed_seconds": 360.62894425028935,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 22693464866816.0,
+        "estimated_training_flops": 16783589867520.0,
+        "evaluation_seconds": 2.063758292235434,
+        "loss": 2.0085922479629517,
+        "split": "monitor",
+        "state_hash": "0394e3f78934571dccb59de1b078ed4f128c3585222000a12369e7fe46ecdeb1",
+        "step": 1920,
+        "target_count": 131072,
+        "training_target_exposures": 1966080
+      },
+      "training_attempt_elapsed_seconds": 385.01565800001845,
+      "training_flops": 17902495858688.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "D32",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 362.48382462514564,
+      "endpoint_monitor_loss": 1.9814807791262865,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 2038869870,
+        "by_category": {
+          "checkpoint": 2383636,
+          "initialization": 60812,
+          "snapshot_evaluation": 87254280,
+          "training_control": 19852134,
+          "training_tensor": 1929319008
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 8911838,
+            "by_category": {
+              "checkpoint": 32348,
+              "snapshot_evaluation": 1105682,
+              "training_control": 7773808
+            },
+            "by_recipient": {
+              "evaluator": 1069710,
+              "worker-0": 1960532,
+              "worker-1": 1960532,
+              "worker-2": 1960532,
+              "worker-3": 1960532
+            },
+            "max_explicit_frame_buffer_bytes": 74958,
+            "max_single_frame_bytes": 37479,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1258
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 337.89318719739094
+          },
+          "evaluator": {
+            "application_bytes": 1345666,
+            "by_category": {
+              "snapshot_evaluation": 1314724,
+              "training_control": 30942
+            },
+            "by_recipient": {
+              "coordinator": 41367,
+              "worker-0": 1283602,
+              "worker-1": 6899,
+              "worker-2": 6899,
+              "worker-3": 6899
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 302.2873186073266
+          },
+          "worker-0": {
+            "application_bytes": 1053082030,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 84813075,
+              "training_control": 3013722,
+              "training_tensor": 964652208
+            },
+            "by_recipient": {
+              "coordinator": 3623680,
+              "evaluator": 84806142,
+              "worker-1": 321550736,
+              "worker-2": 321550736,
+              "worker-3": 321550736
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 289,
+              "training_tensor": 29184
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 951582720
+            },
+            "socket_wait_seconds": 252.63045399542898
+          },
+          "worker-1": {
+            "application_bytes": 325176812,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011254,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621212,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 256.2589495256543
+          },
+          "worker-2": {
+            "application_bytes": 325176787,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011229,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621187,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 255.5502419648692
+          },
+          "worker-3": {
+            "application_bytes": 325176737,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011179,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621137,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 255.55119169689715
+          }
+        },
+        "favorable_full_baseline_bytes": 1951615590,
+        "max_worker_bytes_current_process": 1053082030,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 2447,
+          "training_tensor": 58368
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1903165440
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "23-lm-confirmation-D32-s1",
+      "max_sampled_aggregate_rss_bytes": 2127806464,
+      "seed": 1,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.024940190003386,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.11677316622808576,
+        "bits_per_byte": 2.9130042772587736,
+        "byte_perplexity": 7.531850046498552,
+        "communication": {
+          "application_bytes": 1784365835,
+          "by_category": {
+            "checkpoint": 1936696,
+            "initialization": 60812,
+            "snapshot_evaluation": 76988986,
+            "training_control": 17226349,
+            "training_tensor": 1688152992
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 7800445,
+              "by_category": {
+                "checkpoint": 26276,
+                "snapshot_evaluation": 975600,
+                "training_control": 6798569
+              },
+              "by_recipient": {
+                "evaluator": 936921,
+                "worker-0": 1715881,
+                "worker-1": 1715881,
+                "worker-2": 1715881,
+                "worker-3": 1715881
+              },
+              "max_explicit_frame_buffer_bytes": 74956,
+              "max_single_frame_bytes": 37478,
+              "messages_by_category": {
+                "checkpoint": 52,
+                "snapshot_evaluation": 75,
+                "training_control": 1092
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 295.8091073650867
+            },
+            "evaluator": {
+              "application_bytes": 1186224,
+              "by_category": {
+                "snapshot_evaluation": 1159996,
+                "training_control": 26228
+              },
+              "by_recipient": {
+                "coordinator": 35427,
+                "worker-0": 1132536,
+                "worker-1": 6087,
+                "worker-2": 6087,
+                "worker-3": 6087
+              },
+              "max_explicit_frame_buffer_bytes": 525152,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "snapshot_evaluation": 2355,
+                "training_control": 28
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 264.1989232725464
+            },
+            "worker-0": {
+              "application_bytes": 921999947,
+              "by_category": {
+                "checkpoint": 477605,
+                "initialization": 15203,
+                "snapshot_evaluation": 74835039,
+                "training_control": 2601988,
+                "training_tensor": 844070112
+              },
+              "by_recipient": {
+                "coordinator": 3100913,
+                "evaluator": 74828922,
+                "worker-1": 281356704,
+                "worker-2": 281356704,
+                "worker-3": 281356704
+              },
+              "max_explicit_frame_buffer_bytes": 525144,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "checkpoint": 13,
+                "initialization": 1,
+                "snapshot_evaluation": 1155,
+                "training_control": 252,
+                "training_tensor": 25536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 74342400,
+                "training_control": 0,
+                "training_tensor": 832634880
+              },
+              "socket_wait_seconds": 221.40540367551148
+            },
+            "worker-1": {
+              "application_bytes": 284459760,
+              "by_category": {
+                "checkpoint": 477605,
+                "initialization": 15203,
+                "snapshot_evaluation": 6117,
+                "training_control": 2599875,
+                "training_tensor": 281360960
+              },
+              "by_recipient": {
+                "coordinator": 3098800,
+                "worker-0": 281360960
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 13,
+                "initialization": 1,
+                "snapshot_evaluation": 15,
+                "training_control": 252,
+                "training_tensor": 8512
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 277544960
+              },
+              "socket_wait_seconds": 224.5661930469796
+            },
+            "worker-2": {
+              "application_bytes": 284459760,
+              "by_category": {
+                "checkpoint": 477605,
+                "initialization": 15203,
+                "snapshot_evaluation": 6117,
+                "training_control": 2599875,
+                "training_tensor": 281360960
+              },
+              "by_recipient": {
+                "coordinator": 3098800,
+                "worker-0": 281360960
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 13,
+                "initialization": 1,
+                "snapshot_evaluation": 15,
+                "training_control": 252,
+                "training_tensor": 8512
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 277544960
+              },
+              "socket_wait_seconds": 223.95796124218032
+            },
+            "worker-3": {
+              "application_bytes": 284459699,
+              "by_category": {
+                "checkpoint": 477605,
+                "initialization": 15203,
+                "snapshot_evaluation": 6117,
+                "training_control": 2599814,
+                "training_tensor": 281360960
+              },
+              "by_recipient": {
+                "coordinator": 3098739,
+                "worker-0": 281360960
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 13,
+                "initialization": 1,
+                "snapshot_evaluation": 15,
+                "training_control": 252,
+                "training_tensor": 8512
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 277544960
+              },
+              "socket_wait_seconds": 223.86746029974893
+            }
+          },
+          "favorable_full_baseline_bytes": 1707376849,
+          "max_worker_bytes_current_process": 921999947,
+          "messages_by_category": {
+            "checkpoint": 104,
+            "initialization": 4,
+            "snapshot_evaluation": 3630,
+            "training_control": 2128,
+            "training_tensor": 51072
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 74342400,
+            "training_control": 0,
+            "training_tensor": 1665269760
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "elapsed_seconds": 297.023319167085,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 21198322450432.0,
+        "estimated_training_flops": 15657814638592.0,
+        "evaluation_seconds": 2.1238269582390785,
+        "loss": 2.01914070174098,
+        "split": "monitor",
+        "state_hash": "d7162e57ddaf4d7974e5aadebf0a4d3005ef0b85223cd7f064ae142f00bded65",
+        "step": 1792,
+        "target_count": 131072,
+        "training_target_exposures": 1835008
+      },
+      "training_attempt_elapsed_seconds": 339.60921145789325,
+      "training_flops": 17894645301248.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "D32",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 361.97033229097724,
+      "endpoint_monitor_loss": 2.0641001369804144,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 2038870395,
+        "by_category": {
+          "checkpoint": 2383636,
+          "initialization": 60812,
+          "snapshot_evaluation": 87254263,
+          "training_control": 19852676,
+          "training_tensor": 1929319008
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 8911838,
+            "by_category": {
+              "checkpoint": 32348,
+              "snapshot_evaluation": 1105682,
+              "training_control": 7773808
+            },
+            "by_recipient": {
+              "evaluator": 1069710,
+              "worker-0": 1960532,
+              "worker-1": 1960532,
+              "worker-2": 1960532,
+              "worker-3": 1960532
+            },
+            "max_explicit_frame_buffer_bytes": 74958,
+            "max_single_frame_bytes": 37479,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1258
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 337.40264250990003
+          },
+          "evaluator": {
+            "application_bytes": 1345647,
+            "by_category": {
+              "snapshot_evaluation": 1314707,
+              "training_control": 30940
+            },
+            "by_recipient": {
+              "coordinator": 41348,
+              "worker-0": 1283602,
+              "worker-1": 6899,
+              "worker-2": 6899,
+              "worker-3": 6899
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 301.4777260972187
+          },
+          "worker-0": {
+            "application_bytes": 1053082161,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 84813075,
+              "training_control": 3013853,
+              "training_tensor": 964652208
+            },
+            "by_recipient": {
+              "coordinator": 3623811,
+              "evaluator": 84806142,
+              "worker-1": 321550736,
+              "worker-2": 321550736,
+              "worker-3": 321550736
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 289,
+              "training_tensor": 29184
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 951582720
+            },
+            "socket_wait_seconds": 253.07003076234832
+          },
+          "worker-1": {
+            "application_bytes": 325176867,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011309,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621267,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 255.48454046063125
+          },
+          "worker-2": {
+            "application_bytes": 325176977,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011419,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621377,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 254.93966899020597
+          },
+          "worker-3": {
+            "application_bytes": 325176905,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011347,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621305,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 255.10439666127786
+          }
+        },
+        "favorable_full_baseline_bytes": 1951616132,
+        "max_worker_bytes_current_process": 1053082161,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 2447,
+          "training_tensor": 58368
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1903165440
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "27-lm-confirmation-D32-s2",
+      "max_sampled_aggregate_rss_bytes": 2116960256,
+      "seed": 2,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.09541224757255,
+      "test_status": "complete",
+      "to_Q": null,
+      "training_attempt_elapsed_seconds": 339.03582220803946,
+      "training_flops": 17894645301248.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "D8",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 408.5362015841529,
+      "endpoint_monitor_loss": 2.0062983073294163,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 7870501485,
+        "by_category": {
+          "checkpoint": 2383540,
+          "initialization": 60808,
+          "snapshot_evaluation": 87253063,
+          "training_control": 63591882,
+          "training_tensor": 7717212192
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 32026916,
+            "by_category": {
+              "checkpoint": 32268,
+              "snapshot_evaluation": 1105657,
+              "training_control": 30888991
+            },
+            "by_recipient": {
+              "evaluator": 3574428,
+              "worker-0": 7113122,
+              "worker-1": 7113122,
+              "worker-2": 7113122,
+              "worker-3": 7113122
+            },
+            "max_explicit_frame_buffer_bytes": 74970,
+            "max_single_frame_bytes": 37485,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 4522
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 383.1743838363327
+          },
+          "evaluator": {
+            "application_bytes": 1344863,
+            "by_category": {
+              "snapshot_evaluation": 1313932,
+              "training_control": 30931
+            },
+            "by_recipient": {
+              "coordinator": 41344,
+              "worker-0": 1282837,
+              "worker-1": 6894,
+              "worker-2": 6894,
+              "worker-3": 6894
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 347.802288656123
+          },
+          "worker-0": {
+            "application_bytes": 3952162508,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 84812690,
+              "training_control": 8169886,
+              "training_tensor": 3858576912
+            },
+            "by_recipient": {
+              "coordinator": 8779834,
+              "evaluator": 84805762,
+              "worker-1": 1286192304,
+              "worker-2": 1286192304,
+              "worker-3": 1286192304
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 1057,
+              "training_tensor": 116736
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 3806330880
+            },
+            "socket_wait_seconds": 277.2930345274508
+          },
+          "worker-1": {
+            "application_bytes": 1294989061,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167353,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777301,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.5766203547828
+          },
+          "worker-2": {
+            "application_bytes": 1294989058,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167350,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777298,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.9928724039346
+          },
+          "worker-3": {
+            "application_bytes": 1294989079,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167371,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777319,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.1132410634309
+          }
+        },
+        "favorable_full_baseline_bytes": 7783248422,
+        "max_worker_bytes_current_process": 3952162508,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 8783,
+          "training_tensor": 233472
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 7612661760
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "31-lm-confirmation-D8-s2",
+      "max_sampled_aggregate_rss_bytes": 2033647616,
+      "seed": 2,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.0443784739455757,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06153924996033311,
+        "bits_per_byte": 2.8944766185280706,
+        "byte_perplexity": 7.43574151032145,
+        "communication": {
+          "application_bytes": 7870197877,
+          "by_category": {
+            "checkpoint": 2234564,
+            "initialization": 60808,
+            "snapshot_evaluation": 87253063,
+            "training_control": 63437250,
+            "training_tensor": 7717212192
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 32020909,
+              "by_category": {
+                "checkpoint": 30248,
+                "snapshot_evaluation": 1105657,
+                "training_control": 30885004
+              },
+              "by_recipient": {
+                "evaluator": 3573629,
+                "worker-0": 7111820,
+                "worker-1": 7111820,
+                "worker-2": 7111820,
+                "worker-3": 7111820
+              },
+              "max_explicit_frame_buffer_bytes": 74970,
+              "max_single_frame_bytes": 37485,
+              "messages_by_category": {
+                "checkpoint": 60,
+                "snapshot_evaluation": 85,
+                "training_control": 4512
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 382.79603204503655
+            },
+            "evaluator": {
+              "application_bytes": 1343921,
+              "by_category": {
+                "snapshot_evaluation": 1313932,
+                "training_control": 29989
+              },
+              "by_recipient": {
+                "coordinator": 40402,
+                "worker-0": 1282837,
+                "worker-1": 6894,
+                "worker-2": 6894,
+                "worker-3": 6894
+              },
+              "max_explicit_frame_buffer_bytes": 525152,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "snapshot_evaluation": 2669,
+                "training_control": 32
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 347.4203765299171
+            },
+            "worker-0": {
+              "application_bytes": 3952088284,
+              "by_category": {
+                "checkpoint": 551079,
+                "initialization": 15202,
+                "snapshot_evaluation": 84812690,
+                "training_control": 8132401,
+                "training_tensor": 3858576912
+              },
+              "by_recipient": {
+                "coordinator": 8705610,
+                "evaluator": 84805762,
+                "worker-1": 1286192304,
+                "worker-2": 1286192304,
+                "worker-3": 1286192304
+              },
+              "max_explicit_frame_buffer_bytes": 525144,
+              "max_single_frame_bytes": 262576,
+              "messages_by_category": {
+                "checkpoint": 15,
+                "initialization": 1,
+                "snapshot_evaluation": 1309,
+                "training_control": 1056,
+                "training_tensor": 116736
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 84254720,
+                "training_control": 0,
+                "training_tensor": 3806330880
+              },
+              "socket_wait_seconds": 277.2812664443627
+            },
+            "worker-1": {
+              "application_bytes": 1294914916,
+              "by_category": {
+                "checkpoint": 551079,
+                "initialization": 15202,
+                "snapshot_evaluation": 6928,
+                "training_control": 8129947,
+                "training_tensor": 1286211760
+              },
+              "by_recipient": {
+                "coordinator": 8703156,
+                "worker-0": 1286211760
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 15,
+                "initialization": 1,
+                "snapshot_evaluation": 17,
+                "training_control": 1056,
+                "training_tensor": 38912
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1268776960
+              },
+              "socket_wait_seconds": 288.56760652177036
+            },
+            "worker-2": {
+              "application_bytes": 1294914913,
+              "by_category": {
+                "checkpoint": 551079,
+                "initialization": 15202,
+                "snapshot_evaluation": 6928,
+                "training_control": 8129944,
+                "training_tensor": 1286211760
+              },
+              "by_recipient": {
+                "coordinator": 8703153,
+                "worker-0": 1286211760
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 15,
+                "initialization": 1,
+                "snapshot_evaluation": 17,
+                "training_control": 1056,
+                "training_tensor": 38912
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1268776960
+              },
+              "socket_wait_seconds": 288.9785834029317
+            },
+            "worker-3": {
+              "application_bytes": 1294914934,
+              "by_category": {
+                "checkpoint": 551079,
+                "initialization": 15202,
+                "snapshot_evaluation": 6928,
+                "training_control": 8129965,
+                "training_tensor": 1286211760
+              },
+              "by_recipient": {
+                "coordinator": 8703174,
+                "worker-0": 1286211760
+              },
+              "max_explicit_frame_buffer_bytes": 525142,
+              "max_single_frame_bytes": 262572,
+              "messages_by_category": {
+                "checkpoint": 15,
+                "initialization": 1,
+                "snapshot_evaluation": 17,
+                "training_control": 1056,
+                "training_tensor": 38912
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 1268776960
+              },
+              "socket_wait_seconds": 288.0973715642467
+            }
+          },
+          "favorable_full_baseline_bytes": 7782944814,
+          "max_worker_bytes_current_process": 3952088284,
+          "messages_by_category": {
+            "checkpoint": 120,
+            "initialization": 4,
+            "snapshot_evaluation": 4114,
+            "training_control": 8768,
+            "training_tensor": 233472
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 84254720,
+            "training_control": 0,
+            "training_tensor": 7612661760
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "elapsed_seconds": 384.3707870831713,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 24181738045440.0,
+        "estimated_training_flops": 17902495858688.0,
+        "evaluation_seconds": 2.0360605409368873,
+        "loss": 2.0062983073294163,
+        "split": "monitor",
+        "state_hash": "2eb47d78dfee7d43a4d8782190b04d5cdf92f9b4073fceb526a6ccbaeef24db4",
+        "step": 2048,
+        "target_count": 131072,
+        "training_target_exposures": 2097152
+      },
+      "training_attempt_elapsed_seconds": 385.1957927499898,
+      "training_flops": 17902495858688.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "D8",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 408.9716255408712,
+      "endpoint_monitor_loss": 2.0369109865278006,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 7870501612,
+        "by_category": {
+          "checkpoint": 2383540,
+          "initialization": 60808,
+          "snapshot_evaluation": 87253062,
+          "training_control": 63592010,
+          "training_tensor": 7717212192
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 32026916,
+            "by_category": {
+              "checkpoint": 32268,
+              "snapshot_evaluation": 1105657,
+              "training_control": 30888991
+            },
+            "by_recipient": {
+              "evaluator": 3574428,
+              "worker-0": 7113122,
+              "worker-1": 7113122,
+              "worker-2": 7113122,
+              "worker-3": 7113122
+            },
+            "max_explicit_frame_buffer_bytes": 74972,
+            "max_single_frame_bytes": 37486,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 4522
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 383.90600953949615
+          },
+          "evaluator": {
+            "application_bytes": 1344860,
+            "by_category": {
+              "snapshot_evaluation": 1313931,
+              "training_control": 30929
+            },
+            "by_recipient": {
+              "coordinator": 41341,
+              "worker-0": 1282837,
+              "worker-1": 6894,
+              "worker-2": 6894,
+              "worker-3": 6894
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 348.5215479773469
+          },
+          "worker-0": {
+            "application_bytes": 3952162551,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 84812690,
+              "training_control": 8169929,
+              "training_tensor": 3858576912
+            },
+            "by_recipient": {
+              "coordinator": 8779877,
+              "evaluator": 84805762,
+              "worker-1": 1286192304,
+              "worker-2": 1286192304,
+              "worker-3": 1286192304
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 1057,
+              "training_tensor": 116736
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 3806330880
+            },
+            "socket_wait_seconds": 278.1040906663984
+          },
+          "worker-1": {
+            "application_bytes": 1294989067,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167359,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777307,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 289.3006802899763
+          },
+          "worker-2": {
+            "application_bytes": 1294989049,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167341,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777289,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 288.8279962739907
+          },
+          "worker-3": {
+            "application_bytes": 1294989169,
+            "by_category": {
+              "checkpoint": 587818,
+              "initialization": 15202,
+              "snapshot_evaluation": 6928,
+              "training_control": 8167461,
+              "training_tensor": 1286211760
+            },
+            "by_recipient": {
+              "coordinator": 8777409,
+              "worker-0": 1286211760
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1057,
+              "training_tensor": 38912
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1268776960
+            },
+            "socket_wait_seconds": 289.3916171551682
+          }
+        },
+        "favorable_full_baseline_bytes": 7783248550,
+        "max_worker_bytes_current_process": 3952162551,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 8783,
+          "training_tensor": 233472
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 7612661760
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "34-lm-confirmation-D8-s3",
+      "max_sampled_aggregate_rss_bytes": 2090254336,
+      "seed": 3,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.076930277762982,
+      "test_status": "complete",
+      "to_Q": null,
+      "training_attempt_elapsed_seconds": 386.03245833329856,
+      "training_flops": 17902495858688.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "D32",
+      "consumed_steps": 2048,
+      "end_to_end_including_final_test_seconds": 363.1015414171852,
+      "endpoint_monitor_loss": 2.0496879778802395,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 2038870153,
+        "by_category": {
+          "checkpoint": 2383636,
+          "initialization": 60812,
+          "snapshot_evaluation": 87254267,
+          "training_control": 19852430,
+          "training_tensor": 1929319008
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 8911838,
+            "by_category": {
+              "checkpoint": 32348,
+              "snapshot_evaluation": 1105682,
+              "training_control": 7773808
+            },
+            "by_recipient": {
+              "evaluator": 1069710,
+              "worker-0": 1960532,
+              "worker-1": 1960532,
+              "worker-2": 1960532,
+              "worker-3": 1960532
+            },
+            "max_explicit_frame_buffer_bytes": 74958,
+            "max_single_frame_bytes": 37479,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1258
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 338.5917881689966
+          },
+          "evaluator": {
+            "application_bytes": 1345652,
+            "by_category": {
+              "snapshot_evaluation": 1314711,
+              "training_control": 30941
+            },
+            "by_recipient": {
+              "coordinator": 41353,
+              "worker-0": 1283602,
+              "worker-1": 6899,
+              "worker-2": 6899,
+              "worker-3": 6899
+            },
+            "max_explicit_frame_buffer_bytes": 525152,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 302.7039884054102
+          },
+          "worker-0": {
+            "application_bytes": 1053082165,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 84813075,
+              "training_control": 3013857,
+              "training_tensor": 964652208
+            },
+            "by_recipient": {
+              "coordinator": 3623815,
+              "evaluator": 84806142,
+              "worker-1": 321550736,
+              "worker-2": 321550736,
+              "worker-3": 321550736
+            },
+            "max_explicit_frame_buffer_bytes": 525144,
+            "max_single_frame_bytes": 262576,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 1309,
+              "training_control": 289,
+              "training_tensor": 29184
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 84254720,
+              "training_control": 0,
+              "training_tensor": 951582720
+            },
+            "socket_wait_seconds": 253.34280511830002
+          },
+          "worker-1": {
+            "application_bytes": 325176849,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011291,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621249,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 255.91178828524426
+          },
+          "worker-2": {
+            "application_bytes": 325176827,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011269,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621227,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 256.590143611189
+          },
+          "worker-3": {
+            "application_bytes": 325176822,
+            "by_category": {
+              "checkpoint": 587822,
+              "initialization": 15203,
+              "snapshot_evaluation": 6933,
+              "training_control": 3011264,
+              "training_tensor": 321555600
+            },
+            "by_recipient": {
+              "coordinator": 3621222,
+              "worker-0": 321555600
+            },
+            "max_explicit_frame_buffer_bytes": 525142,
+            "max_single_frame_bytes": 262572,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 289,
+              "training_tensor": 9728
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 317194240
+            },
+            "socket_wait_seconds": 256.7346524465829
+          }
+        },
+        "favorable_full_baseline_bytes": 1951615886,
+        "max_worker_bytes_current_process": 1053082165,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 2447,
+          "training_tensor": 58368
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1903165440
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "35-lm-confirmation-D32-s3",
+      "max_sampled_aggregate_rss_bytes": 2057256960,
+      "seed": 3,
+      "source": "retained original D",
+      "status": "complete",
+      "steps_completed": 2048,
+      "test_flops": 3612512092160,
+      "test_loss": 2.0832223445608564,
+      "test_status": "complete",
+      "to_Q": null,
+      "training_attempt_elapsed_seconds": 340.2548394999467,
+      "training_flops": 17894645301248.0,
+      "training_targets": 2097152
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C8",
+      "consumed_steps": 3032,
+      "end_to_end_including_final_test_seconds": 402.7918847077526,
+      "endpoint_monitor_loss": 1.840680655092001,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 6711114095,
+        "by_category": {
+          "checkpoint": 1650956,
+          "initialization": 42076,
+          "snapshot_evaluation": 87241202,
+          "training_control": 72138605,
+          "training_tensor": 6550041256
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 40782634,
+            "by_category": {
+              "checkpoint": 32284,
+              "snapshot_evaluation": 1105412,
+              "training_control": 39644938
+            },
+            "by_recipient": {
+              "evaluator": 5177802,
+              "worker-0": 8901208,
+              "worker-1": 8901208,
+              "worker-2": 8901208,
+              "worker-3": 8901208
+            },
+            "max_explicit_frame_buffer_bytes": 52068,
+            "max_single_frame_bytes": 26034,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 6613
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 379.0914113884792
+          },
+          "evaluator": {
+            "application_bytes": 1337163,
+            "by_category": {
+              "snapshot_evaluation": 1306236,
+              "training_control": 30927
+            },
+            "by_recipient": {
+              "coordinator": 41288,
+              "worker-0": 874632,
+              "worker-1": 207199,
+              "worker-2": 207199,
+              "worker-3": 6845
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 343.8885276610963
+          },
+          "worker-0": {
+            "application_bytes": 2731945056,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 57670975,
+              "training_control": 8116418,
+              "training_tensor": 2665742476
+            },
+            "by_recipient": {
+              "coordinator": 8538484,
+              "evaluator": 57664096,
+              "worker-1": 990123015,
+              "worker-2": 685496446,
+              "worker-3": 990123015
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 1549,
+              "training_tensor": 81864
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 2629350400
+            },
+            "socket_wait_seconds": 280.3266515377909
+          },
+          "worker-1": {
+            "application_bytes": 1316871317,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8115536,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8537602,
+              "evaluator": 13568971,
+              "worker-0": 990138175,
+              "worker-2": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 286.265769734513
+          },
+          "worker-2": {
+            "application_bytes": 1316872035,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8116254,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8538320,
+              "evaluator": 13568971,
+              "worker-0": 685507058,
+              "worker-1": 304631117,
+              "worker-3": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.48669064603746
+          },
+          "worker-3": {
+            "application_bytes": 1303305890,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 6879,
+              "training_control": 8114532,
+              "training_tensor": 1294769292
+            },
+            "by_recipient": {
+              "coordinator": 8536598,
+              "worker-0": 990138175,
+              "worker-2": 304631117
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 286.2069622594863
+          }
+        },
+        "favorable_full_baseline_bytes": 6623872893,
+        "max_worker_bytes_current_process": 2731945056,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 12842,
+          "training_tensor": 200112
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 6461022208
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "41-lm-flopmatch-C8-s1",
+      "max_sampled_aggregate_rss_bytes": 1888747520,
+      "seed": 1,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3032,
+      "test_flops": 3612512092160,
+      "test_loss": 1.8987564694446977,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06124037504196167,
+        "bits_per_byte": 2.8804927360587045,
+        "byte_perplexity": 7.364015871290345,
+        "communication": {
+          "application_bytes": 4605470637,
+          "by_category": {
+            "checkpoint": 1031828,
+            "initialization": 42076,
+            "snapshot_evaluation": 61581599,
+            "training_control": 49401374,
+            "training_tensor": 4493413760
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 27994278,
+              "by_category": {
+                "checkpoint": 20164,
+                "snapshot_evaluation": 780282,
+                "training_control": 27193832
+              },
+              "by_recipient": {
+                "evaluator": 3555882,
+                "worker-0": 6109599,
+                "worker-1": 6109599,
+                "worker-2": 6109599,
+                "worker-3": 6109599
+              },
+              "max_explicit_frame_buffer_bytes": 52068,
+              "max_single_frame_bytes": 26034,
+              "messages_by_category": {
+                "checkpoint": 40,
+                "snapshot_evaluation": 60,
+                "training_control": 4530
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 261.3299189871177
+            },
+            "evaluator": {
+              "application_bytes": 942330,
+              "by_category": {
+                "snapshot_evaluation": 921773,
+                "training_control": 20557
+              },
+              "by_recipient": {
+                "coordinator": 27870,
+                "worker-0": 617202,
+                "worker-1": 146214,
+                "worker-2": 146214,
+                "worker-3": 4830
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 1884,
+                "training_control": 22
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 235.99368890048936
+            },
+            "worker-0": {
+              "application_bytes": 1875253583,
+              "by_category": {
+                "checkpoint": 252916,
+                "initialization": 10519,
+                "snapshot_evaluation": 40708830,
+                "training_control": 5547238,
+                "training_tensor": 1828734080
+              },
+              "by_recipient": {
+                "coordinator": 5815527,
+                "evaluator": 40703976,
+                "worker-1": 679237300,
+                "worker-2": 470259480,
+                "worker-3": 679237300
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 636,
+                "training_control": 1062,
+                "training_tensor": 56160
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 40439808,
+                "training_control": 0,
+                "training_tensor": 1803776000
+              },
+              "socket_wait_seconds": 193.39402212621644
+            },
+            "worker-1": {
+              "application_bytes": 903618521,
+              "by_category": {
+                "checkpoint": 252916,
+                "initialization": 10519,
+                "snapshot_evaluation": 9582930,
+                "training_control": 5546636,
+                "training_tensor": 888225520
+              },
+              "by_recipient": {
+                "coordinator": 5814925,
+                "evaluator": 9578076,
+                "worker-0": 679247700,
+                "worker-2": 208977820
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 1062,
+                "training_tensor": 27040
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 876195840
+              },
+              "socket_wait_seconds": 197.26307961670682
+            },
+            "worker-2": {
+              "application_bytes": 903619034,
+              "by_category": {
+                "checkpoint": 252916,
+                "initialization": 10519,
+                "snapshot_evaluation": 9582930,
+                "training_control": 5547149,
+                "training_tensor": 888225520
+              },
+              "by_recipient": {
+                "coordinator": 5815438,
+                "evaluator": 9578076,
+                "worker-0": 470266760,
+                "worker-1": 208980940,
+                "worker-3": 208977820
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 1062,
+                "training_tensor": 27040
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 876195840
+              },
+              "socket_wait_seconds": 196.80657020257786
+            },
+            "worker-3": {
+              "application_bytes": 894042891,
+              "by_category": {
+                "checkpoint": 252916,
+                "initialization": 10519,
+                "snapshot_evaluation": 4854,
+                "training_control": 5545962,
+                "training_tensor": 888228640
+              },
+              "by_recipient": {
+                "coordinator": 5814251,
+                "worker-0": 679247700,
+                "worker-2": 208980940
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 12,
+                "training_control": 1062,
+                "training_tensor": 27040
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 876195840
+              },
+              "socket_wait_seconds": 197.29275770811364
+            }
+          },
+          "favorable_full_baseline_bytes": 4543889038,
+          "max_worker_bytes_current_process": 1875253583,
+          "messages_by_category": {
+            "checkpoint": 80,
+            "initialization": 4,
+            "snapshot_evaluation": 2904,
+            "training_control": 8800,
+            "training_tensor": 137280
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 59473920,
+            "training_control": 0,
+            "training_tensor": 4432363520
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.6875,
+        "elapsed_seconds": 262.04021883383393,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 16695911063552.0,
+        "estimated_training_flops": 12263504814080.0,
+        "evaluation_seconds": 2.0565928327850997,
+        "loss": 1.9966054186224937,
+        "realized_training_compute_fraction": 0.6853170100680747,
+        "split": "monitor",
+        "state_hash": "d304d6749fc6d36d329a8f35362d9fc1a3401e0314fab94a02b3f40a6c1dc252",
+        "step": 2080,
+        "target_count": 131072,
+        "training_target_exposures": 2129920
+      },
+      "training_attempt_elapsed_seconds": 380.55044979183003,
+      "training_flops": 17876416632832.0,
+      "training_targets": 3104768
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C32",
+      "consumed_steps": 3008,
+      "end_to_end_including_final_test_seconds": 356.22002479061484,
+      "endpoint_monitor_loss": 1.8387111499905586,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 1734336872,
+        "by_category": {
+          "checkpoint": 1651044,
+          "initialization": 42080,
+          "snapshot_evaluation": 87242165,
+          "training_control": 20843967,
+          "training_tensor": 1624557616
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 11022006,
+            "by_category": {
+              "checkpoint": 32360,
+              "snapshot_evaluation": 1105432,
+              "training_control": 9884214
+            },
+            "by_recipient": {
+              "evaluator": 1460658,
+              "worker-0": 2390337,
+              "worker-1": 2390337,
+              "worker-2": 2390337,
+              "worker-3": 2390337
+            },
+            "max_explicit_frame_buffer_bytes": 52060,
+            "max_single_frame_bytes": 26030,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1768
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 333.1668700380251
+          },
+          "evaluator": {
+            "application_bytes": 1337794,
+            "by_category": {
+              "snapshot_evaluation": 1306859,
+              "training_control": 30935
+            },
+            "by_recipient": {
+              "coordinator": 41295,
+              "worker-0": 875052,
+              "worker-1": 207299,
+              "worker-2": 207299,
+              "worker-3": 6849
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 297.64214849611744
+          },
+          "worker-0": {
+            "application_bytes": 721983409,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 57671187,
+              "training_control": 2732895,
+              "training_tensor": 661164136
+            },
+            "by_recipient": {
+              "coordinator": 3154969,
+              "evaluator": 57664304,
+              "worker-1": 245572790,
+              "worker-2": 170018556,
+              "worker-3": 245572790
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 409,
+              "training_tensor": 20304
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 652134400
+            },
+            "socket_wait_seconds": 252.06481662392616
+          },
+          "worker-1": {
+            "application_bytes": 337853954,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2732077,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3154151,
+              "evaluator": 13569019,
+              "worker-0": 245576550,
+              "worker-2": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 253.7028552480042
+          },
+          "worker-2": {
+            "application_bytes": 337854615,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2732738,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3154812,
+              "evaluator": 13569019,
+              "worker-0": 170021188,
+              "worker-1": 75555362,
+              "worker-3": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 253.72037363331765
+          },
+          "worker-3": {
+            "application_bytes": 324285094,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 6883,
+              "training_control": 2731108,
+              "training_tensor": 321131912
+            },
+            "by_recipient": {
+              "coordinator": 3153182,
+              "worker-0": 245576550,
+              "worker-2": 75555362
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 253.75222671963274
+          }
+        },
+        "favorable_full_baseline_bytes": 1647094707,
+        "max_worker_bytes_current_process": 721983409,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 3437,
+          "training_tensor": 49632
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1602469888
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "42-lm-flopmatch-C32-s1",
+      "max_sampled_aggregate_rss_bytes": 2054340608,
+      "seed": 1,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3008,
+      "test_flops": 3612512092160,
+      "test_loss": 1.9031385007525943,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06238299980759621,
+        "bits_per_byte": 2.860092393176732,
+        "byte_perplexity": 7.260618212667794,
+        "communication": {
+          "application_bytes": 1090076221,
+          "by_category": {
+            "checkpoint": 928700,
+            "initialization": 42080,
+            "snapshot_evaluation": 56450642,
+            "training_control": 12987623,
+            "training_tensor": 1019667176
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 6934668,
+              "by_category": {
+                "checkpoint": 18192,
+                "snapshot_evaluation": 715276,
+                "training_control": 6201200
+              },
+              "by_recipient": {
+                "evaluator": 920548,
+                "worker-0": 1503530,
+                "worker-1": 1503530,
+                "worker-2": 1503530,
+                "worker-3": 1503530
+              },
+              "max_explicit_frame_buffer_bytes": 52058,
+              "max_single_frame_bytes": 26029,
+              "messages_by_category": {
+                "checkpoint": 36,
+                "snapshot_evaluation": 55,
+                "training_control": 1103
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 210.2049383185804
+            },
+            "evaluator": {
+              "application_bytes": 864182,
+              "by_category": {
+                "snapshot_evaluation": 845504,
+                "training_control": 18678
+              },
+              "by_recipient": {
+                "coordinator": 25381,
+                "worker-0": 566136,
+                "worker-1": 134117,
+                "worker-2": 134117,
+                "worker-3": 4431
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 1727,
+                "training_control": 20
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 186.6774689089507
+            },
+            "worker-0": {
+              "application_bytes": 454232314,
+              "by_category": {
+                "checkpoint": 227627,
+                "initialization": 10520,
+                "snapshot_evaluation": 37316613,
+                "training_control": 1692358,
+                "training_tensor": 414985196
+              },
+              "by_recipient": {
+                "coordinator": 1934958,
+                "evaluator": 37312160,
+                "worker-1": 154135815,
+                "worker-2": 106713566,
+                "worker-3": 154135815
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 9,
+                "initialization": 1,
+                "snapshot_evaluation": 583,
+                "training_control": 256,
+                "training_tensor": 12744
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 37069824,
+                "training_control": 0,
+                "training_tensor": 409318400
+              },
+              "socket_wait_seconds": 159.12198918312788
+            },
+            "worker-1": {
+              "application_bytes": 212274846,
+              "by_category": {
+                "checkpoint": 227627,
+                "initialization": 10520,
+                "snapshot_evaluation": 8784398,
+                "training_control": 1691877,
+                "training_tensor": 201560424
+              },
+              "by_recipient": {
+                "coordinator": 1934477,
+                "evaluator": 8779945,
+                "worker-0": 154138175,
+                "worker-2": 47422249
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 9,
+                "initialization": 1,
+                "snapshot_evaluation": 143,
+                "training_control": 256,
+                "training_tensor": 6136
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 8723968,
+                "training_control": 0,
+                "training_tensor": 198829056
+              },
+              "socket_wait_seconds": 160.11360152764246
+            },
+            "worker-2": {
+              "application_bytes": 212275215,
+              "by_category": {
+                "checkpoint": 227627,
+                "initialization": 10520,
+                "snapshot_evaluation": 8784398,
+                "training_control": 1692246,
+                "training_tensor": 201560424
+              },
+              "by_recipient": {
+                "coordinator": 1934846,
+                "evaluator": 8779945,
+                "worker-0": 106715218,
+                "worker-1": 47422957,
+                "worker-3": 47422249
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 9,
+                "initialization": 1,
+                "snapshot_evaluation": 143,
+                "training_control": 256,
+                "training_tensor": 6136
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 8723968,
+                "training_control": 0,
+                "training_tensor": 198829056
+              },
+              "socket_wait_seconds": 160.04767593974248
+            },
+            "worker-3": {
+              "application_bytes": 203494996,
+              "by_category": {
+                "checkpoint": 227627,
+                "initialization": 10520,
+                "snapshot_evaluation": 4453,
+                "training_control": 1691264,
+                "training_tensor": 201561132
+              },
+              "by_recipient": {
+                "coordinator": 1933864,
+                "worker-0": 154138175,
+                "worker-2": 47422957
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 9,
+                "initialization": 1,
+                "snapshot_evaluation": 11,
+                "training_control": 256,
+                "training_tensor": 6136
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 198829056
+              },
+              "socket_wait_seconds": 160.11447509936988
+            }
+          },
+          "favorable_full_baseline_bytes": 1033625579,
+          "max_worker_bytes_current_process": 454232314,
+          "messages_by_category": {
+            "checkpoint": 72,
+            "initialization": 4,
+            "snapshot_evaluation": 2662,
+            "training_control": 2147,
+            "training_tensor": 31152
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 54517760,
+            "training_control": 0,
+            "training_tensor": 1005805568
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.625,
+        "elapsed_seconds": 210.56699700001627,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 15189536839680.0,
+        "estimated_training_flops": 11126497777664.0,
+        "evaluation_seconds": 2.05080262478441,
+        "loss": 1.9824649784713984,
+        "realized_training_compute_fraction": 0.6217780565277827,
+        "split": "monitor",
+        "state_hash": "90317be7e1a54a193e1360ce8d67bec67b6ed84513819a3878f22ceb8b4f38d9",
+        "step": 1888,
+        "target_count": 131072,
+        "training_target_exposures": 1933312
+      },
+      "training_attempt_elapsed_seconds": 334.1272323746234,
+      "training_flops": 17726962561024.0,
+      "training_targets": 3080192
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C32",
+      "consumed_steps": 3008,
+      "end_to_end_including_final_test_seconds": 359.92767049977556,
+      "endpoint_monitor_loss": 1.8605995029211044,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 1734338121,
+        "by_category": {
+          "checkpoint": 1651044,
+          "initialization": 42080,
+          "snapshot_evaluation": 87242169,
+          "training_control": 20845212,
+          "training_tensor": 1624557616
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 11022006,
+            "by_category": {
+              "checkpoint": 32360,
+              "snapshot_evaluation": 1105432,
+              "training_control": 9884214
+            },
+            "by_recipient": {
+              "evaluator": 1460658,
+              "worker-0": 2390337,
+              "worker-1": 2390337,
+              "worker-2": 2390337,
+              "worker-3": 2390337
+            },
+            "max_explicit_frame_buffer_bytes": 52060,
+            "max_single_frame_bytes": 26030,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1768
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 336.5871482109651
+          },
+          "evaluator": {
+            "application_bytes": 1337802,
+            "by_category": {
+              "snapshot_evaluation": 1306863,
+              "training_control": 30939
+            },
+            "by_recipient": {
+              "coordinator": 41303,
+              "worker-0": 875052,
+              "worker-1": 207299,
+              "worker-2": 207299,
+              "worker-3": 6849
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 300.9339092159644
+          },
+          "worker-0": {
+            "application_bytes": 721983750,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 57671187,
+              "training_control": 2733236,
+              "training_tensor": 661164136
+            },
+            "by_recipient": {
+              "coordinator": 3155310,
+              "evaluator": 57664304,
+              "worker-1": 245572790,
+              "worker-2": 170018556,
+              "worker-3": 245572790
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 409,
+              "training_tensor": 20304
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 652134400
+            },
+            "socket_wait_seconds": 254.63719006907195
+          },
+          "worker-1": {
+            "application_bytes": 337854269,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2732392,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3154466,
+              "evaluator": 13569019,
+              "worker-0": 245576550,
+              "worker-2": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 256.8184706508182
+          },
+          "worker-2": {
+            "application_bytes": 337854900,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2733023,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3155097,
+              "evaluator": 13569019,
+              "worker-0": 170021188,
+              "worker-1": 75555362,
+              "worker-3": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 256.33599723596126
+          },
+          "worker-3": {
+            "application_bytes": 324285394,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 6883,
+              "training_control": 2731408,
+              "training_tensor": 321131912
+            },
+            "by_recipient": {
+              "coordinator": 3153482,
+              "worker-0": 245576550,
+              "worker-2": 75555362
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 255.7143901004456
+          }
+        },
+        "favorable_full_baseline_bytes": 1647095952,
+        "max_worker_bytes_current_process": 721983750,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 3437,
+          "training_tensor": 49632
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1602469888
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "43-lm-flopmatch-C32-s2",
+      "max_sampled_aggregate_rss_bytes": 1974272000,
+      "seed": 2,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3008,
+      "test_flops": 3612512092160,
+      "test_loss": 1.917825554111155,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06145633291453123,
+        "bits_per_byte": 2.8403973215864298,
+        "byte_perplexity": 7.162172774959185,
+        "communication": {
+          "application_bytes": 1200329429,
+          "by_category": {
+            "checkpoint": 1031892,
+            "initialization": 42080,
+            "snapshot_evaluation": 61582566,
+            "training_control": 14310211,
+            "training_tensor": 1123362680
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 7632300,
+              "by_category": {
+                "checkpoint": 20216,
+                "snapshot_evaluation": 780302,
+                "training_control": 6831782
+              },
+              "by_recipient": {
+                "evaluator": 1012608,
+                "worker-0": 1654923,
+                "worker-1": 1654923,
+                "worker-2": 1654923,
+                "worker-3": 1654923
+              },
+              "max_explicit_frame_buffer_bytes": 52060,
+              "max_single_frame_bytes": 26030,
+              "messages_by_category": {
+                "checkpoint": 40,
+                "snapshot_evaluation": 60,
+                "training_control": 1215
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 234.52896795142442
+            },
+            "evaluator": {
+              "application_bytes": 942965,
+              "by_category": {
+                "snapshot_evaluation": 922400,
+                "training_control": 20565
+              },
+              "by_recipient": {
+                "coordinator": 27881,
+                "worker-0": 617622,
+                "worker-1": 146314,
+                "worker-2": 146314,
+                "worker-3": 4834
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 1884,
+                "training_control": 22
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 208.90582392830402
+            },
+            "worker-0": {
+              "application_bytes": 500024735,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 40709042,
+                "training_control": 1864954,
+                "training_tensor": 457187300
+              },
+              "by_recipient": {
+                "coordinator": 2133251,
+                "evaluator": 40704184,
+                "worker-1": 169810725,
+                "worker-2": 117565850,
+                "worker-3": 169810725
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 636,
+                "training_control": 282,
+                "training_tensor": 14040
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 40439808,
+                "training_control": 0,
+                "training_tensor": 450944000
+              },
+              "socket_wait_seconds": 177.40313482191414
+            },
+            "worker-1": {
+              "application_bytes": 233769023,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 9582982,
+                "training_control": 1864402,
+                "training_tensor": 222058200
+              },
+              "by_recipient": {
+                "coordinator": 2132699,
+                "evaluator": 9578124,
+                "worker-0": 169813325,
+                "worker-2": 52244875
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 178.99399177916348
+            },
+            "worker-2": {
+              "application_bytes": 233769390,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 9582982,
+                "training_control": 1864769,
+                "training_tensor": 222058200
+              },
+              "by_recipient": {
+                "coordinator": 2133066,
+                "evaluator": 9578124,
+                "worker-0": 117567670,
+                "worker-1": 52245655,
+                "worker-3": 52244875
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 178.70610573561862
+            },
+            "worker-3": {
+              "application_bytes": 224191016,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 4858,
+                "training_control": 1863739,
+                "training_tensor": 222058980
+              },
+              "by_recipient": {
+                "coordinator": 2132036,
+                "worker-0": 169813325,
+                "worker-2": 52245655
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 12,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 178.16776366019621
+            }
+          },
+          "favorable_full_baseline_bytes": 1138746863,
+          "max_worker_bytes_current_process": 500024735,
+          "messages_by_category": {
+            "checkpoint": 80,
+            "initialization": 4,
+            "snapshot_evaluation": 2904,
+            "training_control": 2365,
+            "training_tensor": 34320
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 59473920,
+            "training_control": 0,
+            "training_tensor": 1108090880
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.6875,
+        "elapsed_seconds": 234.91342429211363,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 16690412275712.0,
+        "estimated_training_flops": 12258006026240.0,
+        "evaluation_seconds": 2.041096707805991,
+        "loss": 1.968813395127654,
+        "realized_training_compute_fraction": 0.6850097232933199,
+        "split": "monitor",
+        "state_hash": "a1fd6560f049b3fee80c2338ceae75d28411ebec0be35e200bb9a3bbfc0ed12e",
+        "step": 2080,
+        "target_count": 131072,
+        "training_target_exposures": 2129920
+      },
+      "training_attempt_elapsed_seconds": 337.5338753750548,
+      "training_flops": 17726962561024.0,
+      "training_targets": 3080192
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C8",
+      "consumed_steps": 3032,
+      "end_to_end_including_final_test_seconds": 401.6281529995613,
+      "endpoint_monitor_loss": 1.8567285779863596,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 6711114263,
+        "by_category": {
+          "checkpoint": 1650956,
+          "initialization": 42076,
+          "snapshot_evaluation": 87241192,
+          "training_control": 72138783,
+          "training_tensor": 6550041256
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 40782634,
+            "by_category": {
+              "checkpoint": 32284,
+              "snapshot_evaluation": 1105412,
+              "training_control": 39644938
+            },
+            "by_recipient": {
+              "evaluator": 5177802,
+              "worker-0": 8901208,
+              "worker-1": 8901208,
+              "worker-2": 8901208,
+              "worker-3": 8901208
+            },
+            "max_explicit_frame_buffer_bytes": 52068,
+            "max_single_frame_bytes": 26034,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 6613
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 377.9849970526993
+          },
+          "evaluator": {
+            "application_bytes": 1337157,
+            "by_category": {
+              "snapshot_evaluation": 1306226,
+              "training_control": 30931
+            },
+            "by_recipient": {
+              "coordinator": 41282,
+              "worker-0": 874632,
+              "worker-1": 207199,
+              "worker-2": 207199,
+              "worker-3": 6845
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 342.25118297850713
+          },
+          "worker-0": {
+            "application_bytes": 2731945107,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 57670975,
+              "training_control": 8116469,
+              "training_tensor": 2665742476
+            },
+            "by_recipient": {
+              "coordinator": 8538535,
+              "evaluator": 57664096,
+              "worker-1": 990123015,
+              "worker-2": 685496446,
+              "worker-3": 990123015
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 1549,
+              "training_tensor": 81864
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 2629350400
+            },
+            "socket_wait_seconds": 279.63096473924816
+          },
+          "worker-1": {
+            "application_bytes": 1316871353,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8115572,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8537638,
+              "evaluator": 13568971,
+              "worker-0": 990138175,
+              "worker-2": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.4184855623171
+          },
+          "worker-2": {
+            "application_bytes": 1316872092,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8116311,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8538377,
+              "evaluator": 13568971,
+              "worker-0": 685507058,
+              "worker-1": 304631117,
+              "worker-3": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.6065979357809
+          },
+          "worker-3": {
+            "application_bytes": 1303305920,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 6879,
+              "training_control": 8114562,
+              "training_tensor": 1294769292
+            },
+            "by_recipient": {
+              "coordinator": 8536628,
+              "worker-0": 990138175,
+              "worker-2": 304631117
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.5364889437333
+          }
+        },
+        "favorable_full_baseline_bytes": 6623873071,
+        "max_worker_bytes_current_process": 2731945107,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 12842,
+          "training_tensor": 200112
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 6461022208
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "44-lm-flopmatch-C8-s2",
+      "max_sampled_aggregate_rss_bytes": 1974894592,
+      "seed": 2,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3032,
+      "test_flops": 3612512092160,
+      "test_loss": 1.9114837516978926,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.061607500072568655,
+        "bits_per_byte": 2.860911358436767,
+        "byte_perplexity": 7.264740970389926,
+        "communication": {
+          "application_bytes": 5030049816,
+          "by_category": {
+            "checkpoint": 1135016,
+            "initialization": 42076,
+            "snapshot_evaluation": 66713514,
+            "training_control": 53963434,
+            "training_tensor": 4908195776
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 30571640,
+              "by_category": {
+                "checkpoint": 22184,
+                "snapshot_evaluation": 845308,
+                "training_control": 29704148
+              },
+              "by_recipient": {
+                "evaluator": 3882716,
+                "worker-0": 6672231,
+                "worker-1": 6672231,
+                "worker-2": 6672231,
+                "worker-3": 6672231
+              },
+              "max_explicit_frame_buffer_bytes": 52068,
+              "max_single_frame_bytes": 26034,
+              "messages_by_category": {
+                "checkpoint": 44,
+                "snapshot_evaluation": 65,
+                "training_control": 4948
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 283.86877527693287
+            },
+            "evaluator": {
+              "application_bytes": 1021105,
+              "by_category": {
+                "snapshot_evaluation": 998660,
+                "training_control": 22445
+              },
+              "by_recipient": {
+                "coordinator": 30362,
+                "worker-0": 668688,
+                "worker-1": 158411,
+                "worker-2": 158411,
+                "worker-3": 5233
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 2041,
+                "training_control": 24
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 256.191917357035
+            },
+            "worker-0": {
+              "application_bytes": 2047992275,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 44101259,
+                "training_control": 6059793,
+                "training_tensor": 1997542496
+              },
+              "by_recipient": {
+                "coordinator": 6353779,
+                "evaluator": 44096000,
+                "worker-1": 741936940,
+                "worker-2": 513668616,
+                "worker-3": 741936940
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 689,
+                "training_control": 1160,
+                "training_tensor": 61344
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 43809792,
+                "training_control": 0,
+                "training_tensor": 1970278400
+              },
+              "socket_wait_seconds": 210.12881229445338
+            },
+            "worker-1": {
+              "application_bytes": 986945942,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 10381514,
+                "training_control": 6059077,
+                "training_tensor": 970216624
+              },
+              "by_recipient": {
+                "coordinator": 6353063,
+                "evaluator": 10376255,
+                "worker-0": 741948300,
+                "worker-2": 228268324
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 169,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 10310144,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.5204201163724
+            },
+            "worker-2": {
+              "application_bytes": 986946469,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 10381514,
+                "training_control": 6059604,
+                "training_tensor": 970216624
+              },
+              "by_recipient": {
+                "coordinator": 6353590,
+                "evaluator": 10376255,
+                "worker-0": 513676568,
+                "worker-1": 228271732,
+                "worker-3": 228268324
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 169,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 10310144,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.60376254934818
+            },
+            "worker-3": {
+              "application_bytes": 976572385,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 5259,
+                "training_control": 6058367,
+                "training_tensor": 970220032
+              },
+              "by_recipient": {
+                "coordinator": 6352353,
+                "worker-0": 741948300,
+                "worker-2": 228271732
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 13,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.53768914705142
+            }
+          },
+          "favorable_full_baseline_bytes": 4963336302,
+          "max_worker_bytes_current_process": 2047992275,
+          "messages_by_category": {
+            "checkpoint": 88,
+            "initialization": 4,
+            "snapshot_evaluation": 3146,
+            "training_control": 9612,
+            "training_tensor": 149952
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 64430080,
+            "training_control": 0,
+            "training_tensor": 4841504768
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.75,
+        "elapsed_seconds": 284.66358745796606,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 18197294080000.0,
+        "estimated_training_flops": 13395520643072.0,
+        "evaluation_seconds": 2.0721741658635437,
+        "loss": 1.9830326419323683,
+        "realized_training_compute_fraction": 0.7485770417666662,
+        "split": "monitor",
+        "state_hash": "cd7970a224f13d201ba8cba50bfb48ff8075c77f80ea42fdc243a59e3efa441e",
+        "step": 2272,
+        "target_count": 131072,
+        "training_target_exposures": 2326528
+      },
+      "training_attempt_elapsed_seconds": 379.437064957805,
+      "training_flops": 17876416632832.0,
+      "training_targets": 3104768
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C8",
+      "consumed_steps": 3032,
+      "end_to_end_including_final_test_seconds": 402.089069833979,
+      "endpoint_monitor_loss": 1.8590694088488817,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 6711114413,
+        "by_category": {
+          "checkpoint": 1650956,
+          "initialization": 42076,
+          "snapshot_evaluation": 87241195,
+          "training_control": 72138930,
+          "training_tensor": 6550041256
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 40782634,
+            "by_category": {
+              "checkpoint": 32284,
+              "snapshot_evaluation": 1105412,
+              "training_control": 39644938
+            },
+            "by_recipient": {
+              "evaluator": 5177802,
+              "worker-0": 8901208,
+              "worker-1": 8901208,
+              "worker-2": 8901208,
+              "worker-3": 8901208
+            },
+            "max_explicit_frame_buffer_bytes": 52068,
+            "max_single_frame_bytes": 26034,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 6613
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 378.35683924891055
+          },
+          "evaluator": {
+            "application_bytes": 1337163,
+            "by_category": {
+              "snapshot_evaluation": 1306229,
+              "training_control": 30934
+            },
+            "by_recipient": {
+              "coordinator": 41288,
+              "worker-0": 874632,
+              "worker-1": 207199,
+              "worker-2": 207199,
+              "worker-3": 6845
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 342.7013383661397
+          },
+          "worker-0": {
+            "application_bytes": 2731945126,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 57670975,
+              "training_control": 8116488,
+              "training_tensor": 2665742476
+            },
+            "by_recipient": {
+              "coordinator": 8538554,
+              "evaluator": 57664096,
+              "worker-1": 990123015,
+              "worker-2": 685496446,
+              "worker-3": 990123015
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 1549,
+              "training_tensor": 81864
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 2629350400
+            },
+            "socket_wait_seconds": 279.51939982315525
+          },
+          "worker-1": {
+            "application_bytes": 1316871358,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8115577,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8537643,
+              "evaluator": 13568971,
+              "worker-0": 990138175,
+              "worker-2": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.61062921443954
+          },
+          "worker-2": {
+            "application_bytes": 1316872138,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 13575850,
+              "training_control": 8116357,
+              "training_tensor": 1294764744
+            },
+            "by_recipient": {
+              "coordinator": 8538423,
+              "evaluator": 13568971,
+              "worker-0": 685507058,
+              "worker-1": 304631117,
+              "worker-3": 304626569
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.860757663846
+          },
+          "worker-3": {
+            "application_bytes": 1303305994,
+            "by_category": {
+              "checkpoint": 404668,
+              "initialization": 10519,
+              "snapshot_evaluation": 6879,
+              "training_control": 8114636,
+              "training_tensor": 1294769292
+            },
+            "by_recipient": {
+              "coordinator": 8536702,
+              "worker-0": 990138175,
+              "worker-2": 304631117
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 1549,
+              "training_tensor": 39416
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 1277223936
+            },
+            "socket_wait_seconds": 285.6557420892641
+          }
+        },
+        "favorable_full_baseline_bytes": 6623873218,
+        "max_worker_bytes_current_process": 2731945126,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 12842,
+          "training_tensor": 200112
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 6461022208
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "45-lm-flopmatch-C8-s3",
+      "max_sampled_aggregate_rss_bytes": 1986461696,
+      "seed": 3,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3032,
+      "test_flops": 3612512092160,
+      "test_loss": 1.9159337200406665,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06102420808747411,
+        "bits_per_byte": 2.8440377616613395,
+        "byte_perplexity": 7.180268342015876,
+        "communication": {
+          "application_bytes": 5030049929,
+          "by_category": {
+            "checkpoint": 1135016,
+            "initialization": 42076,
+            "snapshot_evaluation": 66713513,
+            "training_control": 53963548,
+            "training_tensor": 4908195776
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 30571640,
+              "by_category": {
+                "checkpoint": 22184,
+                "snapshot_evaluation": 845308,
+                "training_control": 29704148
+              },
+              "by_recipient": {
+                "evaluator": 3882716,
+                "worker-0": 6672231,
+                "worker-1": 6672231,
+                "worker-2": 6672231,
+                "worker-3": 6672231
+              },
+              "max_explicit_frame_buffer_bytes": 52068,
+              "max_single_frame_bytes": 26034,
+              "messages_by_category": {
+                "checkpoint": 44,
+                "snapshot_evaluation": 65,
+                "training_control": 4948
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 284.32010197173804
+            },
+            "evaluator": {
+              "application_bytes": 1021103,
+              "by_category": {
+                "snapshot_evaluation": 998659,
+                "training_control": 22444
+              },
+              "by_recipient": {
+                "coordinator": 30360,
+                "worker-0": 668688,
+                "worker-1": 158411,
+                "worker-2": 158411,
+                "worker-3": 5233
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 2041,
+                "training_control": 24
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 256.72220093384385
+            },
+            "worker-0": {
+              "application_bytes": 2047992257,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 44101259,
+                "training_control": 6059775,
+                "training_tensor": 1997542496
+              },
+              "by_recipient": {
+                "coordinator": 6353761,
+                "evaluator": 44096000,
+                "worker-1": 741936940,
+                "worker-2": 513668616,
+                "worker-3": 741936940
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 689,
+                "training_control": 1160,
+                "training_tensor": 61344
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 43809792,
+                "training_control": 0,
+                "training_tensor": 1970278400
+              },
+              "socket_wait_seconds": 210.10613151546568
+            },
+            "worker-1": {
+              "application_bytes": 986945972,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 10381514,
+                "training_control": 6059107,
+                "training_tensor": 970216624
+              },
+              "by_recipient": {
+                "coordinator": 6353093,
+                "evaluator": 10376255,
+                "worker-0": 741948300,
+                "worker-2": 228268324
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 169,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 10310144,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.8539601834491
+            },
+            "worker-2": {
+              "application_bytes": 986946523,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 10381514,
+                "training_control": 6059658,
+                "training_tensor": 970216624
+              },
+              "by_recipient": {
+                "coordinator": 6353644,
+                "evaluator": 10376255,
+                "worker-0": 513676568,
+                "worker-1": 228271732,
+                "worker-3": 228268324
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 169,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 10310144,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.8945518936962
+            },
+            "worker-3": {
+              "application_bytes": 976572434,
+              "by_category": {
+                "checkpoint": 278208,
+                "initialization": 10519,
+                "snapshot_evaluation": 5259,
+                "training_control": 6058416,
+                "training_tensor": 970220032
+              },
+              "by_recipient": {
+                "coordinator": 6352402,
+                "worker-0": 741948300,
+                "worker-2": 228271732
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 11,
+                "initialization": 1,
+                "snapshot_evaluation": 13,
+                "training_control": 1160,
+                "training_tensor": 29536
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 957075456
+              },
+              "socket_wait_seconds": 214.57328211748973
+            }
+          },
+          "favorable_full_baseline_bytes": 4963336416,
+          "max_worker_bytes_current_process": 2047992257,
+          "messages_by_category": {
+            "checkpoint": 88,
+            "initialization": 4,
+            "snapshot_evaluation": 3146,
+            "training_control": 9612,
+            "training_tensor": 149952
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 64430080,
+            "training_control": 0,
+            "training_tensor": 4841504768
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.75,
+        "elapsed_seconds": 285.0932031669654,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 18197294080000.0,
+        "estimated_training_flops": 13395520643072.0,
+        "evaluation_seconds": 2.0865444159135222,
+        "loss": 1.971336755901575,
+        "realized_training_compute_fraction": 0.7485770417666662,
+        "split": "monitor",
+        "state_hash": "e2df2c1b676ae895bf37469c17faff402b699ca03f9d341d4d742b7bfe06f3aa",
+        "step": 2272,
+        "target_count": 131072,
+        "training_target_exposures": 2326528
+      },
+      "training_attempt_elapsed_seconds": 379.78783770883456,
+      "training_flops": 17876416632832.0,
+      "training_targets": 3104768
+    },
+    {
+      "accounting_complete": true,
+      "arm": "C32",
+      "consumed_steps": 3008,
+      "end_to_end_including_final_test_seconds": 359.99001725018024,
+      "endpoint_monitor_loss": 1.8817037288099527,
+      "evaluation_flops": 6279242186752,
+      "final_communication_including_checkpoint_stop": {
+        "application_bytes": 1734337796,
+        "by_category": {
+          "checkpoint": 1651044,
+          "initialization": 42080,
+          "snapshot_evaluation": 87242163,
+          "training_control": 20844893,
+          "training_tensor": 1624557616
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 11022006,
+            "by_category": {
+              "checkpoint": 32360,
+              "snapshot_evaluation": 1105432,
+              "training_control": 9884214
+            },
+            "by_recipient": {
+              "evaluator": 1460658,
+              "worker-0": 2390337,
+              "worker-1": 2390337,
+              "worker-2": 2390337,
+              "worker-3": 2390337
+            },
+            "max_explicit_frame_buffer_bytes": 52060,
+            "max_single_frame_bytes": 26030,
+            "messages_by_category": {
+              "checkpoint": 64,
+              "snapshot_evaluation": 85,
+              "training_control": 1768
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 336.5664707948454
+          },
+          "evaluator": {
+            "application_bytes": 1337797,
+            "by_category": {
+              "snapshot_evaluation": 1306857,
+              "training_control": 30940
+            },
+            "by_recipient": {
+              "coordinator": 41298,
+              "worker-0": 875052,
+              "worker-1": 207299,
+              "worker-2": 207299,
+              "worker-3": 6849
+            },
+            "max_explicit_frame_buffer_bytes": 525146,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "snapshot_evaluation": 2669,
+              "training_control": 33
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "socket_wait_seconds": 300.92391605488956
+          },
+          "worker-0": {
+            "application_bytes": 721983603,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 57671187,
+              "training_control": 2733089,
+              "training_tensor": 661164136
+            },
+            "by_recipient": {
+              "coordinator": 3155163,
+              "evaluator": 57664304,
+              "worker-1": 245572790,
+              "worker-2": 170018556,
+              "worker-3": 245572790
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 901,
+              "training_control": 409,
+              "training_tensor": 20304
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 57289728,
+              "training_control": 0,
+              "training_tensor": 652134400
+            },
+            "socket_wait_seconds": 254.24166270997375
+          },
+          "worker-1": {
+            "application_bytes": 337854251,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2732374,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3154448,
+              "evaluator": 13569019,
+              "worker-0": 245576550,
+              "worker-2": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 256.3053622324951
+          },
+          "worker-2": {
+            "application_bytes": 337854814,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 13575902,
+              "training_control": 2732937,
+              "training_tensor": 321130784
+            },
+            "by_recipient": {
+              "coordinator": 3155011,
+              "evaluator": 13569019,
+              "worker-0": 170021188,
+              "worker-1": 75555362,
+              "worker-3": 75554234
+            },
+            "max_explicit_frame_buffer_bytes": 525138,
+            "max_single_frame_bytes": 262573,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 221,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 13482496,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 256.98965038266033
+          },
+          "worker-3": {
+            "application_bytes": 324285325,
+            "by_category": {
+              "checkpoint": 404671,
+              "initialization": 10520,
+              "snapshot_evaluation": 6883,
+              "training_control": 2731339,
+              "training_tensor": 321131912
+            },
+            "by_recipient": {
+              "coordinator": 3153413,
+              "worker-0": 245576550,
+              "worker-2": 75555362
+            },
+            "max_explicit_frame_buffer_bytes": 525136,
+            "max_single_frame_bytes": 262569,
+            "messages_by_category": {
+              "checkpoint": 16,
+              "initialization": 1,
+              "snapshot_evaluation": 17,
+              "training_control": 409,
+              "training_tensor": 9776
+            },
+            "payload_by_category": {
+              "checkpoint": 0,
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 316778496
+            },
+            "socket_wait_seconds": 255.6018992839381
+          }
+        },
+        "favorable_full_baseline_bytes": 1647095633,
+        "max_worker_bytes_current_process": 721983603,
+        "messages_by_category": {
+          "checkpoint": 128,
+          "initialization": 4,
+          "snapshot_evaluation": 4114,
+          "training_control": 3437,
+          "training_tensor": 49632
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 84254720,
+          "training_control": 0,
+          "training_tensor": 1602469888
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "id": "46-lm-flopmatch-C32-s3",
+      "max_sampled_aggregate_rss_bytes": 1973534720,
+      "seed": 3,
+      "source": "new exploratory C",
+      "status": "complete",
+      "steps_completed": 3008,
+      "test_flops": 3612512092160,
+      "test_loss": 1.9403825591340162,
+      "test_status": "complete",
+      "to_Q": {
+        "assembly_seconds": 0.06023504212498665,
+        "bits_per_byte": 2.872447981528934,
+        "byte_perplexity": 7.323066929764744,
+        "communication": {
+          "application_bytes": 1200329469,
+          "by_category": {
+            "checkpoint": 1031892,
+            "initialization": 42080,
+            "snapshot_evaluation": 61582561,
+            "training_control": 14310256,
+            "training_tensor": 1123362680
+          },
+          "endpoints_current_process": {
+            "coordinator": {
+              "application_bytes": 7632300,
+              "by_category": {
+                "checkpoint": 20216,
+                "snapshot_evaluation": 780302,
+                "training_control": 6831782
+              },
+              "by_recipient": {
+                "evaluator": 1012608,
+                "worker-0": 1654923,
+                "worker-1": 1654923,
+                "worker-2": 1654923,
+                "worker-3": 1654923
+              },
+              "max_explicit_frame_buffer_bytes": 52060,
+              "max_single_frame_bytes": 26030,
+              "messages_by_category": {
+                "checkpoint": 40,
+                "snapshot_evaluation": 60,
+                "training_control": 1215
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 234.07700308877975
+            },
+            "evaluator": {
+              "application_bytes": 942962,
+              "by_category": {
+                "snapshot_evaluation": 922395,
+                "training_control": 20567
+              },
+              "by_recipient": {
+                "coordinator": 27878,
+                "worker-0": 617622,
+                "worker-1": 146314,
+                "worker-2": 146314,
+                "worker-3": 4834
+              },
+              "max_explicit_frame_buffer_bytes": 525146,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "snapshot_evaluation": 1884,
+                "training_control": 22
+              },
+              "payload_by_category": {
+                "snapshot_evaluation": 0,
+                "training_control": 0
+              },
+              "socket_wait_seconds": 208.48851661430672
+            },
+            "worker-0": {
+              "application_bytes": 500024674,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 40709042,
+                "training_control": 1864893,
+                "training_tensor": 457187300
+              },
+              "by_recipient": {
+                "coordinator": 2133190,
+                "evaluator": 40704184,
+                "worker-1": 169810725,
+                "worker-2": 117565850,
+                "worker-3": 169810725
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 636,
+                "training_control": 282,
+                "training_tensor": 14040
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 40439808,
+                "training_control": 0,
+                "training_tensor": 450944000
+              },
+              "socket_wait_seconds": 176.67983581405133
+            },
+            "worker-1": {
+              "application_bytes": 233769077,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 9582982,
+                "training_control": 1864456,
+                "training_tensor": 222058200
+              },
+              "by_recipient": {
+                "coordinator": 2132753,
+                "evaluator": 9578124,
+                "worker-0": 169813325,
+                "worker-2": 52244875
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 178.4572135610506
+            },
+            "worker-2": {
+              "application_bytes": 233769412,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 9582982,
+                "training_control": 1864791,
+                "training_tensor": 222058200
+              },
+              "by_recipient": {
+                "coordinator": 2133088,
+                "evaluator": 9578124,
+                "worker-0": 117567670,
+                "worker-1": 52245655,
+                "worker-3": 52244875
+              },
+              "max_explicit_frame_buffer_bytes": 525138,
+              "max_single_frame_bytes": 262573,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 156,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 9517056,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 178.71087856031954
+            },
+            "worker-3": {
+              "application_bytes": 224191044,
+              "by_category": {
+                "checkpoint": 252919,
+                "initialization": 10520,
+                "snapshot_evaluation": 4858,
+                "training_control": 1863767,
+                "training_tensor": 222058980
+              },
+              "by_recipient": {
+                "coordinator": 2132064,
+                "worker-0": 169813325,
+                "worker-2": 52245655
+              },
+              "max_explicit_frame_buffer_bytes": 525136,
+              "max_single_frame_bytes": 262569,
+              "messages_by_category": {
+                "checkpoint": 10,
+                "initialization": 1,
+                "snapshot_evaluation": 12,
+                "training_control": 282,
+                "training_tensor": 6760
+              },
+              "payload_by_category": {
+                "checkpoint": 0,
+                "initialization": 0,
+                "snapshot_evaluation": 0,
+                "training_control": 0,
+                "training_tensor": 219048960
+              },
+              "socket_wait_seconds": 177.70829280279577
+            }
+          },
+          "favorable_full_baseline_bytes": 1138746908,
+          "max_worker_bytes_current_process": 500024674,
+          "messages_by_category": {
+            "checkpoint": 80,
+            "initialization": 4,
+            "snapshot_evaluation": 2904,
+            "training_control": 2365,
+            "training_tensor": 34320
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 59473920,
+            "training_control": 0,
+            "training_tensor": 1108090880
+          },
+          "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+          "wire_bytes": null
+        },
+        "desired_training_compute_fraction": 0.6875,
+        "elapsed_seconds": 234.47465512529016,
+        "estimated_forward_flops": 369367187456,
+        "estimated_total_flops": 16690412275712.0,
+        "estimated_training_flops": 12258006026240.0,
+        "evaluation_seconds": 2.0561637501232326,
+        "loss": 1.9910292197018862,
+        "realized_training_compute_fraction": 0.6850097232933199,
+        "split": "monitor",
+        "state_hash": "1e22dc501902a08b9ce4ff369b778d5c6107e5a288d97ce31fcf79ac1779be05",
+        "step": 2080,
+        "target_count": 131072,
+        "training_target_exposures": 2129920
+      },
+      "training_attempt_elapsed_seconds": 337.53461708314717,
+      "training_flops": 17726962561024.0,
+      "training_targets": 3080192
+    }
+  ],
+  "designation": "exploratory, already-seen official holdout; original result unchanged",
+  "freeze_sha256": "b09305cb0a9fcab1282f73c05e90a3d9b69519a6bf35a2d93ac4837845c8fb95",
+  "training_flop_budget": 17894645301248
+}

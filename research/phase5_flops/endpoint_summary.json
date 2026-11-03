@@ -1,0 +1,172 @@
+{
+  "arms": {
+    "C32": {
+      "max_training_sampled_rss_bytes": 2054340608,
+      "mean_all_in_application_bytes": 1739832048,
+      "mean_test_bytes": 5494451.666666667,
+      "mean_test_loss": 1.9204488713325885,
+      "mean_test_reload_seconds": 22.31386348605156,
+      "mean_training_monitor_bytes": 1734337596.3333333,
+      "mean_training_seconds": 336.39857494427514
+    },
+    "C8": {
+      "max_training_sampled_rss_bytes": 1986461696,
+      "mean_all_in_application_bytes": 6716608710.333333,
+      "mean_test_bytes": 5494453.333333333,
+      "mean_test_loss": 1.9087246470610857,
+      "mean_test_reload_seconds": 22.244459930496912,
+      "mean_training_monitor_bytes": 6711114257,
+      "mean_training_seconds": 379.9251174861565
+    },
+    "D32": {
+      "max_training_sampled_rss_bytes": 2127806464,
+      "mean_all_in_application_bytes": 2044521407,
+      "mean_test_bytes": 5651267.666666667,
+      "mean_test_loss": 2.067858260712264,
+      "mean_test_reload_seconds": 22.885136667173356,
+      "mean_training_monitor_bytes": 2038870139.3333333,
+      "mean_training_seconds": 339.6332910552931
+    },
+    "D8": {
+      "max_training_sampled_rss_bytes": 2132312064,
+      "mean_all_in_application_bytes": 7876152886.666667,
+      "mean_test_bytes": 5651271.666666667,
+      "mean_test_loss": 2.0502209580704425,
+      "mean_test_reload_seconds": 23.179381360920768,
+      "mean_training_monitor_bytes": 7870501615,
+      "mean_training_seconds": 385.4146363611023
+    }
+  },
+  "comparisons": [
+    {
+      "baseline": "D8",
+      "combined": "C8",
+      "mean_common_ratio": 0.8526920627536142,
+      "mean_favorable_ratio": 0.8622510520962671,
+      "pairs": [
+        {
+          "C_final_bytes": 6711114095,
+          "D_favorable_final_bytes": 7783248699,
+          "D_final_bytes": 7870501748,
+          "common_ratio": 0.8526920277611759,
+          "favorable_ratio": 0.8622510155511607,
+          "seed": 1
+        },
+        {
+          "C_final_bytes": 6711114263,
+          "D_favorable_final_bytes": 7783248422,
+          "D_final_bytes": 7870501485,
+          "common_ratio": 0.8526920776001861,
+          "favorable_ratio": 0.8622510678228484,
+          "seed": 2
+        },
+        {
+          "C_final_bytes": 6711114413,
+          "D_favorable_final_bytes": 7783248550,
+          "D_final_bytes": 7870501612,
+          "common_ratio": 0.8526920828994806,
+          "favorable_ratio": 0.8622510729147921,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "baseline": "D32",
+      "combined": "C8",
+      "mean_common_ratio": 3.291584945765333,
+      "mean_favorable_ratio": 3.4387475334951936,
+      "pairs": [
+        {
+          "C_final_bytes": 6711114095,
+          "D_favorable_final_bytes": 1951615590,
+          "D_final_bytes": 2038869870,
+          "common_ratio": 3.291585301125667,
+          "favorable_ratio": 3.4387479426724603,
+          "seed": 1
+        },
+        {
+          "C_final_bytes": 6711114263,
+          "D_favorable_final_bytes": 1951616132,
+          "D_final_bytes": 2038870395,
+          "common_ratio": 3.2915845359557543,
+          "favorable_ratio": 3.438747073750874,
+          "seed": 2
+        },
+        {
+          "C_final_bytes": 6711114413,
+          "D_favorable_final_bytes": 1951615886,
+          "D_final_bytes": 2038870153,
+          "common_ratio": 3.2915850002145772,
+          "favorable_ratio": 3.4387475840622463,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "baseline": "D8",
+      "combined": "C32",
+      "mean_common_ratio": 0.2203592199292549,
+      "mean_favorable_ratio": 0.2228295272381523,
+      "pairs": [
+        {
+          "C_final_bytes": 1734336872,
+          "D_favorable_final_bytes": 7783248699,
+          "D_final_bytes": 7870501748,
+          "common_ratio": 0.2203591241740996,
+          "favorable_ratio": 0.22282943010966993,
+          "seed": 1
+        },
+        {
+          "C_final_bytes": 1734338121,
+          "D_favorable_final_bytes": 7783248422,
+          "D_final_bytes": 7870501485,
+          "common_ratio": 0.220359290231428,
+          "favorable_ratio": 0.22282959851284573,
+          "seed": 2
+        },
+        {
+          "C_final_bytes": 1734337796,
+          "D_favorable_final_bytes": 7783248550,
+          "D_final_bytes": 7870501612,
+          "common_ratio": 0.22035924538223703,
+          "favorable_ratio": 0.22282955309194127,
+          "seed": 3
+        }
+      ]
+    },
+    {
+      "baseline": "D32",
+      "combined": "C32",
+      "mean_common_ratio": 0.8506366162684541,
+      "mean_favorable_ratio": 0.8886675003958345,
+      "pairs": [
+        {
+          "C_final_bytes": 1734336872,
+          "D_favorable_final_bytes": 1951615590,
+          "D_final_bytes": 2038869870,
+          "common_ratio": 0.8506363733748246,
+          "favorable_ratio": 0.8886672564446977,
+          "seed": 1
+        },
+        {
+          "C_final_bytes": 1734338121,
+          "D_favorable_final_bytes": 1951616132,
+          "D_final_bytes": 2038870395,
+          "common_ratio": 0.8506367669338786,
+          "favorable_ratio": 0.8886676496277292,
+          "seed": 2
+        },
+        {
+          "C_final_bytes": 1734337796,
+          "D_favorable_final_bytes": 1951615886,
+          "D_final_bytes": 2038870153,
+          "common_ratio": 0.8506367084966592,
+          "favorable_ratio": 0.8886675951150769,
+          "seed": 3
+        }
+      ]
+    }
+  ],
+  "designation": "Descriptive fixed-compute endpoint comparison; no new pass threshold; separate from preregistered bytes-to-Q screen",
+  "scope": "Final training plus monitoring application-protocol counters including checkpoint and STOP; official-test traffic shown separately"
+}
