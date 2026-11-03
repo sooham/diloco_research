@@ -1,0 +1,858 @@
+{
+  "clean_retry_amended_screen": "passed",
+  "comparisons": {
+    "best_D_bytes": {
+      "common": {
+        "cost_boundary": "confirming evaluation",
+        "median": 0.5033949348837533,
+        "pairs": [
+          {
+            "C_bytes": 1090220652,
+            "baseline_bytes": 2165736237,
+            "comparator": "D32",
+            "ratio": 0.5033949348837533,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1090401330,
+            "baseline_bytes": 2292840958,
+            "comparator": "D32",
+            "ratio": 0.4755677999363443,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1200488353,
+            "baseline_bytes": 2038631989,
+            "comparator": "D32",
+            "ratio": 0.5888695750275506,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "passes": true,
+        "range": [
+          0.4755677999363443,
+          0.5888695750275506
+        ],
+        "status": "complete"
+      },
+      "favorable": {
+        "cost_boundary": "confirming evaluation",
+        "median": 0.5258269454917707,
+        "pairs": [
+          {
+            "C_bytes": 1090220652,
+            "baseline_bytes": 2073344969,
+            "comparator": "D32",
+            "ratio": 0.5258269454917707,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1090401330,
+            "baseline_bytes": 2195316804,
+            "comparator": "D32",
+            "ratio": 0.49669429396851644,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1200488353,
+            "baseline_bytes": 1951373600,
+            "comparator": "D32",
+            "ratio": 0.6152016984343747,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "passes": true,
+        "range": [
+          0.49669429396851644,
+          0.6152016984343747
+        ],
+        "status": "complete"
+      }
+    },
+    "completed_stop_best_D_bytes": {
+      "common": {
+        "cost_boundary": "completed checkpoint/inspection/STOP",
+        "median": 0.5034223478745303,
+        "pairs": [
+          {
+            "C_bytes": 1090432885,
+            "baseline_bytes": 2166039886,
+            "comparator": "D32",
+            "ratio": 0.5034223478745303,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1090613699,
+            "baseline_bytes": 2293144609,
+            "comparator": "D32",
+            "ratio": 0.47559743712612934,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1200700587,
+            "baseline_bytes": 2038935634,
+            "comparator": "D32",
+            "ratio": 0.5888859692174079,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "range": [
+          0.47559743712612934,
+          0.5888859692174079
+        ],
+        "status": "complete"
+      },
+      "favorable": {
+        "cost_boundary": "completed checkpoint/inspection/STOP",
+        "median": 0.5258522950969893,
+        "pairs": [
+          {
+            "C_bytes": 1090432885,
+            "baseline_bytes": 2073648618,
+            "comparator": "D32",
+            "ratio": 0.5258522950969893,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1090613699,
+            "baseline_bytes": 2195620455,
+            "comparator": "D32",
+            "ratio": 0.4967223258083556,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "C_bytes": 1200700587,
+            "baseline_bytes": 1951677245,
+            "comparator": "D32",
+            "ratio": 0.6152147288062478,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "range": [
+          0.4967223258083556,
+          0.6152147288062478
+        ],
+        "status": "complete"
+      }
+    },
+    "individual_D_bytes": {
+      "D32": {
+        "common": {
+          "cost_boundary": "confirming evaluation",
+          "median": 0.5033949348837533,
+          "pairs": [
+            {
+              "C_bytes": 1090220652,
+              "baseline_bytes": 2165736237,
+              "comparator": "D32",
+              "ratio": 0.5033949348837533,
+              "seed": 4,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1090401330,
+              "baseline_bytes": 2292840958,
+              "comparator": "D32",
+              "ratio": 0.4755677999363443,
+              "seed": 5,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1200488353,
+              "baseline_bytes": 2038631989,
+              "comparator": "D32",
+              "ratio": 0.5888695750275506,
+              "seed": 6,
+              "status": "complete"
+            }
+          ],
+          "passes": true,
+          "range": [
+            0.4755677999363443,
+            0.5888695750275506
+          ],
+          "status": "complete"
+        },
+        "favorable": {
+          "cost_boundary": "confirming evaluation",
+          "median": 0.5258269454917707,
+          "pairs": [
+            {
+              "C_bytes": 1090220652,
+              "baseline_bytes": 2073344969,
+              "comparator": "D32",
+              "ratio": 0.5258269454917707,
+              "seed": 4,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1090401330,
+              "baseline_bytes": 2195316804,
+              "comparator": "D32",
+              "ratio": 0.49669429396851644,
+              "seed": 5,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1200488353,
+              "baseline_bytes": 1951373600,
+              "comparator": "D32",
+              "ratio": 0.6152016984343747,
+              "seed": 6,
+              "status": "complete"
+            }
+          ],
+          "passes": true,
+          "range": [
+            0.49669429396851644,
+            0.6152016984343747
+          ],
+          "status": "complete"
+        }
+      },
+      "D8": {
+        "common": {
+          "cost_boundary": "confirming evaluation",
+          "median": 0.13085262090304056,
+          "pairs": [
+            {
+              "C_bytes": 1090220652,
+              "baseline_bytes": 8331668441,
+              "comparator": "D8",
+              "ratio": 0.13085262090304056,
+              "seed": 4,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1090401330,
+              "baseline_bytes": 7840068992,
+              "comparator": "D8",
+              "ratio": 0.13908057838682855,
+              "seed": 5,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1200488353,
+              "baseline_bytes": 9806464003,
+              "comparator": "D8",
+              "ratio": 0.12241806553644063,
+              "seed": 6,
+              "status": "complete"
+            }
+          ],
+          "passes": true,
+          "range": [
+            0.12241806553644063,
+            0.13908057838682855
+          ],
+          "status": "complete"
+        },
+        "favorable": {
+          "cost_boundary": "confirming evaluation",
+          "median": 0.13231991953458427,
+          "pairs": [
+            {
+              "C_bytes": 1090220652,
+              "baseline_bytes": 8239278378,
+              "comparator": "D8",
+              "ratio": 0.13231991953458427,
+              "seed": 4,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1090401330,
+              "baseline_bytes": 7752811808,
+              "comparator": "D8",
+              "ratio": 0.14064591750761093,
+              "seed": 5,
+              "status": "complete"
+            },
+            {
+              "C_bytes": 1200488353,
+              "baseline_bytes": 9698675270,
+              "comparator": "D8",
+              "ratio": 0.12377859033113087,
+              "seed": 6,
+              "status": "complete"
+            }
+          ],
+          "passes": true,
+          "range": [
+            0.12377859033113087,
+            0.14064591750761093
+          ],
+          "status": "complete"
+        }
+      }
+    },
+    "test_quality": {
+      "D32": {
+        "mean": -0.011278636270244688,
+        "pairs": [
+          {
+            "difference": -0.020192978659452354,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "difference": 0.0014071260281820486,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "difference": -0.015050056179463756,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "passes": true,
+        "range": [
+          -0.020192978659452354,
+          0.0014071260281820486
+        ],
+        "sample_sd": 0.0112831217634098,
+        "status": "complete",
+        "upper_one_sided_90": 0.0010048708578875437
+      },
+      "D8": {
+        "mean": -0.024659600133288013,
+        "pairs": [
+          {
+            "difference": -0.03549965236166752,
+            "seed": 4,
+            "status": "complete"
+          },
+          {
+            "difference": -0.0047634774187592654,
+            "seed": 5,
+            "status": "complete"
+          },
+          {
+            "difference": -0.033715670619437255,
+            "seed": 6,
+            "status": "complete"
+          }
+        ],
+        "passes": true,
+        "range": [
+          -0.03549965236166752,
+          -0.0047634774187592654
+        ],
+        "sample_sd": 0.017253620548100704,
+        "status": "complete",
+        "upper_one_sided_90": -0.00587623721009678
+      }
+    }
+  },
+  "designation": "user-authorized recovery amendment; seen seeds/corpus/holdout; original primary remains incomplete",
+  "deterministic_prefix": {
+    "observations": [
+      {
+        "available": true,
+        "equal_loss": true,
+        "equal_state_hash": true,
+        "step": 0
+      },
+      {
+        "available": true,
+        "equal_loss": true,
+        "equal_state_hash": true,
+        "step": 160
+      },
+      {
+        "available": true,
+        "equal_loss": true,
+        "equal_state_hash": true,
+        "step": 352
+      }
+    ],
+    "passes": true
+  },
+  "failed_work_recovery_overhead": {
+    "all_in_application_bytes_lower_bound": 1309897859,
+    "all_in_attempt_seconds": 344.740579248406,
+    "application_bytes_lower_bound": 208291613,
+    "completed_monitor_flops_lower_bound": 1108101562368,
+    "completed_stop_application_bytes_lower_bound": 1298905312,
+    "diagnostic_test_bytes": 5495564,
+    "diagnostic_test_reload_seconds": 22.92675737477839,
+    "exact_failure_inclusive_byte_screen": "unavailable",
+    "exact_failure_inclusive_traffic_available": false,
+    "limitation": "Partial evaluation and post-inspection failure traffic are unknown; sums and ratios below are lower bounds, not exact savings.",
+    "original_failed_id": "05-lm-targetquality-C32-s5",
+    "to_Q_ratio_lower_bounds": {
+      "common": {
+        "D32": 0.5664121353331129,
+        "D8": 0.16564815237278974
+      },
+      "favorable": {
+        "D32": 0.5915742733047471,
+        "D8": 0.16751250709579973
+      }
+    },
+    "training_attempt_seconds": 66.17341920780018,
+    "training_flops": 3205940037632.0,
+    "training_flops_to_Q": 14332437815296.0,
+    "training_steps": 544,
+    "training_steps_to_Q": 2432,
+    "training_to_Q_application_bytes_lower_bound": 1298692943,
+    "training_to_Q_seconds": 297.34589874884114
+  },
+  "freeze_sha256": "5cf72cdf4bfafac79b05313c0adcb0c4532886d4f55f73162950561ddd33e5d6",
+  "original_primary_screen": "incomplete",
+  "retry_id": "retry01-lm-targetquality-C32-s5",
+  "retry_status": "complete",
+  "retry_target_status": "attained",
+  "retry_test": {
+    "addendum_freeze_sha256": "5cf72cdf4bfafac79b05313c0adcb0c4532886d4f55f73162950561ddd33e5d6",
+    "assembly_seconds": 0.6023597083985806,
+    "bits_per_byte": 2.9789952107387716,
+    "byte_perplexity": 7.884368522025712,
+    "communication": {
+      "application_bytes": 5496983,
+      "by_category": {
+        "initialization": 42140,
+        "snapshot_evaluation": 5135294,
+        "training_control": 319549
+      },
+      "endpoints_current_process": {
+        "coordinator": {
+          "application_bytes": 73290,
+          "by_category": {
+            "snapshot_evaluation": 65081,
+            "training_control": 8209
+          },
+          "by_recipient": {
+            "evaluator": 14662,
+            "worker-0": 14657,
+            "worker-1": 14657,
+            "worker-2": 14657,
+            "worker-3": 14657
+          },
+          "max_explicit_frame_buffer_bytes": 51676,
+          "max_single_frame_bytes": 25838,
+          "messages_by_category": {
+            "snapshot_evaluation": 5,
+            "training_control": 20
+          },
+          "payload_by_category": {
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 22.784049131907523
+        },
+        "evaluator": {
+          "application_bytes": 81540,
+          "by_category": {
+            "snapshot_evaluation": 79091,
+            "training_control": 2449
+          },
+          "by_recipient": {
+            "coordinator": 3073,
+            "worker-0": 52956,
+            "worker-1": 12547,
+            "worker-2": 12547,
+            "worker-3": 417
+          },
+          "max_explicit_frame_buffer_bytes": 525174,
+          "max_single_frame_bytes": 262587,
+          "messages_by_category": {
+            "snapshot_evaluation": 157,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 0.884296459145844
+        },
+        "worker-0": {
+          "application_bytes": 3480940,
+          "by_category": {
+            "initialization": 10535,
+            "snapshot_evaluation": 3393171,
+            "training_control": 77234
+          },
+          "by_recipient": {
+            "coordinator": 88188,
+            "evaluator": 3392752
+          },
+          "max_explicit_frame_buffer_bytes": 525166,
+          "max_single_frame_bytes": 262587,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 53,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 3369984,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.820792330428958
+        },
+        "worker-1": {
+          "application_bytes": 886531,
+          "by_category": {
+            "initialization": 10535,
+            "snapshot_evaluation": 798766,
+            "training_control": 77230
+          },
+          "by_recipient": {
+            "coordinator": 88184,
+            "evaluator": 798347
+          },
+          "max_explicit_frame_buffer_bytes": 525166,
+          "max_single_frame_bytes": 262587,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 13,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 793088,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.826322620734572
+        },
+        "worker-2": {
+          "application_bytes": 886530,
+          "by_category": {
+            "initialization": 10535,
+            "snapshot_evaluation": 798766,
+            "training_control": 77229
+          },
+          "by_recipient": {
+            "coordinator": 88183,
+            "evaluator": 798347
+          },
+          "max_explicit_frame_buffer_bytes": 525166,
+          "max_single_frame_bytes": 262587,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 13,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 793088,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.827785458881408
+        },
+        "worker-3": {
+          "application_bytes": 88152,
+          "by_category": {
+            "initialization": 10535,
+            "snapshot_evaluation": 419,
+            "training_control": 77198
+          },
+          "by_recipient": {
+            "coordinator": 88152
+          },
+          "max_explicit_frame_buffer_bytes": 51454,
+          "max_single_frame_bytes": 25803,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 1,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.831717541906983
+        }
+      },
+      "favorable_full_baseline_bytes": 361689,
+      "max_worker_bytes_current_process": 3480940,
+      "messages_by_category": {
+        "initialization": 4,
+        "snapshot_evaluation": 242,
+        "training_control": 35
+      },
+      "payload_by_category": {
+        "initialization": 0,
+        "snapshot_evaluation": 4956160,
+        "training_control": 0
+      },
+      "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+      "wire_bytes": null
+    },
+    "complete_endpoint": true,
+    "elapsed_seconds_including_restart": 23.35392504092306,
+    "estimated_forward_flops": 3612512092160,
+    "evaluation_seconds": 20.82570904213935,
+    "loss": 2.0648821312251595,
+    "reuse_of_seen_holdout": true,
+    "split": "test",
+    "step": 1888,
+    "target_count": 1281920,
+    "test_manifest": {
+      "attribution": "WikiText authors and Wikipedia contributors",
+      "bytes": 1292013,
+      "dataset": "Salesforce/wikitext",
+      "discarded_bytes": 78,
+      "freeze_sha256": "8a99212dc57cb1b46e107080b1ff5b842cd13b2febd1c7a209bef9b66f61324f",
+      "license": [
+        "CC-BY-SA-3.0",
+        "GFDL"
+      ],
+      "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "rows": 4358,
+      "segments": 10015,
+      "sha256": "aca2f46735043bcfd0a44eca981d04627b9cdf74c4c9a04bf0856d04066f58fc",
+      "target_count": 1281920,
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/test-00000-of-00001.parquet"
+    }
+  },
+  "retry_to_Q": {
+    "assembly_seconds": 0.07037504203617573,
+    "bits_per_byte": 2.918161381274293,
+    "byte_perplexity": 7.558821817868554,
+    "communication": {
+      "application_bytes": 1090401330,
+      "by_category": {
+        "checkpoint": 929708,
+        "initialization": 42116,
+        "snapshot_evaluation": 56474600,
+        "training_control": 13007362,
+        "training_tensor": 1019947544
+      },
+      "endpoints_current_process": {
+        "coordinator": {
+          "application_bytes": 6945774,
+          "by_category": {
+            "checkpoint": 18876,
+            "snapshot_evaluation": 715771,
+            "training_control": 6211127
+          },
+          "by_recipient": {
+            "evaluator": 921358,
+            "worker-0": 1506104,
+            "worker-1": 1506104,
+            "worker-2": 1506104,
+            "worker-3": 1506104
+          },
+          "max_explicit_frame_buffer_bytes": 52076,
+          "max_single_frame_bytes": 26038,
+          "messages_by_category": {
+            "checkpoint": 36,
+            "snapshot_evaluation": 55,
+            "training_control": 1103
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 230.62480597384274
+        },
+        "evaluator": {
+          "application_bytes": 879912,
+          "by_category": {
+            "snapshot_evaluation": 861047,
+            "training_control": 18865
+          },
+          "by_recipient": {
+            "coordinator": 25667,
+            "worker-0": 576531,
+            "worker-1": 136592,
+            "worker-2": 136592,
+            "worker-3": 4530
+          },
+          "max_explicit_frame_buffer_bytes": 525164,
+          "max_single_frame_bytes": 262582,
+          "messages_by_category": {
+            "snapshot_evaluation": 1727,
+            "training_control": 20
+          },
+          "payload_by_category": {
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 205.77872243477032
+        },
+        "worker-0": {
+          "application_bytes": 454354751,
+          "by_category": {
+            "checkpoint": 227708,
+            "initialization": 10529,
+            "snapshot_evaluation": 37321860,
+            "training_control": 1694762,
+            "training_tensor": 415099892
+          },
+          "by_recipient": {
+            "coordinator": 1937551,
+            "evaluator": 37317308,
+            "worker-1": 154178295,
+            "worker-2": 106743302,
+            "worker-3": 154178295
+          },
+          "max_explicit_frame_buffer_bytes": 525156,
+          "max_single_frame_bytes": 262582,
+          "messages_by_category": {
+            "checkpoint": 9,
+            "initialization": 1,
+            "snapshot_evaluation": 583,
+            "training_control": 256,
+            "training_tensor": 12744
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 37069824,
+            "training_control": 0,
+            "training_tensor": 409318400
+          },
+          "socket_wait_seconds": 174.15162951219827
+        },
+        "worker-1": {
+          "application_bytes": 212333851,
+          "by_category": {
+            "checkpoint": 227708,
+            "initialization": 10529,
+            "snapshot_evaluation": 8785685,
+            "training_control": 1694281,
+            "training_tensor": 201615648
+          },
+          "by_recipient": {
+            "coordinator": 1937070,
+            "evaluator": 8781133,
+            "worker-0": 154180655,
+            "worker-2": 47434993
+          },
+          "max_explicit_frame_buffer_bytes": 525156,
+          "max_single_frame_bytes": 262582,
+          "messages_by_category": {
+            "checkpoint": 9,
+            "initialization": 1,
+            "snapshot_evaluation": 143,
+            "training_control": 256,
+            "training_tensor": 6136
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 8723968,
+            "training_control": 0,
+            "training_tensor": 198829056
+          },
+          "socket_wait_seconds": 175.03623644309118
+        },
+        "worker-2": {
+          "application_bytes": 212334221,
+          "by_category": {
+            "checkpoint": 227708,
+            "initialization": 10529,
+            "snapshot_evaluation": 8785685,
+            "training_control": 1694651,
+            "training_tensor": 201615648
+          },
+          "by_recipient": {
+            "coordinator": 1937440,
+            "evaluator": 8781133,
+            "worker-0": 106744954,
+            "worker-1": 47435701,
+            "worker-3": 47434993
+          },
+          "max_explicit_frame_buffer_bytes": 525156,
+          "max_single_frame_bytes": 262582,
+          "messages_by_category": {
+            "checkpoint": 9,
+            "initialization": 1,
+            "snapshot_evaluation": 143,
+            "training_control": 256,
+            "training_tensor": 6136
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 8723968,
+            "training_control": 0,
+            "training_tensor": 198829056
+          },
+          "socket_wait_seconds": 175.55846237344667
+        },
+        "worker-3": {
+          "application_bytes": 203552821,
+          "by_category": {
+            "checkpoint": 227708,
+            "initialization": 10529,
+            "snapshot_evaluation": 4552,
+            "training_control": 1693676,
+            "training_tensor": 201616356
+          },
+          "by_recipient": {
+            "coordinator": 1936465,
+            "worker-0": 154180655,
+            "worker-2": 47435701
+          },
+          "max_explicit_frame_buffer_bytes": 525154,
+          "max_single_frame_bytes": 262578,
+          "messages_by_category": {
+            "checkpoint": 9,
+            "initialization": 1,
+            "snapshot_evaluation": 11,
+            "training_control": 256,
+            "training_tensor": 6136
+          },
+          "payload_by_category": {
+            "checkpoint": 0,
+            "initialization": 0,
+            "snapshot_evaluation": 0,
+            "training_control": 0,
+            "training_tensor": 198829056
+          },
+          "socket_wait_seconds": 175.5189365982078
+        }
+      },
+      "favorable_full_baseline_bytes": 1033926730,
+      "max_worker_bytes_current_process": 454354751,
+      "messages_by_category": {
+        "checkpoint": 72,
+        "initialization": 4,
+        "snapshot_evaluation": 2662,
+        "training_control": 2147,
+        "training_tensor": 31152
+      },
+      "payload_by_category": {
+        "checkpoint": 0,
+        "initialization": 0,
+        "snapshot_evaluation": 54517760,
+        "training_control": 0,
+        "training_tensor": 1005805568
+      },
+      "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+      "wire_bytes": null
+    },
+    "desired_training_compute_fraction": 0.625,
+    "elapsed_seconds": 231.17247954104096,
+    "estimated_forward_flops": 369367187456,
+    "estimated_total_flops": 15189536839680.0,
+    "estimated_training_flops": 11126497777664.0,
+    "evaluation_seconds": 2.5146484579890966,
+    "loss": 2.0227153338491917,
+    "realized_training_compute_fraction": 0.6217780565277827,
+    "split": "monitor",
+    "state_hash": "2fed00a9bb7c52651496fdb6a033c8e560ba5310a95f628f5ac87440e0a89b81",
+    "step": 1888,
+    "target_count": 131072,
+    "training_target_exposures": 1933312
+  }
+}

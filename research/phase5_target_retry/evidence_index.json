@@ -1,0 +1,109 @@
+{
+  "artifacts": {
+    "research/phase5_target_retry/PROPOSAL.md": {
+      "bytes": 5269,
+      "sha256": "6d545a6a48713009928ebec18c66c97c369422c7f4a0a5de9ce54b012338c307"
+    },
+    "research/phase5_target_retry/analysis.json": {
+      "bytes": 26587,
+      "sha256": "fa053ba8997600ebb0021325f614307948383495a2fa9b84554bda29d486efe8"
+    },
+    "research/phase5_target_retry/analysis.py": {
+      "bytes": 6254,
+      "sha256": "1f7b8d01968984a3f36f229fd23ae2b99ed8cdff120795d2c5ca079385a1bc3e"
+    },
+    "research/phase5_target_retry/evidence.py": {
+      "bytes": 5042,
+      "sha256": "7d6c2e188d9d0f4d73ee643a503a97add2ba2b815f90f6b4c87c3cb9c276b913"
+    },
+    "research/phase5_target_retry/freeze.json": {
+      "bytes": 7696,
+      "sha256": "5cf72cdf4bfafac79b05313c0adcb0c4532886d4f55f73162950561ddd33e5d6"
+    },
+    "research/phase5_target_retry/preflight.json": {
+      "bytes": 690,
+      "sha256": "1a8df07c413070fc343ddc46e06e0323b05489cc61d589166beb112e9e7975be"
+    },
+    "research/phase5_target_retry/results/retry01-lm-targetquality-C32-s5.json": {
+      "bytes": 544364,
+      "sha256": "eed4f16c013226b7af5448503f3c4aa8c56ab7898548ace484e7437e03e53688"
+    },
+    "research/phase5_target_retry/retry.py": {
+      "bytes": 9063,
+      "sha256": "02207f58f904fa9804fcb7cde3f07f32cc32900e490a9ff99c685eea94981e04"
+    },
+    "research/phase5_target_retry/test_gate.json": {
+      "bytes": 706,
+      "sha256": "b2e6cce54be1d705a9cbeeee996f8714f0796385239ba4bf5a6fd8adea35503f"
+    },
+    "research/phase5_target_retry/test_retry.py": {
+      "bytes": 9979,
+      "sha256": "b9c4987916a955c8ce863bb56a764fd19f2496a3dfb30c2fbd7fac89b9771efb"
+    }
+  },
+  "attempts": [
+    {
+      "checkpoint": {
+        "bytes": 67793498,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 16942860,
+            "hash": "e932302902e137ee978a8bb7548d908676c39ec0ce1eb347b3d4404c738dd058"
+          },
+          "worker-1.pt": {
+            "bytes": 16942860,
+            "hash": "41e6b5195db908feaaec5c23ecdb0045f65dc5b9f57044460dc3a1ec739cc97e"
+          },
+          "worker-2.pt": {
+            "bytes": 16942860,
+            "hash": "7b551f9cec9fd9a2c9965658330024b84f7ccac257f5280bb7881d29cc10be16"
+          },
+          "worker-3.pt": {
+            "bytes": 16942860,
+            "hash": "5bcc7fcdaefe21c3e183587066a959b6cc4e8780f92caa4e78ab1af5f16fb242"
+          }
+        },
+        "path": ".phase5_target/runs/retry01-lm-targetquality-C32-s5/checkpoint-1888",
+        "state_hash": "2fed00a9bb7c52651496fdb6a033c8e560ba5310a95f628f5ac87440e0a89b81",
+        "step": 1888
+      },
+      "id": "retry01-lm-targetquality-C32-s5",
+      "round_log_sha256": "97805c88b856762f81b06f1a7345dd79c1298c936a2f2192766a31feae8877aa",
+      "source_hashes": {
+        "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+        "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+        "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+        "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+        "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+        "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+        "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_training/analysis.py": "248484405f217e57d75a43bc85c1b4bc70bb459f78261088bda4819286bc88ed",
+        "osp_training/budget.py": "cd882d04dfd0f89a972b487c7583f741a0d81cae1d01a335c25b1d496f2aeb67",
+        "osp_training/data.py": "cac7811ab6082fff96b668d305bfeb7b39ca589e96a1cf318800207f7fbbb896",
+        "osp_training/engine.py": "58b26e0b78da7d43baf1ab1d81d5e4c70efd9547c51be549d5a92bafebd16abd",
+        "osp_training/final_test.py": "dc8cc0f61ac71029fe3055ebe438b4ad770e59c67f4d0ac19f822b4ad34cba53",
+        "osp_training/flopmatch.py": "9ed45b8cfa04f2c57dbe9269a10510548c10e18a6f098f11c339258f3b67307d",
+        "osp_training/flopmatch_analysis.py": "309b4f9ec082c97e2011d7ac9950b4e7450c3c545ee4aabf46fb30822c972b35",
+        "osp_training/messages.py": "9a44e2a58e55a2cfa26f5103da8eb2605450ee94cf95f88a4ccb760a84e2a578",
+        "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+        "osp_training/phase5.py": "3fb0876309b8e98efa8ba634ccd400a576459349a0cb7b45c9ab9f792f926dd7",
+        "osp_training/processes.py": "dd934afdd778a9582a0e7fc3216989a52b87c04db90f8af7ec490a4efd8f693e",
+        "osp_training/resources.py": "4e8ec320017c2a6300076cfa032b61bf759fe282983b1b5f0d6e28d65af13318",
+        "osp_training/run.py": "90eb618da4bed152782778b0df09af70bf9653640dbbb9545888d878fb77afdc",
+        "osp_training/study.py": "fb6ef0d4cc48b49b9c64856e30c6b78946747cabf0be1cae3e8ad8b25f77393a",
+        "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+        "osp_training/target_analysis.py": "695d090a9b874f59a82dbfdcf87d91aa5375b806ee0aa937694ff780e45000c3",
+        "osp_training/targetbudget.py": "e865c1755565f1b238750079bb14bcc9253d52ed2f4396b7175a6eb3916a2706",
+        "osp_training/targetstudy.py": "6814376a186b6496d4d19b09dbab70d493db262ebae5adc414a0dcc7236e3fcf",
+        "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+      },
+      "status": "complete",
+      "target_status": "attained",
+      "test_status": "complete",
+      "wrapper_sha256": "02207f58f904fa9804fcb7cde3f07f32cc32900e490a9ff99c685eea94981e04"
+    }
+  ],
+  "limits": "Integrity only. Mutable retry ledger and interpretation documents excluded; original target-study records are checked unchanged.",
+  "version": 1
+}

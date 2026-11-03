@@ -1,6 +1,6 @@
 {
-  "active_seconds_completed": 0.0,
-  "active_session_started": 1793730910,
+  "active_seconds_completed": 2234.0532128810883,
+  "active_session_started": null,
   "amendment": "phase5_target_retry: one user-authorized C32 seed5 restart",
   "attempts": [
     {
@@ -8,14 +8,14 @@
       "concurrent": false,
       "consumed_steps": 1888,
       "coverage": 0.5,
-      "elapsed_seconds": 232.28639341611415,
-      "finished_unix": 1793732871.287894,
+      "elapsed_seconds": 255.64040266582742,
+      "finished_unix": 1793732975.003288,
       "fixed": false,
       "id": "retry01-lm-targetquality-C32-s5",
       "kind": "lm",
       "lr": 0.001,
       "phase": 5,
-      "pid": 57100,
+      "pid": 60684,
       "reason": "",
       "seed": 5,
       "stage": "targetquality",
@@ -24,7 +24,9 @@
       "steps": 6048,
       "steps_completed": 1888,
       "study": "phase5_target_retry",
-      "target_status": "attained"
+      "target_status": "attained",
+      "test_started_unix": 1793732951.6254349,
+      "test_status": "complete"
     }
   ],
   "caps": {
@@ -34,7 +36,7 @@
     "retries": 0,
     "run_seconds": 7200
   },
-  "charged_seconds_at_last_update": 1961.2878949642181,
+  "charged_seconds_at_last_update": 2234.0532128810883,
   "preparation_accounting": "Explicit active sessions, initially from branch creation minus 900 seconds; all preparation, review, training and test time included. No residual-time subtraction.",
   "study": "phase5_target",
   "version": 1
