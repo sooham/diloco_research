@@ -1,0 +1,15 @@
+{
+  "freeze_sha256": "5cf72cdf4bfafac79b05313c0adcb0c4532886d4f55f73162950561ddd33e5d6",
+  "notes": "Exact first-confirmed-Q checkpoint; file/state/runtime hashes, grid, estimated FLOPs, tensor/snapshot payloads and deterministic original prefix independently verified. One test only.",
+  "reviewer": "parent independent review",
+  "selected_endpoints": [
+    {
+      "checkpoint": ".phase5_target/runs/retry01-lm-targetquality-C32-s5/checkpoint-1888",
+      "id": "retry01-lm-targetquality-C32-s5",
+      "state_hash": "2fed00a9bb7c52651496fdb6a033c8e560ba5310a95f628f5ac87440e0a89b81",
+      "step": 1888,
+      "target_attained": true
+    }
+  ],
+  "status": "approved for once-only seen-holdout test"
+}

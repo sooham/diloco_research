@@ -1,0 +1,24 @@
+[
+  {
+    "host_occupied_bytes": 16317431808,
+    "page_size": 16384,
+    "peak_process_rss_bytes": 262864896,
+    "pressure_level": 1,
+    "rss_bytes": 262864896,
+    "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+    "swapins_pages": 10205910,
+    "swapouts_pages": 14009046,
+    "unix": 1793732608.8578901
+  },
+  {
+    "host_occupied_bytes": 16355753984,
+    "page_size": 16384,
+    "peak_process_rss_bytes": 262864896,
+    "pressure_level": 1,
+    "rss_bytes": 262864896,
+    "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+    "swapins_pages": 10205910,
+    "swapouts_pages": 14009046,
+    "unix": 1793732638.931436
+  }
+]
