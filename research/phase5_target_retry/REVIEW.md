@@ -7,3 +7,7 @@ The parent reviewed the proposal, external orchestration wrapper, recovery analy
 The parent requested coverage of actual CLI analysis, pre-report interruption handling and deterministic prefix reconstruction. Tests cover these cases along with single-slot consumption, resource preflight, active time limit, routing restoration, historical immutability and exact once-only checkpoint selection. No measured training is permitted until the independent test run and freeze approval are recorded.
 
 The original primary comparison remains historically incomplete. A separate recovery-amended comparison may fill its missing endpoint; it must be labeled as an amendment on already-seen seeds/data/holdout. Failed-attempt overhead is retained. Its lost partial counters prevent exact failure-inclusive byte accounting or a failure-inclusive savings pass; lower bounds must not be presented as exact savings.
+
+## Pre-run approval
+
+The parent independently ran all six orchestration regressions: passed in 18.070 seconds. The implementer independently passed the same six tests. Runtime diff against `8b9614a` is empty. The wrapper/configuration freeze is approved before the sole measured retry.
