@@ -9,3 +9,6 @@ __pycache__/
 .pytest_cache/
 node_modules/
 dist/
+.phase4/
+research/phase4/ledger.lock
+research/phase4/*.tmp
