@@ -1,0 +1,45 @@
+{
+  "freeze_sha256": "b09305cb0a9fcab1282f73c05e90a3d9b69519a6bf35a2d93ac4837845c8fb95",
+  "holdout": "already seen; exploratory only",
+  "reviewer": "parent: all six accounting/source/grid/budget checks and selected checkpoint identities verified",
+  "selected_endpoints": [
+    {
+      "checkpoint": ".phase5_flops/runs/41-lm-flopmatch-C8-s1/checkpoint-3032",
+      "id": "41-lm-flopmatch-C8-s1",
+      "state_hash": "bb29ab10dcc016d1d919e6c515a78442c92199d232790433c8029e72ba394957",
+      "step": 3032
+    },
+    {
+      "checkpoint": ".phase5_flops/runs/42-lm-flopmatch-C32-s1/checkpoint-3008",
+      "id": "42-lm-flopmatch-C32-s1",
+      "state_hash": "c06fad8d9d28a78583e82f8f0d9cd2a1910d4c341750d3fa968c35e2c086e50a",
+      "step": 3008
+    },
+    {
+      "checkpoint": ".phase5_flops/runs/43-lm-flopmatch-C32-s2/checkpoint-3008",
+      "id": "43-lm-flopmatch-C32-s2",
+      "state_hash": "2013287bf3e0f741e269059f424065e40610f19e1cc29daf41c250279afcdb02",
+      "step": 3008
+    },
+    {
+      "checkpoint": ".phase5_flops/runs/44-lm-flopmatch-C8-s2/checkpoint-3032",
+      "id": "44-lm-flopmatch-C8-s2",
+      "state_hash": "e0767f890aa358583e362a07e7cced81a97d79886cd2abfb46f1fa7d2c5c5f82",
+      "step": 3032
+    },
+    {
+      "checkpoint": ".phase5_flops/runs/45-lm-flopmatch-C8-s3/checkpoint-3032",
+      "id": "45-lm-flopmatch-C8-s3",
+      "state_hash": "1d83fbd0cbc6c20f9e6d47e13a02dc163888db9005c0d2872c15c1d6c1e02a95",
+      "step": 3032
+    },
+    {
+      "checkpoint": ".phase5_flops/runs/46-lm-flopmatch-C32-s3/checkpoint-3008",
+      "id": "46-lm-flopmatch-C32-s3",
+      "state_hash": "d4f81f84640d55809d8dc238f46fdd4324500957fe3391df61976738781ea00c",
+      "step": 3008
+    }
+  ],
+  "status": "approved for once-only exploratory test",
+  "unix": 1793725948.882035
+}
