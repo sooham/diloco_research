@@ -1,0 +1,332 @@
+{
+  "allocations": {
+    "C32": {
+      "H": 32,
+      "compute_schedule": {
+        "budget": 17894645301248,
+        "per_step": 5893272128
+      },
+      "evaluation_steps": [
+        0,
+        160,
+        352,
+        544,
+        736,
+        928,
+        1120,
+        1312,
+        1504,
+        1696,
+        1888,
+        2080,
+        2272,
+        2464,
+        2656,
+        2816,
+        3008
+      ],
+      "rounds": 94,
+      "steps": 3008
+    },
+    "C8": {
+      "H": 8,
+      "compute_schedule": {
+        "budget": 17894645301248,
+        "per_step": 5895915776
+      },
+      "evaluation_steps": [
+        0,
+        184,
+        376,
+        568,
+        752,
+        944,
+        1136,
+        1320,
+        1512,
+        1704,
+        1896,
+        2080,
+        2272,
+        2464,
+        2648,
+        2840,
+        3032
+      ],
+      "rounds": 379,
+      "steps": 3032
+    }
+  },
+  "analysis": {
+    "byte_rule": "median <= .8 and every ratio <1; censored comparators remain incomplete",
+    "designation": "exploratory, already-seen official holdout; original result unchanged",
+    "endpoint_selection": "fixed allocation step only; no official test before parent endpoint gate",
+    "individual_guard": 0.04,
+    "primary": "C32 versus both retained D8 and D32; C8 secondary",
+    "quality_margin": 0.02,
+    "target_rule": "two consecutive declared monitor-grid evaluations <= original Q; charge second",
+    "upper_coefficient": 1.885618084
+  },
+  "baseline_files": [
+    {
+      "arm": "D8",
+      "checkpoint": {
+        "bytes": 99676768,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "2badbab1de6e55baee7358fd7f2e8ddaa411618b05846364fb6413a2ba7e8547"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "ac2c1871d4fbfe0edd581946b71475a639e69a3a0a273c332d5c2198a4ed9410"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "4b4e34c52bb8a18314c6ef6af5476477667233349acb1dd3370f5b1642f50ec8"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "0e01053954af7ee992e16397ef6567fc0695fd7ee648bedfe03cb08de50f29d9"
+          }
+        },
+        "path": ".phase5/runs/22-lm-confirmation-D8-s1/checkpoint-2048",
+        "state_hash": "9ec065541daa8414e4f73cf0cfa01e3cdbbc17aec335f2c7465c82cad6324e23",
+        "step": 2048
+      },
+      "path": "research/phase5/results/22-lm-confirmation-D8-s1.json",
+      "seed": 1,
+      "sha256": "f55e90d40fdd836588f226d7a7186c7d3f0c185a640bb83c626fac12edba7e03"
+    },
+    {
+      "arm": "D32",
+      "checkpoint": {
+        "bytes": 99676770,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "2b3c031f1bf3e606beaee7329d1fee96fca8cbd366938cb52232e70320c3fdfc"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "93d52f985af0e8d74088c85bfd86bcdfecdffa36c9e8d00ebf2b8344d71143de"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "e73aabb2f82964359ca8fa0816f042e155ec3457667d0114ea7d2a6b6b311930"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "2f08d5524b77a62544992916758f96b6b1aa8887dd8e1ab0a20453fe2e88fdab"
+          }
+        },
+        "path": ".phase5/runs/23-lm-confirmation-D32-s1/checkpoint-2048",
+        "state_hash": "34c79e2e268d4eeeebd5307a238fe76d8b005d0e90c47feb8e5fcf703fd2a23c",
+        "step": 2048
+      },
+      "path": "research/phase5/results/23-lm-confirmation-D32-s1.json",
+      "seed": 1,
+      "sha256": "94891939e0d372ebaf9dbda004a0b4b6f2012716e88fa887db2ffdb3a2fa30a3"
+    },
+    {
+      "arm": "D32",
+      "checkpoint": {
+        "bytes": 99676771,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "f23b9212ce7ce1f5d8128cc419d6265c2f06be97ceb32a0017decade1177e669"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "cde2dd2ebc4b193072b001289dc2adbafb96d7556ea67e615398b222929cdbe7"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "cbec5f59d8d9b715939d3ad2b2526f137fe4c247bf8d67247c2f90ab7119fb21"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "7e1d807596acb039f3eb0db3c8b381ea5e72f2cafa8e679926b730d91905af6b"
+          }
+        },
+        "path": ".phase5/runs/27-lm-confirmation-D32-s2/checkpoint-2048",
+        "state_hash": "42accc8bf0a9a094cc4e2ae7e1dfbdb5a546eeb5bc99ae3ba0cf737219bd5b1c",
+        "step": 2048
+      },
+      "path": "research/phase5/results/27-lm-confirmation-D32-s2.json",
+      "seed": 2,
+      "sha256": "981538d64db86f5b1482a5a82878f09a30fd248d15647c0b7f450f181f6ed427"
+    },
+    {
+      "arm": "D8",
+      "checkpoint": {
+        "bytes": 99676768,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "d39f6aa430558f1c1beea1ee6217831ca6aa1faf3f0b9491986736f3c005dd9d"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "6b88e6e4f76462b0488abbbd7f2546e56ebf6317121f645245a314ea626193f3"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "845d78a7f7558332ba1ea3bf80430f669f9a1626e9f4be099b818a82143916a6"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "60b68a5588a04599ac501c72d369940d62e4335b6a9a8ccad0af26ee64fadf0f"
+          }
+        },
+        "path": ".phase5/runs/31-lm-confirmation-D8-s2/checkpoint-2048",
+        "state_hash": "2eb47d78dfee7d43a4d8782190b04d5cdf92f9b4073fceb526a6ccbaeef24db4",
+        "step": 2048
+      },
+      "path": "research/phase5/results/31-lm-confirmation-D8-s2.json",
+      "seed": 2,
+      "sha256": "f69a874df8933c44f7605fd1c5d92a7643895fa15ae2fcb52347a4aa3fd5b003"
+    },
+    {
+      "arm": "D8",
+      "checkpoint": {
+        "bytes": 99676769,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "a882356f4f81230b69f61c93b5c6a310d4866bf424d1f82e9cbd4984cbcc58c2"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "a5c4078732b667153b1c615749f1639983cd60e5cc8e72babdd64cc294519af0"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "e0a95195272f09b8724245fb919a9da76cf327b121c6bbce29c331a1b360351b"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "b9d89e9901f8e834e0e91db8c407b246c4f048619b5e9c146ba4576fee909edf"
+          }
+        },
+        "path": ".phase5/runs/34-lm-confirmation-D8-s3/checkpoint-2048",
+        "state_hash": "97dcfab41df9a2f90d4c9dada735673cabc3240f512e2954bea2470473b901ca",
+        "step": 2048
+      },
+      "path": "research/phase5/results/34-lm-confirmation-D8-s3.json",
+      "seed": 3,
+      "sha256": "532cef690a242938149e0966a78d1be4c39c7d4eed804b2b71ac3ae1f596e1e2"
+    },
+    {
+      "arm": "D32",
+      "checkpoint": {
+        "bytes": 99676771,
+        "files": {
+          "worker-0.pt": {
+            "bytes": 24913788,
+            "hash": "1ea57bc9e855b505754ba73af234d0960a8761b2a5c7007350008e4ad8f323ad"
+          },
+          "worker-1.pt": {
+            "bytes": 24913788,
+            "hash": "ac312cd309666979f64574ded503f334bc42bd4b8acfab8f391cbd222b043b49"
+          },
+          "worker-2.pt": {
+            "bytes": 24913788,
+            "hash": "400912deac224de5b42fdf7e329c30125001c3134e41c1df22b82fdf1fb588d6"
+          },
+          "worker-3.pt": {
+            "bytes": 24913788,
+            "hash": "bd36a818e19e1a71e6f8c808cb9caf89fb8ccfea460bfb7ce48c1531290ddfe7"
+          }
+        },
+        "path": ".phase5/runs/35-lm-confirmation-D32-s3/checkpoint-2048",
+        "state_hash": "1b48f0fa0c119ba885a1996565f5bb2226cb456d9472d3c5470091c9258aaf49",
+        "step": 2048
+      },
+      "path": "research/phase5/results/35-lm-confirmation-D32-s3.json",
+      "seed": 3,
+      "sha256": "70ce59d5aeb679a0902a6d80138cc977bf74855d1bae3e01e1b659287671bcdb"
+    }
+  ],
+  "caps": {
+    "active_seconds": 86400,
+    "aggregate_rss_bytes": 10737418240,
+    "lm_attempts": 40,
+    "new_attempts": 6,
+    "prior_lm_attempts": 34,
+    "retries": 0,
+    "run_seconds": 7200
+  },
+  "convention": "unchanged phase5.flops; structural estimated training FLOPs, not hardware FLOPs; evaluation separate",
+  "created_unix": 1793723678.640223,
+  "data_hash": "7e8adbf934a4f763c8a8b99261533788b4717edf636af8667952bc17748b4aaf",
+  "order": [
+    [
+      1,
+      "C8"
+    ],
+    [
+      1,
+      "C32"
+    ],
+    [
+      2,
+      "C32"
+    ],
+    [
+      2,
+      "C8"
+    ],
+    [
+      3,
+      "C8"
+    ],
+    [
+      3,
+      "C32"
+    ]
+  ],
+  "original_freeze_sha256": "8a99212dc57cb1b46e107080b1ff5b842cd13b2febd1c7a209bef9b66f61324f",
+  "proposal_sha256": "5ff5ea104d25bf31d819d1149ac08519fc43feba62bd35604fea8c3ad8f248a7",
+  "quality_target_sha256": "436359ace8ad423c79e7c0647aa58c3a30ed5ce1be1e804f5eefc3c45c8b43cd",
+  "reviewer": "parent independent implementation review; 46 tests passed",
+  "runtime_source": {
+    "deterministic": true,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.12",
+    "sources": {
+      "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+      "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+      "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+      "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+      "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+      "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/analysis.py": "248484405f217e57d75a43bc85c1b4bc70bb459f78261088bda4819286bc88ed",
+      "osp_training/budget.py": "caadf5ab9f1c74e30189cebf566a2b894a7de48567fe4bfc5c92caaae8cf748c",
+      "osp_training/data.py": "cac7811ab6082fff96b668d305bfeb7b39ca589e96a1cf318800207f7fbbb896",
+      "osp_training/engine.py": "58b26e0b78da7d43baf1ab1d81d5e4c70efd9547c51be549d5a92bafebd16abd",
+      "osp_training/final_test.py": "3f5c181cf8124d8cb7efea61245c46a15bc8c3a5cdeae8504ef906231612c812",
+      "osp_training/flopmatch.py": "9ed45b8cfa04f2c57dbe9269a10510548c10e18a6f098f11c339258f3b67307d",
+      "osp_training/flopmatch_analysis.py": "309b4f9ec082c97e2011d7ac9950b4e7450c3c545ee4aabf46fb30822c972b35",
+      "osp_training/messages.py": "9a44e2a58e55a2cfa26f5103da8eb2605450ee94cf95f88a4ccb760a84e2a578",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/phase5.py": "ce3dda0caf01523b9866158e7b1eb0c024e81bf2981ad3f5b8f79be51cad4906",
+      "osp_training/processes.py": "dd934afdd778a9582a0e7fc3216989a52b87c04db90f8af7ec490a4efd8f693e",
+      "osp_training/resources.py": "caca3c02ef8b3dee4817ebb69a675fe38f2f2429bcf7f1d7261a99ee1b44e137",
+      "osp_training/run.py": "90eb618da4bed152782778b0df09af70bf9653640dbbb9545888d878fb77afdc",
+      "osp_training/study.py": "fb6ef0d4cc48b49b9c64856e30c6b78946747cabf0be1cae3e8ad8b25f77393a",
+      "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+      "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+    },
+    "threads": 2,
+    "torch": "2.9.1",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "seen_test_manifest_sha256": "f4f369f71330f3016ab12951f560ee440b7c8344d7de6dfb0e4596a3d4b08b42",
+  "source_commit": "f21eb7f",
+  "status": "approved",
+  "training_flop_budget": 17894645301248
+}
