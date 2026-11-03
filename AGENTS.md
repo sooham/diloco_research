@@ -1,0 +1,36 @@
+# Persistent project context
+
+## Central research question
+
+The user has defined the project's central research question as:
+
+> In DiLoCo-style infrequent synchronization, can overlapping subnetworks reduce total communication needed while preserving model quality?
+
+In simple terms:
+
+> **OSP means smaller updates. DiLoCo means less frequent updates. Can we combine them without losing model quality?**
+
+Keep research, implementation and evaluation focused on answering this question. “Central” describes the project's focus, not a requirement for a centralized training architecture; the intended setting is decentralized training.
+
+The combination's success is a hypothesis, not an established result. Evaluate total communication to a comparable full-model quality target, not just message size or bytes per synchronization. Report memory, compute, data consumed and elapsed time to expose trade-offs. Establishing feasibility and establishing research novelty are separate tasks.
+
+Do not prematurely replace this question with a specialized scheduling, churn, ownership or checkpointing project. Such mechanisms are possible follow-ups only if evidence makes them necessary to answer the central question.
+
+## Working constraints
+
+- Follow the phases and completion gates in `PROJECT_PHASES.md`.
+- Complete research design, implementation and local validation before renting GPUs. Paid experiments require an agreed spending cap; none is currently set.
+- Start with fixed workers and fixed overlapping subnetworks. Do not assume decentralization requires fully asynchronous execution.
+- Use the two user-supplied OSP manuscript versions identified in `research/phase1/OSP_EVIDENCE.md` as the authoritative project references, rather than substituting public SDP versions.
+- Preserve the distinction between manuscript claims, verified source evidence, hypotheses and measured project results.
+- Keep explanations plain and conceptually easy to follow.
+
+## Project records
+
+- `PROJECT_PHASES.md`: roadmap and progress.
+- `research/phase1/README.md`: plain-language research framing.
+- `research/phase1/OSP_EVIDENCE.md`: exact reference versions and evidence audit.
+- `research/phase1/SOURCES.md`: literature and source-coverage limitations.
+- `research/phase1/REVIEW.md`: historical review, with its later scope correction.
+
+The user-confirmed central question above takes precedence over the earlier scheduler-focused proposal.
