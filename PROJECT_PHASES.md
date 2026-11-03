@@ -19,7 +19,7 @@ Future experiment ideas and their priorities are tracked in [EXPERIMENT_BACKLOG.
 - Rent GPUs only after the research question, protocol, implementation, and experiment pipeline pass local validation.
 - Never keep rented GPUs running while designing, debugging unrelated code, or analyzing results.
 - Local testing cannot eliminate GPU-specific bugs or establish large-model performance. Reserve a small, separately capped GPU pilot before the main experiments.
-- No spending cap has been set and no paid provisioning is authorized by this plan.
+- No paid provisioning is authorized by this plan. For the later Phase 6 pilot package, the user personally manages rental costs; a monetary-cap approval is not a preparation blocker. Historical study caps remain unchanged.
 
 ## Phase 1 — Establish the research gap
 
@@ -96,11 +96,11 @@ Complete everything that can be prepared before renting hardware.
 - Test the full launch-to-report workflow locally, including interrupted runs.
 - Prepare analysis scripts and plots using local results.
 - Freeze the primary experiment matrix and code revision.
-- Define total and per-run spending limits, runtime limits, early-abort criteria, and automatic resource teardown.
+- Define total/per-run runtime and attempt limits, early-abort criteria, process teardown and operator rental-shutdown procedures. Under the user's later instruction for this pilot, rental costs and provider actions are user-managed; no provider teardown API is added.
 
-**Deliverable:** A runnable experiment package and itemized budget proposal.
+**Deliverable:** A runnable experiment package with bounded allocations and cost illustrations for the user's rental decisions.
 
-**Exit gate:** Each paid run has a specific purpose, expected output, and bounded cost. The spending cap is agreed before provisioning.
+**Exit gate:** Each pilot run has a specific purpose, expected output, fixed runtime/attempt allocation and technical gate. The current user-managed-cost instruction supersedes the earlier requirement to obtain a monetary cap before completing preparation. Operator provisioning remains separate.
 
 **Paid GPU use:** None.
 
@@ -146,7 +146,7 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 - [x] Phase 3 — Validate the protocol without model training (reviewed synthetic simulator)
 - [x] Phase 4 — Establish tiny-model training baselines (reviewed CPU runs and frozen target)
 - [x] Phase 5 — Integrate and test the proposed mechanism locally
-- [ ] Phase 6 — Prepare and freeze the paid experiment package
+- [x] Phase 6 — Prepare and freeze the paid experiment package (reviewed local preparation; CUDA gates pending)
 - [ ] Phase 7 — Run a capped GPU pilot
 - [ ] Phase 8 — Run the minimum decisive experiments
 - [ ] Phase 9 — Analyze and write
@@ -158,3 +158,5 @@ The user subsequently requested an exploratory FLOP-matched Phase 5 follow-up. T
 The user then authorized a separately bounded local study focused on communication to the same quality, preserving the closed historical ledger. Its [proposal](research/phase5_target/PROPOSAL.md) fixed nine fresh D8/D32/C32 runs at seeds 4–6, a common compute-based LR schedule with a held floor, a 2B cap, and stopping at the first two consecutive original-Q observations. All nine allocations and nine once-only checkpoint tests are finished. All six D runs and C32 seeds 4/6 attained Q; C32 seed 5 was OS-memory-pressure-censored and was not retried. The [results](research/phase5_target/RESULTS.md) show C32 using 50.3% and 58.9% of the cheaper baseline's traffic to Q in the two complete pairs, with lower observed stopping-model holdout loss. The primary three-seed communication screen and quality safeguard remain incomplete; the censored early checkpoint is diagnostic only. See the [overview](research/phase5_target/README.md) and [review](research/phase5_target/REVIEW.md). This prospective fresh-seed replication uses an already-seen corpus/holdout and does not establish a universal advantage or authorize paid work. The separate nine-attempt/six-hour ledger includes preparation and review; no historical budget was reset. Phase 6 remains unstarted.
 
 The user's subsequent instruction to restart the failed work authorized exactly one separate C32 seed-5 retry. The [recovery amendment](research/phase5_target_retry/README.md) is complete: unchanged settings reproduced the original initial/160/352 state hashes and losses, attained Q at step 1,888, and passed its once-only selected-checkpoint test. Pairing that clean retry with the eight retained successful endpoints passes the unchanged three-seed communication and quality rules: median C32/best-D application bytes-to-Q ratios are 0.503395 common and 0.525827 with favorable baseline accounting. The [results](research/phase5_target_retry/RESULTS.md) preserve the original study's incomplete outcome and report the failed attempt separately. Missing interruption counters make failure-inclusive traffic a lower bound, so no exact failure-inclusive savings pass is claimed. This recovery comparison uses already-seen seeds/corpus/holdout, has its own one-attempt/two-hour ledger, and does not authorize further runs, paid resources or Phase 6.
+
+The user subsequently authorized **Phase 6 GPU pilot preparation**, superseding the preceding historical no-Phase-6 status. The [new package](research/phase6/README.md) is additive and preserves historical source/evidence. It prepares one-GPU tiny correctness, four-GPU tiny synchronization/restart checks, and then a single-seed 19.1M-parameter D8/D32/C32 fixed-compute pilot. The user personally handles rentals and costs. The package has seven allocations totaling 100 supervised job minutes, strict source/config/data and technical gates, no fresh retries, and explicit operator rental-shutdown instructions. No GPU job, paid provisioning or Phase 7 result is claimed during preparation. The overlap sweep is deferred; the larger pilot has no calibrated Q or equal-quality savings pass claim. Phase 6's final preparation gate is recorded in its technical review and approval artifact.

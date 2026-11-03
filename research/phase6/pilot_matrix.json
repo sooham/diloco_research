@@ -1,0 +1,182 @@
+{
+  "attempts": 7,
+  "evaluation": {
+    "historical_Q_comparable": false,
+    "segments": 128,
+    "split": "monitor",
+    "target_bytes": 16384,
+    "test_access": false
+  },
+  "quality_pass_claim": false,
+  "quality_target": null,
+  "retries": 0,
+  "rows": [
+    {
+      "arm": "C8",
+      "gpu_count": 1,
+      "id": "A-correctness",
+      "kind": "lm",
+      "max_sessions": 1,
+      "model_size": "tiny",
+      "purpose": "CPU agreement and uninterrupted/resumed GPU equality; 32 total GPU updates",
+      "seconds": 600,
+      "stage": "A",
+      "steps": 16
+    },
+    {
+      "arm": "D8",
+      "compute_schedule": null,
+      "evaluation_steps": [
+        0,
+        32,
+        64
+      ],
+      "gpu_count": 4,
+      "id": "B-D8",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "tiny",
+      "planned_pause_step": null,
+      "purpose": "transport/restart correctness",
+      "seconds": 600,
+      "seed": 7,
+      "stage": "B",
+      "steps": 64
+    },
+    {
+      "arm": "D32",
+      "compute_schedule": null,
+      "evaluation_steps": [
+        0,
+        32,
+        64
+      ],
+      "gpu_count": 4,
+      "id": "B-D32",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "tiny",
+      "planned_pause_step": null,
+      "purpose": "transport/restart correctness",
+      "seconds": 600,
+      "seed": 7,
+      "stage": "B",
+      "steps": 64
+    },
+    {
+      "arm": "C32",
+      "compute_schedule": null,
+      "evaluation_steps": [
+        0,
+        32,
+        64
+      ],
+      "gpu_count": 4,
+      "id": "B-C32",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "tiny",
+      "planned_pause_step": 32,
+      "purpose": "transport/restart correctness",
+      "seconds": 600,
+      "seed": 7,
+      "stage": "B",
+      "steps": 64
+    },
+    {
+      "arm": "D8",
+      "compute_schedule": {
+        "budget": 62926470250496,
+        "per_step": 122903262208
+      },
+      "evaluation_steps": [
+        0,
+        64,
+        128,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ],
+      "gpu_count": 4,
+      "id": "C-D8",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "small",
+      "planned_pause_step": null,
+      "purpose": "single-seed fixed-compute pilot curves",
+      "seconds": 1200,
+      "seed": 7,
+      "stage": "C",
+      "steps": 512
+    },
+    {
+      "arm": "D32",
+      "compute_schedule": {
+        "budget": 62926470250496,
+        "per_step": 122844134656
+      },
+      "evaluation_steps": [
+        0,
+        64,
+        128,
+        192,
+        256,
+        320,
+        384,
+        448,
+        512
+      ],
+      "gpu_count": 4,
+      "id": "C-D32",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "small",
+      "planned_pause_step": null,
+      "purpose": "single-seed fixed-compute pilot curves",
+      "seconds": 1200,
+      "seed": 7,
+      "stage": "C",
+      "steps": 512
+    },
+    {
+      "arm": "C32",
+      "compute_schedule": {
+        "budget": 62926470250496,
+        "per_step": 82169006336
+      },
+      "evaluation_steps": [
+        0,
+        64,
+        160,
+        256,
+        352,
+        448,
+        544,
+        640,
+        736
+      ],
+      "gpu_count": 4,
+      "id": "C-C32",
+      "kind": "lm",
+      "lr": 0.001,
+      "max_sessions": 2,
+      "model_size": "small",
+      "planned_pause_step": null,
+      "purpose": "single-seed fixed-compute pilot curves",
+      "seconds": 1200,
+      "seed": 7,
+      "stage": "C",
+      "steps": 736
+    }
+  ],
+  "total_seconds": 6000,
+  "version": 1
+}

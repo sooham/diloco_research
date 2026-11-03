@@ -1,0 +1,44 @@
+{
+  "designation": "Pilot curves only: one seed, no calibrated Q, no quality/savings pass claim.",
+  "inputs": {
+    "fixture-resumed/report.json": "0ae36a87b1d8da34587d73418be960eef0e4dd6544aaed0a96c7ac41887a572e",
+    "fixture-uninterrupted/report.json": "3380f3ccaff3a54d9eaa38231dab16c1237e13e1635bb272c14f326e2c0a1752"
+  },
+  "rows": [
+    {
+      "accounting_complete": true,
+      "application_bytes": 2408273,
+      "compute_budget_fraction": null,
+      "elapsed_child_seconds": 8.97550708334893,
+      "estimated_monitor_flops": 0,
+      "estimated_training_flops": null,
+      "id": "fixture-resumed",
+      "monitor_loss": 0.6640157625079155,
+      "monitor_targets": 1024,
+      "stage": "fixture",
+      "status": "complete",
+      "steps": 2,
+      "training_target_bytes": null,
+      "training_tensor_payload_bytes": 713312,
+      "whole_job_seconds": null
+    },
+    {
+      "accounting_complete": true,
+      "application_bytes": 2134829,
+      "compute_budget_fraction": null,
+      "elapsed_child_seconds": 2.61762504093349,
+      "estimated_monitor_flops": 0,
+      "estimated_training_flops": null,
+      "id": "fixture-uninterrupted",
+      "monitor_loss": 0.6640157625079155,
+      "monitor_targets": 1024,
+      "stage": "fixture",
+      "status": "complete",
+      "steps": 2,
+      "training_target_bytes": null,
+      "training_tensor_payload_bytes": 713312,
+      "whole_job_seconds": null
+    }
+  ],
+  "transport": "GPU compute with CPU-staged AF_UNIX peer application bytes; no wire/WAN/NCCL-bandwidth measurement."
+}

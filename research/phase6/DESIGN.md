@@ -1,0 +1,47 @@
+# Frozen pilot design
+
+## Scope and hardware assumptions
+
+The user-supplied candidate listings describe one RTX 4090 with roughly 54 GB allocated host RAM, then four RTX 4090s on the same machine with roughly 230 GB allocated host RAM, each advertised PCIe 4.0 x8. These are candidate descriptions, not measured hardware. The screenshots' 48 GB VRAM field conflicts with NVIDIA's standard 24 GB RTX 4090 specification. Plan for 24 GB per device and record actual `nvidia-smi`, CUDA device properties and topology before running.
+
+No NVLink, direct P2P path, NCCL throughput or WAN topology is assumed. Preflight records P2P access queries and whether the installed build contains NCCL, but does not claim NCCL collectives work. The selected application transport does not depend on P2P or NCCL. A future GPU-native transport requires a new, measured comparison.
+
+Available memory minima are 40 GiB for the single-GPU host and 180 GiB for the four-GPU host, respecting cgroup-v2 limits where exposed. Require 30 GiB free workspace storage, at least 22 GiB reported GPU capacity and 20 GiB free per visible device. This accommodates a nominal 24 GB card without mistaking decimal units for GiB. The job RSS sum caps are 32/160 GiB respectively. CUDA OOM or nonfinite computation aborts the allocation. These are conservative preparation limits, not measured requirements.
+
+## Model, data and algorithm
+
+Tiny is the existing 1,239,040-parameter, six-block width-128 byte LM. Small changes only width to 512 and heads to eight: full P=19,111,936; C32 owned P_i=12,807,168; shared P=6,502,400. There are four fixed workers, two shared endpoint blocks and two of four interior blocks per C worker. D workers hold all six. No overlap sweep, assignment adaptation, churn or asynchronous protocol is included.
+
+Initialization remains independent per parameter name: SHA-256 of compact `[seed,name]`, CPU normal(0,.02), biases zero, normalization scales one. Missing blocks allocate no parameters. The embedding and output projection are tied before and after device transfer. Native AdamW has betas (.9,.95), epsilon 1e-8, matrix decay .1, other decay zero, local norm clipping 1, `foreach=False`, `fused=False`. Local moments persist through synchronization. Adam step scalars remain on CPU; moments follow parameter devices, including restoration.
+
+For each parameter, holders compute `d_i=x-w_i`, reduce in holder order, divide by holder count, and all apply `b_next=.9*b+mean(d)` and `x_next=x-.7*(mean(d)+.9*b_next)`. Holders agree on candidate hashes before installation/release. The metadata coordinator never holds model tensors or moments. A failed/partial round is not checkpointable. A separate CPU evaluator assembles each unique committed tensor once. It never runs inside a training worker.
+
+The pinned WikiText-2 raw revision and preprocessing are inherited unchanged in [dataset_manifest.json](dataset_manifest.json). Training uses the same four indexed, disjoint worker streams, seed 7, batch two, 129-byte segments and 128 shifted targets. Each global update consumes 1,024 target-byte exposures. This corpus and monitor have already been seen; this is exploratory. The fixed monitor is the first 128 monitor segments, 16,384 targets. Historical Q=2.051837249174714 was calibrated on a different monitor/model design and is **not** a Stage C success target. Official test data is neither required nor loaded.
+
+All arithmetic is FP32, deterministic algorithms enabled, IEEE FP32 matmul/convolution, no TF32, no autocast, and the SDPA math backend. This deliberately conservative pilot avoids kernel-selection drift. CPU versus GPU state comparison uses `atol=1e-5, rtol=1e-4`; same-backend uninterrupted/restarted states must be exact. A failure is investigated with the machine stopped; tolerances are not loosened during a pilot.
+
+## Allocations and gates
+
+The exact rows, seed, LR, update limits, evaluation steps, session limits and time limits live in `freeze.json`. A uses the tiny C8 model and four logical workers sequentially on `cuda:0`. CPU 16-step reference and all owned weights/reference/momentum/Adam states are compared to an uninterrupted 16-step GPU run. An independent 8-step save/8-step continuation must exactly reproduce that GPU result. This consumes 32 aggregate GPU update positions across the two traces, not 16.
+
+B uses four concurrent worker processes, one per GPU. D8, D32 and C32 each run 64 updates; evaluations occur at 0/32/64. C32 saves and exits at 32 and resumes within its original allocation. Its full state must match its durable checkpoint on loading and its combined measured training payload must equal the holder-count formula. A and B do not estimate a research effect.
+
+C compares D8, D32 and C32, one paired seed only. Peak LR .001 uses the existing compute-normalized 1/16 warmup and cosine-to-.1 schedule. The common structural training-FLOP budget is `512 * flops(D8,small)`. Every arm gets the greatest complete synchronization boundary within that budget. It yields 512 D8 updates, 512 D32 updates and 736 C32 updates. C32 uses roughly 96% of the budget because the last H=32 round would exceed it; report actual fractions, not exact equality. All arms have nine fixed monitor observations, at the last release before each eighth of the common budget. The full fixed compute formulas are in `contract.flops`; they include matrix forward/backward, the inherited optimizer estimate and amortized outer-update arithmetic, not actual hardware instruction counts.
+
+Stage C produces loss versus application bytes, estimated training FLOPs, data exposure and elapsed time, plus endpoint/memory tables. There is no calibrated Q, statistical confidence claim, significance test, heldout success rule or equal-quality communication-savings claim. A later decisive experiment needs a separately frozen quality target and replication design.
+
+Launch requires an approved source/config/environment/data freeze. B additionally requires A's successful supervisor ledger entry, specification, freeze identity and durable artifact hashes. C requires A and every B entry. A stale report written just before a supervisor failure does not pass. Internal child launches require the exact frozen row and an active reservation owned by their parent supervisor; editing a spec cannot extend an allocation.
+
+## Accounting, interruption and provenance
+
+Application communication counts actual successful sender writes, including framing, acknowledgments, initialization, monitoring snapshots, control, checkpoint commands and STOP messages. Python process bootstrap, CUDA runtime traffic and physical bus/network overhead are unmeasured. Report training payload separately. The favorable-full-baseline field excludes snapshot/evaluation frames but does not make a performance/quality claim.
+
+Peer tensor H2D/D2H bytes and copy time are separate counters. They exclude device transfers used for hashing, validation, checkpoint serialization and model initialization. They must not be added to network bytes. CPU-staged holder reduction performs GPU tensor arithmetic, serializes at most 1 MiB tensor chunks and synchronizes transfers; it is intentionally not an optimized bandwidth benchmark.
+
+Reports include per-worker CUDA allocator allocated/reserved peaks, each process's peak RSS, a sampled process-group RSS sum, CPU evaluator memory/time, training/synchronization time, total supervisor time, training and monitor FLOP estimates, target-byte exposure and checkpoint disk bytes. Per-process peaks are accumulated across resumed sessions. Sampled RSS sums double-count shared pages and can miss transient peaks; they do not prove a joint physical-memory bound. CUDA allocator peaks exclude driver/context allocations. CPU evaluation and copying can dominate elapsed time and remain charged.
+
+Each allocation has a persistent ledger entry. B/C permit at most two clean sessions sharing the same time and update limits. Completed allocations are validated and skipped; failed ones cannot be retried. Clean pauses occur at released boundaries, save every worker's owned states/RNG/cursors and close all transports. Restart carries every prior sender counter and charges new initialization, restore and close traffic. Failed reports are incomplete/lower-bound traffic and cannot establish savings. A killed supervisor leaves a reservation; reconciliation conservatively charges its full reserved remainder and marks the allocation failed.
+
+Whole-process-group deadlines include startup, imports, worker initialization, training, evaluation, save and close. The guard polls about every .2 seconds and may need up to two seconds for a macOS process-list read plus bounded process reap, so enforcement has small scheduling/cleanup latency; actual elapsed time is charged and can exhaust subsequent time. Allocation budgets sum to 6,000 seconds. No automatic retry, extra allocation, cap reset or rental API exists.
+
+Checkpoints require exact Phase 6 runtime provenance, configuration, dataset identity, file hashes and full state hash. CPU/GPU checkpoints are not interchangeable; A compares separately produced states rather than crossing an old checkpoint loader. Historical code hashes stay unchanged. Portable source hashes are in the freeze; machine/runtime details are recorded on the actual host. Freeze/review/approval files are excluded from their own hash inventory to avoid a cycle.

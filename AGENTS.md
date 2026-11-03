@@ -19,13 +19,15 @@ Do not prematurely replace this question with a specialized scheduling, churn, o
 ## Working constraints
 
 - Follow the phases and completion gates in `PROJECT_PHASES.md`.
-- Complete research design, implementation and local validation before renting GPUs. Paid experiments require an agreed spending cap; none is currently set.
+- Complete research design, implementation and local validation before renting GPUs. The user's later Phase 6 instruction authorizes the staged GPU pilot package; the user personally manages rentals and costs, so a monetary-cap approval is not a preparation blocker. No agent provisioning, spending or GPU execution is authorized by package preparation. Historical study caps remain unchanged.
 - Start with fixed workers and fixed overlapping subnetworks. Do not assume decentralization requires fully asynchronous execution.
 - Use the two user-supplied OSP manuscript versions identified in `research/phase1/OSP_EVIDENCE.md` as the authoritative project references, rather than substituting public SDP versions.
 - Preserve the distinction between manuscript claims, verified source evidence, hypotheses and measured project results.
 - Keep explanations plain and conceptually easy to follow.
 
 ## Project records
+
+- `research/phase6/README.md`: user-authorized preparation of a staged single-host GPU pilot: one-GPU tiny correctness, four-GPU tiny transport/restart checks, then a fixed 19.1M-parameter D8/D32/C32 single-seed pilot. New `osp_gpu` package preserves historical runtime source bytes. Source/config/environment/data freeze and technical review gate precede operator launches; GPU-specific correctness remains untested locally. Seven allocations total 100 supervised job minutes, with no fresh retries. The user handles rental costs and provider shutdown. The overlap sweep is deferred. This later instruction supersedes the historical records' statements that Phase 6 was unstarted/unauthorized, without changing those studies' evidence or caps.
 
 - `EXPERIMENT_BACKLOG.md`: prioritized future experiment checklist, led by the user-requested C8/C32 fixed-interval overlap sweep. All entries are proposals, not run or spending authorization. Add approved plan/result/review links as work progresses; preserve phase gates and historical evidence.
 

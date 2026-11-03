@@ -19,3 +19,8 @@ research/phase5_flops/*.tmp
 research/phase5/*.tmp
 research/phase4/ledger.lock
 research/phase4/*.tmp
+
+# Phase 6 operational artifacts; retained local evidence is separately curated.
+.phase6/
+.phase6-local/
+phase6-artifacts*.tar.gz

@@ -1,6 +1,6 @@
 # Future experiment backlog
 
-Updated: 2026-11-03. This is a living list of proposed experiments, not authorization to run them. **No experiments are launched by this document.** Follow the phases and gates in [PROJECT_PHASES.md](PROJECT_PHASES.md). Paid runs require an agreed spending cap; none is set. Phase 6 has not started.
+Updated: 2026-11-03. This is a living list of proposed experiments, not authorization to run them. **No experiments are launched by this document.** Follow the phases and gates in [PROJECT_PHASES.md](PROJECT_PHASES.md). The user subsequently authorized [Phase 6 pilot preparation](research/phase6/README.md) and personally manages rental costs. The overlap sweep below is explicitly deferred until after the staged GPU pilot; it remains unrun and has no run allocation.
 
 Our question: **Can overlapping subnetworks reduce total communication to the same model quality when combined with DiLoCo-style infrequent synchronization?**
 

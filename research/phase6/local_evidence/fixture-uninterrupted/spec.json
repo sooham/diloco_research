@@ -1,0 +1,21 @@
+{
+  "arm": "C1",
+  "compute_schedule": null,
+  "devices": [
+    "cpu",
+    "cpu",
+    "cpu",
+    "cpu"
+  ],
+  "evaluation_steps": [
+    0,
+    1,
+    2
+  ],
+  "id": "fixture-uninterrupted",
+  "kind": "residual",
+  "model_size": "tiny",
+  "planned_pause_step": null,
+  "stage": "fixture",
+  "steps": 2
+}

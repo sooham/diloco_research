@@ -1,0 +1,17 @@
+test_common_budget_and_no_quality_threshold (test_contract.Contract.test_common_budget_and_no_quality_threshold) ... ok
+test_data_mismatch_and_persistent_no_retry_ledger (test_contract.Contract.test_data_mismatch_and_persistent_no_retry_ledger) ... ok
+test_timeout_kills_entire_process_group (test_contract.Contract.test_timeout_kills_entire_process_group) ... ok
+test_analysis_preserves_failed_allocations_and_overrides_stale_complete (test_gates.Gates.test_analysis_preserves_failed_allocations_and_overrides_stale_complete) ... ok
+test_failed_supervisor_and_tampered_checkpoint_reject_gate (test_gates.Gates.test_failed_supervisor_and_tampered_checkpoint_reject_gate) ... ok
+test_internal_child_cannot_change_steps (test_gates.Gates.test_internal_child_cannot_change_steps) ... ok
+test_tiny_is_exact_original_and_small_owns_only_its_blocks (test_runtime.Models.test_tiny_is_exact_original_and_small_owns_only_its_blocks) ... ok
+test_checkpoint_config_and_source_mismatch_are_rejected (test_runtime.Runtime.test_checkpoint_config_and_source_mismatch_are_rejected) ... ok
+test_cpu_reference_owned_state_and_restart (test_runtime.Runtime.test_cpu_reference_owned_state_and_restart) ... ok
+test_cuda_tie_native_adam_devices_and_checkpoint (test_runtime.Runtime.test_cuda_tie_native_adam_devices_and_checkpoint) ... skipped 'CUDA unavailable locally; Stage A remains mandatory'
+test_full_coverage_combination_matches_diloco (test_runtime.Runtime.test_full_coverage_combination_matches_diloco) ... ok
+test_killed_worker_fails_without_hanging (test_runtime.Runtime.test_killed_worker_fails_without_hanging) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 13.688s
+
+OK (skipped=1)

@@ -1,0 +1,1580 @@
+{
+  "accounting_complete": true,
+  "checkpoint": "checkpoint-2",
+  "communication": {
+    "application_bytes": 2134829,
+    "by_category": {
+      "checkpoint": 60968,
+      "initialization": 24412,
+      "snapshot_evaluation": 611648,
+      "training_control": 449289,
+      "training_tensor": 988512
+    },
+    "endpoints_current_process": {
+      "coordinator": {
+        "application_bytes": 244055,
+        "by_category": {
+          "checkpoint": 1940,
+          "snapshot_evaluation": 109818,
+          "training_control": 132297
+        },
+        "by_recipient": {
+          "evaluator": 38655,
+          "worker-0": 51350,
+          "worker-1": 51350,
+          "worker-2": 51350,
+          "worker-3": 51350
+        },
+        "max_explicit_frame_buffer_bytes": 31216,
+        "max_single_frame_bytes": 15608,
+        "messages_by_category": {
+          "checkpoint": 4,
+          "snapshot_evaluation": 15,
+          "training_control": 59
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "snapshot_evaluation": 0,
+          "training_control": 0
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 1.9242197591811419
+      },
+      "evaluator": {
+        "application_bytes": 134037,
+        "by_category": {
+          "snapshot_evaluation": 129761,
+          "training_control": 4276
+        },
+        "by_recipient": {
+          "coordinator": 6105,
+          "worker-0": 89103,
+          "worker-1": 18813,
+          "worker-2": 18813,
+          "worker-3": 1203
+        },
+        "max_explicit_frame_buffer_bytes": 17230,
+        "max_single_frame_bytes": 8615,
+        "messages_by_category": {
+          "snapshot_evaluation": 267,
+          "training_control": 4
+        },
+        "payload_by_category": {
+          "snapshot_evaluation": 0,
+          "training_control": 0
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 0.7370044165290892
+      },
+      "worker-0": {
+        "application_bytes": 755162,
+        "by_category": {
+          "checkpoint": 14757,
+          "initialization": 6103,
+          "snapshot_evaluation": 251190,
+          "training_control": 78238,
+          "training_tensor": 404874
+        },
+        "by_recipient": {
+          "coordinator": 100307,
+          "evaluator": 249981,
+          "worker-1": 149842,
+          "worker-2": 105190,
+          "worker-3": 149842
+        },
+        "max_explicit_frame_buffer_bytes": 31110,
+        "max_single_frame_bytes": 15608,
+        "messages_by_category": {
+          "checkpoint": 1,
+          "initialization": 1,
+          "snapshot_evaluation": 93,
+          "training_control": 12,
+          "training_tensor": 264
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 212376,
+          "training_control": 0,
+          "training_tensor": 288560
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 0.3767661852762103
+      },
+      "worker-1": {
+        "application_bytes": 353412,
+        "by_category": {
+          "checkpoint": 14757,
+          "initialization": 6103,
+          "snapshot_evaluation": 59835,
+          "training_control": 78175,
+          "training_tensor": 194542
+        },
+        "by_recipient": {
+          "coordinator": 100244,
+          "evaluator": 58626,
+          "worker-0": 149890,
+          "worker-2": 44652
+        },
+        "max_explicit_frame_buffer_bytes": 31068,
+        "max_single_frame_bytes": 15587,
+        "messages_by_category": {
+          "checkpoint": 1,
+          "initialization": 1,
+          "snapshot_evaluation": 21,
+          "training_control": 12,
+          "training_tensor": 120
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 51072,
+          "training_control": 0,
+          "training_tensor": 141584
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 0.40252871019765735
+      },
+      "worker-2": {
+        "application_bytes": 353462,
+        "by_category": {
+          "checkpoint": 14757,
+          "initialization": 6103,
+          "snapshot_evaluation": 59835,
+          "training_control": 78225,
+          "training_tensor": 194542
+        },
+        "by_recipient": {
+          "coordinator": 100294,
+          "evaluator": 58626,
+          "worker-0": 105226,
+          "worker-1": 44664,
+          "worker-3": 44652
+        },
+        "max_explicit_frame_buffer_bytes": 31102,
+        "max_single_frame_bytes": 15604,
+        "messages_by_category": {
+          "checkpoint": 1,
+          "initialization": 1,
+          "snapshot_evaluation": 21,
+          "training_control": 12,
+          "training_tensor": 120
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 51072,
+          "training_control": 0,
+          "training_tensor": 141584
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 0.39020853489637375
+      },
+      "worker-3": {
+        "application_bytes": 294701,
+        "by_category": {
+          "checkpoint": 14757,
+          "initialization": 6103,
+          "snapshot_evaluation": 1209,
+          "training_control": 78078,
+          "training_tensor": 194554
+        },
+        "by_recipient": {
+          "coordinator": 100147,
+          "worker-0": 149890,
+          "worker-2": 44664
+        },
+        "max_explicit_frame_buffer_bytes": 31020,
+        "max_single_frame_bytes": 15562,
+        "messages_by_category": {
+          "checkpoint": 1,
+          "initialization": 1,
+          "snapshot_evaluation": 3,
+          "training_control": 12,
+          "training_tensor": 120
+        },
+        "payload_by_category": {
+          "checkpoint": 0,
+          "initialization": 0,
+          "snapshot_evaluation": 0,
+          "training_control": 0,
+          "training_tensor": 141584
+        },
+        "peer_tensor_staging_only": {
+          "d2h_tensor_bytes": 0,
+          "h2d_tensor_bytes": 0,
+          "seconds": 0.0
+        },
+        "socket_wait_seconds": 0.3704022951424122
+      }
+    },
+    "favorable_full_baseline_bytes": 1523181,
+    "max_worker_bytes_current_process": 755162,
+    "messages_by_category": {
+      "checkpoint": 8,
+      "initialization": 4,
+      "snapshot_evaluation": 420,
+      "training_control": 111,
+      "training_tensor": 624
+    },
+    "payload_by_category": {
+      "checkpoint": 0,
+      "initialization": 0,
+      "snapshot_evaluation": 314520,
+      "training_control": 0,
+      "training_tensor": 713312
+    },
+    "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+    "wire_bytes": null
+  },
+  "config": {
+    "H": 1,
+    "P": 26210,
+    "P_i": [
+      17698,
+      17698,
+      17698,
+      17698
+    ],
+    "P_shared": 9186,
+    "aliases": {},
+    "arm": "C1",
+    "backend": "cpu-staged AF_UNIX peers",
+    "coverage": 0.5,
+    "data_hash": "e54e95518beae0b7ca7a58c9ace008100b060dd7ae4fb81d0ad3c504922bfd1e",
+    "devices": [
+      "cpu",
+      "cpu",
+      "cpu",
+      "cpu"
+    ],
+    "dtype": "float32",
+    "eta": 0.7,
+    "evaluation_segments": 128,
+    "holders": {
+      "blocks.0.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.0.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.1.fc1.bias": [
+        0,
+        3
+      ],
+      "blocks.1.fc1.weight": [
+        0,
+        3
+      ],
+      "blocks.1.fc2.bias": [
+        0,
+        3
+      ],
+      "blocks.1.fc2.weight": [
+        0,
+        3
+      ],
+      "blocks.1.norm.bias": [
+        0,
+        3
+      ],
+      "blocks.1.norm.weight": [
+        0,
+        3
+      ],
+      "blocks.2.fc1.bias": [
+        0,
+        1
+      ],
+      "blocks.2.fc1.weight": [
+        0,
+        1
+      ],
+      "blocks.2.fc2.bias": [
+        0,
+        1
+      ],
+      "blocks.2.fc2.weight": [
+        0,
+        1
+      ],
+      "blocks.2.norm.bias": [
+        0,
+        1
+      ],
+      "blocks.2.norm.weight": [
+        0,
+        1
+      ],
+      "blocks.3.fc1.bias": [
+        1,
+        2
+      ],
+      "blocks.3.fc1.weight": [
+        1,
+        2
+      ],
+      "blocks.3.fc2.bias": [
+        1,
+        2
+      ],
+      "blocks.3.fc2.weight": [
+        1,
+        2
+      ],
+      "blocks.3.norm.bias": [
+        1,
+        2
+      ],
+      "blocks.3.norm.weight": [
+        1,
+        2
+      ],
+      "blocks.4.fc1.bias": [
+        2,
+        3
+      ],
+      "blocks.4.fc1.weight": [
+        2,
+        3
+      ],
+      "blocks.4.fc2.bias": [
+        2,
+        3
+      ],
+      "blocks.4.fc2.weight": [
+        2,
+        3
+      ],
+      "blocks.4.norm.bias": [
+        2,
+        3
+      ],
+      "blocks.4.norm.weight": [
+        2,
+        3
+      ],
+      "blocks.5.fc1.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc1.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.fc2.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "blocks.5.norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "head.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "norm.weight": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.bias": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "stem.weight": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "kind": "residual",
+    "local_updates": true,
+    "lr": 0.001,
+    "model_size": "tiny",
+    "mu": 0.9,
+    "optimizer": {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip": 1.0,
+      "cosine_end": 2048,
+      "eps": 1e-08,
+      "foreach": false,
+      "fused": false,
+      "matrix_decay": 0.1,
+      "other_decay": 0.0,
+      "warmup_steps": 128
+    },
+    "runtime_source": {
+      "cuda": null,
+      "platform": "macOS-27.0-arm64-arm-64bit",
+      "python": "3.12.12",
+      "sources": {
+        "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+        "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+        "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+        "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+        "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+        "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+        "osp_gpu/__init__.py": "fdfd558281f5b5c2ac8c6fc80bff112e79b0835a9751b015d6c33fa2eb3c5f38",
+        "osp_gpu/contract.py": "77a70bac8cbb808b80f6880c720dd8325b9e83b5ecc87e894482ade04d0759cf",
+        "osp_gpu/guard.py": "1d34c9128eec44d1333619f7a16059a50d9fa624fc742e591ca5b10758db716f",
+        "osp_gpu/models.py": "e770d2c02c20d431b8dd0044214490473f4abe1c5609986131ad03fd32214e74",
+        "osp_gpu/pilot.py": "a418015ba75f0a07342544e885da980a1ee4e0419f7d3cfefa45bdfb1a8e333c",
+        "osp_gpu/report.py": "4bbb18eb8e2d7ec31005c78b64e6beb09f6602fb2291b4673595e066782c47d7",
+        "osp_gpu/runtime.py": "67451957ee18d22992920e368c5c6ebc081d91f7a6121664cf7d5139f6e926c5",
+        "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "osp_training/analysis.py": "248484405f217e57d75a43bc85c1b4bc70bb459f78261088bda4819286bc88ed",
+        "osp_training/budget.py": "cd882d04dfd0f89a972b487c7583f741a0d81cae1d01a335c25b1d496f2aeb67",
+        "osp_training/data.py": "cac7811ab6082fff96b668d305bfeb7b39ca589e96a1cf318800207f7fbbb896",
+        "osp_training/engine.py": "58b26e0b78da7d43baf1ab1d81d5e4c70efd9547c51be549d5a92bafebd16abd",
+        "osp_training/final_test.py": "dc8cc0f61ac71029fe3055ebe438b4ad770e59c67f4d0ac19f822b4ad34cba53",
+        "osp_training/flopmatch.py": "9ed45b8cfa04f2c57dbe9269a10510548c10e18a6f098f11c339258f3b67307d",
+        "osp_training/flopmatch_analysis.py": "309b4f9ec082c97e2011d7ac9950b4e7450c3c545ee4aabf46fb30822c972b35",
+        "osp_training/messages.py": "9a44e2a58e55a2cfa26f5103da8eb2605450ee94cf95f88a4ccb760a84e2a578",
+        "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+        "osp_training/phase5.py": "3fb0876309b8e98efa8ba634ccd400a576459349a0cb7b45c9ab9f792f926dd7",
+        "osp_training/processes.py": "dd934afdd778a9582a0e7fc3216989a52b87c04db90f8af7ec490a4efd8f693e",
+        "osp_training/resources.py": "4e8ec320017c2a6300076cfa032b61bf759fe282983b1b5f0d6e28d65af13318",
+        "osp_training/run.py": "90eb618da4bed152782778b0df09af70bf9653640dbbb9545888d878fb77afdc",
+        "osp_training/study.py": "fb6ef0d4cc48b49b9c64856e30c6b78946747cabf0be1cae3e8ad8b25f77393a",
+        "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+        "osp_training/target_analysis.py": "695d090a9b874f59a82dbfdcf87d91aa5375b806ee0aa937694ff780e45000c3",
+        "osp_training/targetbudget.py": "e865c1755565f1b238750079bb14bcc9253d52ed2f4396b7175a6eb3916a2706",
+        "osp_training/targetstudy.py": "6814376a186b6496d4d19b09dbab70d493db262ebae5adc414a0dcc7236e3fcf"
+      },
+      "torch": "2.9.1",
+      "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+    },
+    "schema": {
+      "chunk_bytes": 1048576,
+      "controls": {
+        "ACK": [
+          "message_hash"
+        ],
+        "COMMIT": [
+          "hashes"
+        ],
+        "EVALUATE": [
+          "hashes",
+          "split"
+        ],
+        "EVALUATION_DONE": [],
+        "EVAL_RESULT": [
+          "metrics"
+        ],
+        "FACTOR": [
+          "factor",
+          "norm"
+        ],
+        "INIT": [
+          "hashes",
+          "pid",
+          "shapes"
+        ],
+        "INSPECT": [],
+        "INSPECTED": [
+          "clipped",
+          "inventory",
+          "profile",
+          "rss",
+          "state_hash",
+          "stats"
+        ],
+        "INSTALLED": [
+          "hashes"
+        ],
+        "LOCAL": [
+          "count"
+        ],
+        "LOCAL_DONE": [
+          "losses",
+          "norms",
+          "seconds",
+          "step"
+        ],
+        "NORM": [
+          "squares"
+        ],
+        "PREPARED": [
+          "hashes"
+        ],
+        "REDUCE": [],
+        "RELEASE": [
+          "hashes",
+          "workers"
+        ],
+        "RELEASED": [
+          "step"
+        ],
+        "SAVE": [
+          "path"
+        ],
+        "SAVED": [
+          "bytes",
+          "file",
+          "hash",
+          "state_hash"
+        ],
+        "SNAPSHOT_REQUEST": [
+          "component",
+          "hash"
+        ],
+        "STOP": []
+      },
+      "header": [
+        "run_id",
+        "manifest_hash",
+        "round",
+        "phase",
+        "component_id",
+        "chunk_id",
+        "sender_id",
+        "recipient_id",
+        "holder_count",
+        "shape",
+        "dtype",
+        "payload_length",
+        "payload_hash",
+        "metadata"
+      ],
+      "header_limit": 262144,
+      "version": 2
+    },
+    "seed": 7,
+    "shapes": {
+      "blocks.0.fc1.bias": [
+        64
+      ],
+      "blocks.0.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.0.fc2.bias": [
+        32
+      ],
+      "blocks.0.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.0.norm.bias": [
+        32
+      ],
+      "blocks.0.norm.weight": [
+        32
+      ],
+      "blocks.1.fc1.bias": [
+        64
+      ],
+      "blocks.1.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.1.fc2.bias": [
+        32
+      ],
+      "blocks.1.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.1.norm.bias": [
+        32
+      ],
+      "blocks.1.norm.weight": [
+        32
+      ],
+      "blocks.2.fc1.bias": [
+        64
+      ],
+      "blocks.2.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.2.fc2.bias": [
+        32
+      ],
+      "blocks.2.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.2.norm.bias": [
+        32
+      ],
+      "blocks.2.norm.weight": [
+        32
+      ],
+      "blocks.3.fc1.bias": [
+        64
+      ],
+      "blocks.3.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.3.fc2.bias": [
+        32
+      ],
+      "blocks.3.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.3.norm.bias": [
+        32
+      ],
+      "blocks.3.norm.weight": [
+        32
+      ],
+      "blocks.4.fc1.bias": [
+        64
+      ],
+      "blocks.4.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.4.fc2.bias": [
+        32
+      ],
+      "blocks.4.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.4.norm.bias": [
+        32
+      ],
+      "blocks.4.norm.weight": [
+        32
+      ],
+      "blocks.5.fc1.bias": [
+        64
+      ],
+      "blocks.5.fc1.weight": [
+        64,
+        32
+      ],
+      "blocks.5.fc2.bias": [
+        32
+      ],
+      "blocks.5.fc2.weight": [
+        32,
+        64
+      ],
+      "blocks.5.norm.bias": [
+        32
+      ],
+      "blocks.5.norm.weight": [
+        32
+      ],
+      "head.bias": [
+        2
+      ],
+      "head.weight": [
+        2,
+        32
+      ],
+      "norm.bias": [
+        32
+      ],
+      "norm.weight": [
+        32
+      ],
+      "stem.bias": [
+        32
+      ],
+      "stem.weight": [
+        32,
+        16
+      ]
+    },
+    "threads_per_process": 2,
+    "training_payload_bytes_per_round": 356656
+  },
+  "disk_bytes_written": 1654505,
+  "elapsed_child_seconds": 2.61762504093349,
+  "estimated_training_flops": null,
+  "evaluations": [
+    {
+      "assembly_seconds": 0.27245858311653137,
+      "bits_per_byte": 0.9591415146898269,
+      "byte_perplexity": 1.9441526695334297,
+      "communication": {
+        "application_bytes": 265072,
+        "by_category": {
+          "initialization": 24412,
+          "snapshot_evaluation": 203881,
+          "training_control": 36779
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 38582,
+            "by_category": {
+              "snapshot_evaluation": 36606,
+              "training_control": 1976
+            },
+            "by_recipient": {
+              "evaluator": 7718,
+              "worker-0": 7716,
+              "worker-1": 7716,
+              "worker-2": 7716,
+              "worker-3": 7716
+            },
+            "max_explicit_frame_buffer_bytes": 16908,
+            "max_single_frame_bytes": 8454,
+            "messages_by_category": {
+              "snapshot_evaluation": 5,
+              "training_control": 5
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 1.771676667034626
+          },
+          "evaluator": {
+            "application_bytes": 44267,
+            "by_category": {
+              "snapshot_evaluation": 43252,
+              "training_control": 1015
+            },
+            "by_recipient": {
+              "coordinator": 1623,
+              "worker-0": 29701,
+              "worker-1": 6271,
+              "worker-2": 6271,
+              "worker-3": 401
+            },
+            "max_explicit_frame_buffer_bytes": 17230,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "snapshot_evaluation": 89,
+              "training_control": 1
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.6038361731916666
+          },
+          "worker-0": {
+            "application_bytes": 98285,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 83730,
+              "training_control": 8452
+            },
+            "by_recipient": {
+              "coordinator": 14958,
+              "evaluator": 83327
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 31,
+              "training_control": 1
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 70792
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.29536899831146
+          },
+          "worker-1": {
+            "application_bytes": 34501,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 19945,
+              "training_control": 8453
+            },
+            "by_recipient": {
+              "coordinator": 14959,
+              "evaluator": 19542
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 7,
+              "training_control": 1
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 17024
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.3118726690299809
+          },
+          "worker-2": {
+            "application_bytes": 34502,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 19945,
+              "training_control": 8454
+            },
+            "by_recipient": {
+              "coordinator": 14960,
+              "evaluator": 19542
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 7,
+              "training_control": 1
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 17024
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.29967675544321537
+          },
+          "worker-3": {
+            "application_bytes": 14935,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 403,
+              "training_control": 8429
+            },
+            "by_recipient": {
+              "coordinator": 14935
+            },
+            "max_explicit_frame_buffer_bytes": 14642,
+            "max_single_frame_bytes": 8429,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 1,
+              "training_control": 1
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.27925116708502173
+          }
+        },
+        "favorable_full_baseline_bytes": 61191,
+        "max_worker_bytes_current_process": 98285,
+        "messages_by_category": {
+          "initialization": 4,
+          "snapshot_evaluation": 140,
+          "training_control": 10
+        },
+        "payload_by_category": {
+          "initialization": 0,
+          "snapshot_evaluation": 104840,
+          "training_control": 0
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "elapsed_seconds": 2.060370750259608,
+      "estimated_evaluation_flops": null,
+      "estimated_training_flops": null,
+      "evaluation_seconds": 0.2774133747443557,
+      "loss": 0.6648262366652489,
+      "split": "validation",
+      "step": 0,
+      "target_count": 1024,
+      "training_target_bytes": null
+    },
+    {
+      "assembly_seconds": 0.012414415832608938,
+      "bits_per_byte": 0.9587889502555581,
+      "byte_perplexity": 1.943677617412233,
+      "communication": {
+        "application_bytes": 1135759,
+        "by_category": {
+          "initialization": 24412,
+          "snapshot_evaluation": 407764,
+          "training_control": 209327,
+          "training_tensor": 494256
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 138380,
+            "by_category": {
+              "snapshot_evaluation": 73212,
+              "training_control": 65168
+            },
+            "by_recipient": {
+              "evaluator": 22792,
+              "worker-0": 28897,
+              "worker-1": 28897,
+              "worker-2": 28897,
+              "worker-3": 28897
+            },
+            "max_explicit_frame_buffer_bytes": 31108,
+            "max_single_frame_bytes": 15554,
+            "messages_by_category": {
+              "snapshot_evaluation": 10,
+              "training_control": 27
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 1.8489473811350763
+          },
+          "evaluator": {
+            "application_bytes": 88606,
+            "by_category": {
+              "snapshot_evaluation": 86506,
+              "training_control": 2100
+            },
+            "by_recipient": {
+              "coordinator": 3318,
+              "worker-0": 59402,
+              "worker-1": 12542,
+              "worker-2": 12542,
+              "worker-3": 802
+            },
+            "max_explicit_frame_buffer_bytes": 17230,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "snapshot_evaluation": 178,
+              "training_control": 2
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.6706397077068686
+          },
+          "worker-0": {
+            "application_bytes": 411539,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 167460,
+              "training_control": 35539,
+              "training_tensor": 202437
+            },
+            "by_recipient": {
+              "coordinator": 42448,
+              "evaluator": 166654,
+              "worker-1": 74921,
+              "worker-2": 52595,
+              "worker-3": 74921
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 15554,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 62,
+              "training_control": 6,
+              "training_tensor": 132
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 141584,
+              "training_control": 0,
+              "training_tensor": 144280
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.3326890068128705
+          },
+          "worker-1": {
+            "application_bytes": 178781,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 39890,
+              "training_control": 35517,
+              "training_tensor": 97271
+            },
+            "by_recipient": {
+              "coordinator": 42426,
+              "evaluator": 39084,
+              "worker-0": 74945,
+              "worker-2": 22326
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 15531,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 14,
+              "training_control": 6,
+              "training_tensor": 60
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 34048,
+              "training_control": 0,
+              "training_tensor": 70792
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.3533323332667351
+          },
+          "worker-2": {
+            "application_bytes": 178799,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 39890,
+              "training_control": 35535,
+              "training_tensor": 97271
+            },
+            "by_recipient": {
+              "coordinator": 42444,
+              "evaluator": 39084,
+              "worker-0": 52613,
+              "worker-1": 22332,
+              "worker-3": 22326
+            },
+            "max_explicit_frame_buffer_bytes": 17222,
+            "max_single_frame_bytes": 15548,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 14,
+              "training_control": 6,
+              "training_tensor": 60
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 34048,
+              "training_control": 0,
+              "training_tensor": 70792
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.3412647107616067
+          },
+          "worker-3": {
+            "application_bytes": 139654,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 806,
+              "training_control": 35468,
+              "training_tensor": 97277
+            },
+            "by_recipient": {
+              "coordinator": 42377,
+              "worker-0": 74945,
+              "worker-2": 22332
+            },
+            "max_explicit_frame_buffer_bytes": 17220,
+            "max_single_frame_bytes": 15507,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 2,
+              "training_control": 6,
+              "training_tensor": 60
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 70792
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.32144524762406945
+          }
+        },
+        "favorable_full_baseline_bytes": 727995,
+        "max_worker_bytes_current_process": 411539,
+        "messages_by_category": {
+          "initialization": 4,
+          "snapshot_evaluation": 280,
+          "training_control": 53,
+          "training_tensor": 312
+        },
+        "payload_by_category": {
+          "initialization": 0,
+          "snapshot_evaluation": 209680,
+          "training_control": 0,
+          "training_tensor": 356656
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "elapsed_seconds": 2.140798833221197,
+      "estimated_evaluation_flops": null,
+      "estimated_training_flops": null,
+      "evaluation_seconds": 0.017038790974766016,
+      "loss": 0.6645818576216698,
+      "split": "validation",
+      "step": 1,
+      "target_count": 1024,
+      "training_target_bytes": null
+    },
+    {
+      "assembly_seconds": 0.013696250040084124,
+      "bits_per_byte": 0.9579722476422734,
+      "byte_perplexity": 1.9425776223905815,
+      "communication": {
+        "application_bytes": 2006475,
+        "by_category": {
+          "initialization": 24412,
+          "snapshot_evaluation": 611648,
+          "training_control": 381903,
+          "training_tensor": 988512
+        },
+        "endpoints_current_process": {
+          "coordinator": {
+            "application_bytes": 238178,
+            "by_category": {
+              "snapshot_evaluation": 109818,
+              "training_control": 128360
+            },
+            "by_recipient": {
+              "evaluator": 37866,
+              "worker-0": 50078,
+              "worker-1": 50078,
+              "worker-2": 50078,
+              "worker-3": 50078
+            },
+            "max_explicit_frame_buffer_bytes": 31118,
+            "max_single_frame_bytes": 15559,
+            "messages_by_category": {
+              "snapshot_evaluation": 15,
+              "training_control": 49
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 1.9042807575315237
+          },
+          "evaluator": {
+            "application_bytes": 132949,
+            "by_category": {
+              "snapshot_evaluation": 129761,
+              "training_control": 3188
+            },
+            "by_recipient": {
+              "coordinator": 5017,
+              "worker-0": 89103,
+              "worker-1": 18813,
+              "worker-2": 18813,
+              "worker-3": 1203
+            },
+            "max_explicit_frame_buffer_bytes": 17230,
+            "max_single_frame_bytes": 8615,
+            "messages_by_category": {
+              "snapshot_evaluation": 267,
+              "training_control": 3
+            },
+            "payload_by_category": {
+              "snapshot_evaluation": 0,
+              "training_control": 0
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.7164598759263754
+          },
+          "worker-0": {
+            "application_bytes": 724797,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 251190,
+              "training_control": 62630,
+              "training_tensor": 404874
+            },
+            "by_recipient": {
+              "coordinator": 69942,
+              "evaluator": 249981,
+              "worker-1": 149842,
+              "worker-2": 105190,
+              "worker-3": 149842
+            },
+            "max_explicit_frame_buffer_bytes": 31100,
+            "max_single_frame_bytes": 15559,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 93,
+              "training_control": 11,
+              "training_tensor": 264
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 212376,
+              "training_control": 0,
+              "training_tensor": 288560
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.3726523113436997
+          },
+          "worker-1": {
+            "application_bytes": 323068,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 59835,
+              "training_control": 62588,
+              "training_tensor": 194542
+            },
+            "by_recipient": {
+              "coordinator": 69900,
+              "evaluator": 58626,
+              "worker-0": 149890,
+              "worker-2": 44652
+            },
+            "max_explicit_frame_buffer_bytes": 31054,
+            "max_single_frame_bytes": 15538,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 21,
+              "training_control": 11,
+              "training_tensor": 120
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 51072,
+              "training_control": 0,
+              "training_tensor": 141584
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.39818870881572366
+          },
+          "worker-2": {
+            "application_bytes": 323101,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 59835,
+              "training_control": 62621,
+              "training_tensor": 194542
+            },
+            "by_recipient": {
+              "coordinator": 69933,
+              "evaluator": 58626,
+              "worker-0": 105226,
+              "worker-1": 44664,
+              "worker-3": 44652
+            },
+            "max_explicit_frame_buffer_bytes": 31088,
+            "max_single_frame_bytes": 15555,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 21,
+              "training_control": 11,
+              "training_tensor": 120
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 51072,
+              "training_control": 0,
+              "training_tensor": 141584
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.38560215989127755
+          },
+          "worker-3": {
+            "application_bytes": 264382,
+            "by_category": {
+              "initialization": 6103,
+              "snapshot_evaluation": 1209,
+              "training_control": 62516,
+              "training_tensor": 194554
+            },
+            "by_recipient": {
+              "coordinator": 69828,
+              "worker-0": 149890,
+              "worker-2": 44664
+            },
+            "max_explicit_frame_buffer_bytes": 31006,
+            "max_single_frame_bytes": 15514,
+            "messages_by_category": {
+              "initialization": 1,
+              "snapshot_evaluation": 3,
+              "training_control": 11,
+              "training_tensor": 120
+            },
+            "payload_by_category": {
+              "initialization": 0,
+              "snapshot_evaluation": 0,
+              "training_control": 0,
+              "training_tensor": 141584
+            },
+            "peer_tensor_staging_only": {
+              "d2h_tensor_bytes": 0,
+              "h2d_tensor_bytes": 0,
+              "seconds": 0.0
+            },
+            "socket_wait_seconds": 0.36590650398284197
+          }
+        },
+        "favorable_full_baseline_bytes": 1394827,
+        "max_worker_bytes_current_process": 724797,
+        "messages_by_category": {
+          "initialization": 4,
+          "snapshot_evaluation": 420,
+          "training_control": 96,
+          "training_tensor": 624
+        },
+        "payload_by_category": {
+          "initialization": 0,
+          "snapshot_evaluation": 314520,
+          "training_control": 0,
+          "training_tensor": 713312
+        },
+        "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+        "wire_bytes": null
+      },
+      "elapsed_seconds": 2.1993616251274943,
+      "estimated_evaluation_flops": null,
+      "estimated_training_flops": null,
+      "evaluation_seconds": 0.018473000265657902,
+      "loss": 0.6640157625079155,
+      "split": "validation",
+      "step": 2,
+      "target_count": 1024,
+      "training_target_bytes": null
+    }
+  ],
+  "expected_training_payload_bytes": 713312,
+  "freeze_sha256": null,
+  "hardware_gate_passed": true,
+  "id": "fixture-uninterrupted",
+  "inventory": {
+    "evaluator": {},
+    "worker-0": {
+      "adam": 141704,
+      "gradients": 0,
+      "outer_momentum": 70792,
+      "parameters": 70792,
+      "reference": 70792
+    },
+    "worker-1": {
+      "adam": 141704,
+      "gradients": 0,
+      "outer_momentum": 70792,
+      "parameters": 70792,
+      "reference": 70792
+    },
+    "worker-2": {
+      "adam": 141704,
+      "gradients": 0,
+      "outer_momentum": 70792,
+      "parameters": 70792,
+      "reference": 70792
+    },
+    "worker-3": {
+      "adam": 141704,
+      "gradients": 0,
+      "outer_momentum": 70792,
+      "parameters": 70792,
+      "reference": 70792
+    }
+  },
+  "memory": {
+    "evaluator": {
+      "cuda_peak_allocated": 0,
+      "cuda_peak_reserved": 0,
+      "rss_peak_bytes": 217513984
+    },
+    "worker-0": {
+      "cuda_peak_allocated": 0,
+      "cuda_peak_reserved": 0,
+      "rss_peak_bytes": 256573440
+    },
+    "worker-1": {
+      "cuda_peak_allocated": 0,
+      "cuda_peak_reserved": 0,
+      "rss_peak_bytes": 257540096
+    },
+    "worker-2": {
+      "cuda_peak_allocated": 0,
+      "cuda_peak_reserved": 0,
+      "rss_peak_bytes": 256229376
+    },
+    "worker-3": {
+      "cuda_peak_allocated": 0,
+      "cuda_peak_reserved": 0,
+      "rss_peak_bytes": 256557056
+    }
+  },
+  "peer_tensor_staging_only": {
+    "d2h_tensor_bytes": 0,
+    "h2d_tensor_bytes": 0,
+    "seconds": 0.0
+  },
+  "sessions": 1,
+  "spec": {
+    "arm": "C1",
+    "compute_schedule": null,
+    "devices": [
+      "cpu",
+      "cpu",
+      "cpu",
+      "cpu"
+    ],
+    "evaluation_steps": [
+      0,
+      1,
+      2
+    ],
+    "id": "fixture-uninterrupted",
+    "kind": "residual",
+    "model_size": "tiny",
+    "planned_pause_step": null,
+    "stage": "fixture",
+    "steps": 2
+  },
+  "stage": "fixture",
+  "state_hash": "25dabd391b393a7e3cc36e85bb156725defef5e3a02b6a08d72e090db7ce63b0",
+  "status": "complete",
+  "steps": 2,
+  "synchronization_seconds": 0.0564243751578033,
+  "training_seconds_sum_workers": 0.12700112536549568,
+  "training_target_bytes": null,
+  "unique_training_segments": null
+}

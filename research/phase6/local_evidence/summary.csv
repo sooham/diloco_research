@@ -1,0 +1,3 @@
+id,stage,status,steps,monitor_loss,monitor_targets,application_bytes,training_tensor_payload_bytes,estimated_training_flops,compute_budget_fraction,training_target_bytes,elapsed_child_seconds,whole_job_seconds,estimated_monitor_flops,accounting_complete
+fixture-resumed,fixture,complete,2,0.6640157625079155,1024,2408273,713312,,,,8.97550708334893,,0,True
+fixture-uninterrupted,fixture,complete,2,0.6640157625079155,1024,2134829,713312,,,,2.61762504093349,,0,True
