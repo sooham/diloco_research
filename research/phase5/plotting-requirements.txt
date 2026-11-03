@@ -1,0 +1,2 @@
+# Optional isolated reporting environment; not a training dependency.
+matplotlib==3.10.7

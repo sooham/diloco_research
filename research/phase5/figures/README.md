@@ -1,0 +1,3 @@
+# Stored-observation figures
+
+Rendered with Matplotlib 3.10.7 by `../plot_results.py`, after measured experiments. The training environment and frozen source are unchanged. Each line connects scheduled observations; no new model or interpolated compute-matched result is created. The right panel changes only the loss-axis range. Communication uses a logarithmic x-axis and decimal GB. Bootstrap and physical network bytes are unmeasured. Dots mark the second consecutive qualifying evaluation; crosses mark runs without a confirmed crossing. A final loss below Q alone can therefore still have a cross. FLOPs are structural estimates including monitor evaluation. Times are sequential-worker laptop measurements, not distributed throughput.

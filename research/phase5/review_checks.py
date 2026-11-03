@@ -109,6 +109,23 @@ def check_decisions(reports):
             assert abs(claim['upper_one_sided_90'] - upper) < 1e-14
             assert claim['passes'] == (upper <= .02 and max(differences) <= .04)
             comparisons += 1
+        # Verify every reported pair, including partial/censored aggregates.
+        def check_pairs(claim, favorable=False):
+            for pair in claim.get('pairs', []):
+                seed = pair['seed']
+                c = first_crossing(by_key[arm, seed][0])
+                b = first_crossing(by_key[pair['comparator'], seed][0])
+                assert c is not None and b is not None
+                key = 'favorable_full_baseline_bytes' if favorable else 'application_bytes'
+                assert pair['C_bytes'] == c['communication']['application_bytes']
+                assert pair['baseline_bytes'] == b['communication'][key]
+                assert pair['ratio'] == pair['C_bytes'] / pair['baseline_bytes']
+        check_pairs(decision['common_policy_bytes'])
+        check_pairs(decision['favorable_full_baseline_bytes'], True)
+        check_pairs(decision['versus_OSP'])
+        for comparison in decision['narrower_D_comparisons'].values():
+            check_pairs(comparison['common'])
+            check_pairs(comparison['favorable'], True)
         for key, favorable in [('common_policy_bytes', False), ('favorable_full_baseline_bytes', True)]:
             claim = decision[key]
             if claim['status'] != 'complete':

@@ -290,7 +290,8 @@
     "test": "not downloaded or evaluated",
     "validation_midpoint_row": 1880
   },
-  "elapsed_seconds": 244.6496447501704,
+  "elapsed_seconds": 267.4281247504987,
+  "end_to_end_including_final_test_seconds": 267.4281247504987,
   "estimated_evaluation_flops": 6279242186752,
   "estimated_flops_per_training_step": 5893272128.0,
   "estimated_training_flops": 12069421318144.0,
@@ -16225,6 +16226,1044 @@
   "status": "complete",
   "steps_completed": 2048,
   "synchronization_seconds": 9.311356962658465,
+  "test": {
+    "assembly_seconds": 0.5497380420565605,
+    "bits_per_byte": 3.3457111164878133,
+    "byte_perplexity": 10.1662176394824,
+    "communication": {
+      "application_bytes": 5494170,
+      "by_category": {
+        "initialization": 42096,
+        "snapshot_evaluation": 5132874,
+        "training_control": 319200
+      },
+      "endpoints_current_process": {
+        "coordinator": {
+          "application_bytes": 73040,
+          "by_category": {
+            "snapshot_evaluation": 65031,
+            "training_control": 8009
+          },
+          "by_recipient": {
+            "evaluator": 14612,
+            "worker-0": 14607,
+            "worker-1": 14607,
+            "worker-2": 14607,
+            "worker-3": 14607
+          },
+          "max_explicit_frame_buffer_bytes": 51656,
+          "max_single_frame_bytes": 25828,
+          "messages_by_category": {
+            "snapshot_evaluation": 5,
+            "training_control": 20
+          },
+          "payload_by_category": {
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 21.78843758907169
+        },
+        "evaluator": {
+          "application_bytes": 79941,
+          "by_category": {
+            "snapshot_evaluation": 77521,
+            "training_control": 2420
+          },
+          "by_recipient": {
+            "coordinator": 3034,
+            "worker-0": 51906,
+            "worker-1": 12297,
+            "worker-2": 12297,
+            "worker-3": 407
+          },
+          "max_explicit_frame_buffer_bytes": 525154,
+          "max_single_frame_bytes": 262577,
+          "messages_by_category": {
+            "snapshot_evaluation": 157,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 0.6974680395796895
+        },
+        "worker-0": {
+          "application_bytes": 3480368,
+          "by_category": {
+            "initialization": 10524,
+            "snapshot_evaluation": 3392641,
+            "training_control": 77203
+          },
+          "by_recipient": {
+            "coordinator": 88136,
+            "evaluator": 3392232
+          },
+          "max_explicit_frame_buffer_bytes": 525146,
+          "max_single_frame_bytes": 262577,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 53,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 3369984,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.236795745790005
+        },
+        "worker-1": {
+          "application_bytes": 886359,
+          "by_category": {
+            "initialization": 10524,
+            "snapshot_evaluation": 798636,
+            "training_control": 77199
+          },
+          "by_recipient": {
+            "coordinator": 88132,
+            "evaluator": 798227
+          },
+          "max_explicit_frame_buffer_bytes": 525146,
+          "max_single_frame_bytes": 262577,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 13,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 793088,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.20030282996595
+        },
+        "worker-2": {
+          "application_bytes": 886361,
+          "by_category": {
+            "initialization": 10524,
+            "snapshot_evaluation": 798636,
+            "training_control": 77201
+          },
+          "by_recipient": {
+            "coordinator": 88134,
+            "evaluator": 798227
+          },
+          "max_explicit_frame_buffer_bytes": 525146,
+          "max_single_frame_bytes": 262577,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 13,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 793088,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.200436751823872
+        },
+        "worker-3": {
+          "application_bytes": 88101,
+          "by_category": {
+            "initialization": 10524,
+            "snapshot_evaluation": 409,
+            "training_control": 77168
+          },
+          "by_recipient": {
+            "coordinator": 88101
+          },
+          "max_explicit_frame_buffer_bytes": 51434,
+          "max_single_frame_bytes": 25793,
+          "messages_by_category": {
+            "initialization": 1,
+            "snapshot_evaluation": 1,
+            "training_control": 3
+          },
+          "payload_by_category": {
+            "initialization": 0,
+            "snapshot_evaluation": 0,
+            "training_control": 0
+          },
+          "socket_wait_seconds": 20.207370292395353
+        }
+      },
+      "favorable_full_baseline_bytes": 361296,
+      "max_worker_bytes_current_process": 3480368,
+      "messages_by_category": {
+        "initialization": 4,
+        "snapshot_evaluation": 242,
+        "training_control": 35
+      },
+      "payload_by_category": {
+        "initialization": 0,
+        "snapshot_evaluation": 4956160,
+        "training_control": 0
+      },
+      "transport": "direct AF_UNIX stream sockets; exact sender application writes, no physical IP/WAN wire measurement",
+      "wire_bytes": null
+    },
+    "complete_endpoint": true,
+    "elapsed_seconds_including_restart": 22.778354791924357,
+    "estimated_forward_flops": 3612512092160,
+    "evaluation_seconds": 20.198863625060767,
+    "loss": 2.3190702273615944,
+    "split": "test",
+    "step": 2048,
+    "target_count": 1281920,
+    "test_manifest": {
+      "attribution": "WikiText authors and Wikipedia contributors",
+      "bytes": 1292013,
+      "dataset": "Salesforce/wikitext",
+      "discarded_bytes": 78,
+      "freeze_sha256": "8a99212dc57cb1b46e107080b1ff5b842cd13b2febd1c7a209bef9b66f61324f",
+      "license": [
+        "CC-BY-SA-3.0",
+        "GFDL"
+      ],
+      "parquet_sha256": "5f1bea067869d04849c0f975a2b29c4ff47d867f484f5010ea5e861eab246d91",
+      "revision": "b08601e04326c79dfdd32d625aee71d232d685c3",
+      "rows": 4358,
+      "segments": 10015,
+      "sha256": "aca2f46735043bcfd0a44eca981d04627b9cdf74c4c9a04bf0856d04066f58fc",
+      "target_count": 1281920,
+      "url": "https://huggingface.co/datasets/Salesforce/wikitext/resolve/b08601e04326c79dfdd32d625aee71d232d685c3/wikitext-2-raw-v1/test-00000-of-00001.parquet"
+    }
+  },
+  "test_resources": [
+    {
+      "aggregate_rss_upper_bound": 204734464,
+      "host_occupied_bytes": 14983118848,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 205291520,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 204734464
+      },
+      "rss_bytes": 204587008,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690786.0887911
+    },
+    {
+      "aggregate_rss_upper_bound": 280543232,
+      "host_occupied_bytes": 15089451008,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280543232,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280543232
+      },
+      "rss_bytes": 280543232,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690786.638318
+    },
+    {
+      "aggregate_rss_upper_bound": 1139589120,
+      "host_occupied_bytes": 15741894656,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280625152,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280625152,
+        "7995": 172572672,
+        "7996": 172081152,
+        "7997": 171917312,
+        "7998": 171409408,
+        "7999": 170983424
+      },
+      "rss_bytes": 280625152,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690787.190437
+    },
+    {
+      "aggregate_rss_upper_bound": 1448902656,
+      "host_occupied_bytes": 16040017920,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280690688,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280690688,
+        "7995": 235159552,
+        "7996": 232439808,
+        "7997": 232849408,
+        "7998": 232865792,
+        "7999": 234897408
+      },
+      "rss_bytes": 280690688,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690787.7431529
+    },
+    {
+      "aggregate_rss_upper_bound": 1824096256,
+      "host_occupied_bytes": 16411721728,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280985600,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280985600,
+        "7995": 323616768,
+        "7996": 323682304,
+        "7997": 323715072,
+        "7998": 323584000,
+        "7999": 248512512
+      },
+      "rss_bytes": 280985600,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690788.291693
+    },
+    {
+      "aggregate_rss_upper_bound": 1906835456,
+      "host_occupied_bytes": 16468066304,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280985600,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280985600,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 330432512
+      },
+      "rss_bytes": 280985600,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690788.833727
+    },
+    {
+      "aggregate_rss_upper_bound": 1910030336,
+      "host_occupied_bytes": 16455942144,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 280985600,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 280985600,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 333627392
+      },
+      "rss_bytes": 280985600,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690789.3867
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450011136,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690790.0053089
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16455450624,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690790.55633
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16449683456,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690791.107292
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16449519616,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690791.647788
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16449388544,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690792.197265
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450060288,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690792.746641
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450633728,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690793.2977228
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450764800,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690793.84194
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450289664,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690794.390052
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16451223552,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690794.9394271
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16446177280,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690795.489111
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16441786368,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690796.031445
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16441802752,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690796.581814
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16451469312,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690797.1337678
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16451551232,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690797.677841
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16451338240,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690798.228894
+    },
+    {
+      "aggregate_rss_upper_bound": 1912586240,
+      "host_occupied_bytes": 16450994176,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281001984,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281001984,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281001984,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690798.779677
+    },
+    {
+      "aggregate_rss_upper_bound": 1912602624,
+      "host_occupied_bytes": 16450879488,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281018368,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281018368,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281018368,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690799.330826
+    },
+    {
+      "aggregate_rss_upper_bound": 1912602624,
+      "host_occupied_bytes": 16450617344,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281018368,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281018368,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281018368,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690799.881484
+    },
+    {
+      "aggregate_rss_upper_bound": 1912619008,
+      "host_occupied_bytes": 16450600960,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690800.4319801
+    },
+    {
+      "aggregate_rss_upper_bound": 1912619008,
+      "host_occupied_bytes": 16450748416,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 336166912
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690800.982479
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16452567040,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690801.5242739
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16448421888,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690802.075604
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16446799872,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690802.625779
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16447569920,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690803.173253
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16446357504,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690803.72331
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16441409536,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690804.265117
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16437215232,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690804.814314
+    },
+    {
+      "aggregate_rss_upper_bound": 1913683968,
+      "host_occupied_bytes": 16446767104,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281034752,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281034752,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281034752,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690805.360715
+    },
+    {
+      "aggregate_rss_upper_bound": 1913700352,
+      "host_occupied_bytes": 16446799872,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690805.9121761
+    },
+    {
+      "aggregate_rss_upper_bound": 1913700352,
+      "host_occupied_bytes": 16446799872,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200613,
+      "swapouts_pages": 14009046,
+      "unix": 1793690806.462852
+    },
+    {
+      "aggregate_rss_upper_bound": 1913700352,
+      "host_occupied_bytes": 16450650112,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200617,
+      "swapouts_pages": 14009046,
+      "unix": 1793690807.012942
+    },
+    {
+      "aggregate_rss_upper_bound": 1913700352,
+      "host_occupied_bytes": 16450404352,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200617,
+      "swapouts_pages": 14009046,
+      "unix": 1793690807.5633202
+    },
+    {
+      "aggregate_rss_upper_bound": 1913700352,
+      "host_occupied_bytes": 16450568192,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323944448,
+        "7998": 323584000,
+        "7999": 337231872
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200617,
+      "swapouts_pages": 14009046,
+      "unix": 1793690808.114649
+    },
+    {
+      "aggregate_rss_upper_bound": 1913831424,
+      "host_occupied_bytes": 16450568192,
+      "page_size": 16384,
+      "peak_process_rss_bytes": 281051136,
+      "pressure_level": 1,
+      "process_rss_bytes": {
+        "7980": 281051136,
+        "7995": 323911680,
+        "7996": 323977216,
+        "7997": 323960832,
+        "7998": 323682304,
+        "7999": 337248256
+      },
+      "rss_bytes": 281051136,
+      "source": "macOS vm_stat, sysctl pressure, ps RSS, getrusage ru_maxrss bytes",
+      "swapins_pages": 10200617,
+      "swapouts_pages": 14009046,
+      "unix": 1793690808.674664
+    }
+  ],
+  "test_status": "complete",
+  "training_attempt_elapsed_seconds": 244.6496447501704,
   "training_target_exposures": 2097152,
   "unique_training_segments": 16384
 }

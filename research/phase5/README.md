@@ -1,10 +1,18 @@
 # Phase 5: combine and test locally
 
-Status: implementation reviewed; the resource check and two tuning trials are
-complete. C selects learning rate 0.001 by the frozen two-evaluation rule.
-Confirmation is approved under `freeze.json`; results review remains pending. The frozen quality target remains **2.051837249174714 nats per target
-byte**. The [Phase 2 contract](../phase2/EXPERIMENTS.md) defines the matrix and
-decision rules. This phase tests the feasibility hypothesis, not research novelty.
+Status: complete and independently reviewed. Combining smaller updates with synchronization every 32
+local steps (C32) did not pass the frozen quality and target-attainment rules.
+Synchronizing every 8 steps (C8) also failed one required quality comparison and
+did not beat the cheaper full DiLoCo baseline in the available seed-1 pair.
+C8 used much less communication than standard OSP to reach Q, with more
+training data and higher final test loss. Both concurrent profiling probes
+were resource-censored; no memory-saving result is established.
+
+See [measured results](RESULTS.md), [analysis](analysis.json) and
+[independent review](REVIEW.md). C selected learning rate 0.001 by the frozen
+two-evaluation rule. The quality target remains **2.051837249174714 nats per
+target byte**. The [Phase 2 contract](../phase2/EXPERIMENTS.md) defines the matrix
+and decision rules. This phase tests feasibility, not research novelty.
 
 The native reference now supports C1/C8/C32 and A32. C1 explicitly uses local
 AdamW and the outer update; it is not synchronous OSP. Actual IPC runs use four
@@ -82,17 +90,25 @@ charged. No resource or tuning budget resets in Phase 5. A background monitor
 starts before worker spawning, samples coordinator/all child RSS every 0.5
 seconds, checks OS pressure and swapout progression, and enforces the 10 GiB
 aggregate project ceiling, two-hour attempt cap and 24-hour active study cap.
-RSS sums conservatively double-count shared pages. Total host occupancy includes
-unrelated applications; it is not project-owned memory.
+RSS sums conservatively double-count shared pages at each sampled instant;
+their maximum is not an upper bound on a temporal peak. Total host occupancy
+includes unrelated applications; it is not project-owned memory.
 
-Concurrent probes retain native PyTorch CPU allocator traces for initialization,
-the first local round, every reduction and evaluator snapshots. These track
-native allocation events, not Python wrapper lifetime. Explicit frame-buffer
-observations are reported separately. Profiling does not cover every inner
-step, so it cannot establish the contract's complete peak-live-tensor memory
-criterion. No joint communication-and-memory claim follows from parameter counts
-or these partial temporal observations. Profiler overhead is included in probe
-RSS and elapsed time.
+The concurrent probes were instrumented for native PyTorch CPU allocator traces
+at initialization, the first local round, every reduction and evaluator
+snapshots. Both hit OS memory-pressure stops in the first local round, retaining
+only initialization and initial-evaluation traces. They released no training
+rounds; 32 requested steps were charged to each attempt. The interrupted local
+profiler never wrote its trace. No retries or relaxed limits were used. These
+trace fragments cannot establish the contract's complete peak-live-tensor
+memory criterion or the intended 128-step concurrent LM comparison. Explicit
+frame-buffer observations are separate. Profiler overhead is included in probe
+RSS/time. No joint communication-and-memory claim follows from parameter counts
+or the truncated observations. See the detailed censoring record in RESULTS.md.
+
+Endpoint `socket_wait_seconds` includes blocking while other workers compute
+sequentially and send/receive blocking. It is not pure transport latency, and
+overlapping endpoint intervals must not be summed as elapsed wall time.
 
 Hard-killed runs can lose live sender counters. Explicit reconciliation fails
 such an attempt closed, charges its full step allowance, preserves elapsed time
@@ -141,8 +157,17 @@ Compact reports are under `results/`. Ignored `.phase5/runs/` stores complete
 checkpoints, exact per-attempt source snapshots, round logs and probe traces.
 `analysis.json` retains all paired outcomes, censored costs, common/favorable
 byte screens, narrower D comparisons, OSP comparisons and compute-matched
-evaluations. Four SVG curves expose loss versus measured protocol bytes,
-training targets, estimated FLOPs and elapsed time. Test/reload time is separate
-from training-attempt time; monitor bytes/time-to-Q stop at the confirming
-second evaluation. Final interpretation and the independent review will be
-recorded after the bounded matrix.
+evaluations. Its generic `incomplete or censored screen` label does not erase
+the concrete quality/target failures explained in RESULTS.md. The report shows
+every seed even where the frozen helper returns after the first censored pair.
+Four frozen-runner SVGs and separately rendered [scientific figures](figures/README.md)
+expose loss versus measured protocol bytes, training targets, estimated FLOPs
+and elapsed time. Test/reload time is separate from training-attempt time;
+monitor bytes/time-to-Q stop at the confirming second evaluation.
+
+Check compact and retained-local evidence with:
+
+```sh
+python3 research/phase5/review_checks.py
+python3 research/phase5/evidence.py --local
+```
