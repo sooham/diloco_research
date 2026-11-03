@@ -87,16 +87,17 @@ class Stream:
         return self.permutations[epoch][worker::4][offset * self.batch:(offset + 1) * self.batch]
 
     def next(self):
-        batches = []
-        for worker in range(4):
-            idx = self.ids(self.cursor, worker)
-            if self.kind == 'lm':
-                b = self.splits['train'][idx].long()
-                batches.append((b[:, :128], b[:, 1:]))
-            else:
-                x, y = self.splits['train']; batches.append((x[idx], y[idx]))
+        batches = [self.batch_for(self.cursor, worker) for worker in range(4)]
         self.cursor += 1
         return batches
+
+    def batch_for(self, step, worker):
+        idx = self.ids(step, worker)
+        if self.kind == 'lm':
+            b = self.splits['train'][idx].long()
+            return b[:, :128], b[:, 1:]
+        x, y = self.splits['train']
+        return x[idx], y[idx]
 
     def state(self):
         return {'kind': self.kind, 'seed': self.seed, 'fixed': self.fixed, 'cursor': self.cursor, 'dataset_hash': self.manifest['hash'], 'dropped_segments_per_epoch': self.n % (4 * self.batch)}
@@ -126,3 +127,40 @@ class Stream:
                 return
             x, y = self.splits['validation']
             for start in range(0, len(y), 128): yield x[start:start+128], y[start:start+128]
+
+
+def prepare_test(root, freeze_path):
+    """Separate frozen test artifact; never changes the train/validation identity."""
+    from .engine import provenance
+    import pyarrow.parquet as pq
+    freeze = json.loads(Path(freeze_path).read_text())
+    if freeze['runtime_source'] != provenance(): raise ValueError('test requires exact frozen source/runtime')
+    root = Path(root); root.mkdir(parents=True, exist_ok=True)
+    path = root/'test.parquet'; url = BASE+'wikitext-2-raw-v1/test-00000-of-00001.parquet'
+    if not path.exists():
+        temporary = path.with_suffix('.partial')
+        with urllib.request.urlopen(url, timeout=60) as response, temporary.open('wb') as out:
+            while chunk := response.read(1024*1024): out.write(chunk)
+        pq.read_metadata(temporary); temporary.replace(path)
+    rows = pq.read_table(path, columns=['text'])['text'].to_pylist()
+    raw = '\n'.join(rows).encode('utf-8')
+    result = {'dataset': 'Salesforce/wikitext', 'revision': REVISION, 'url': url,
+              'license': ['CC-BY-SA-3.0', 'GFDL'], 'attribution': 'WikiText authors and Wikipedia contributors',
+              'parquet_sha256': sha256(path.read_bytes()).hexdigest(), 'rows': len(rows),
+              'bytes': len(raw), 'sha256': sha256(raw).hexdigest(), 'segments': len(raw)//129,
+              'discarded_bytes': len(raw)%129, 'target_count': len(raw)//129*128,
+              'freeze_sha256': sha256(Path(freeze_path).read_bytes()).hexdigest()}
+    manifest = root/'test_manifest.json'
+    if manifest.exists() and json.loads(manifest.read_text()) != result: raise ValueError('test artifact changed')
+    (root/'test.bin').write_bytes(raw); manifest.write_bytes(canonical(result))
+    return result
+
+
+def test_batches(root):
+    root = Path(root); manifest = json.loads((root/'test_manifest.json').read_bytes())
+    raw = (root/'test.bin').read_bytes()
+    if manifest['revision'] != REVISION or manifest['sha256'] != sha256(raw).hexdigest(): raise ValueError('test bytes changed')
+    count = len(raw)//129
+    data = torch.from_numpy(np.frombuffer(raw[:count*129], dtype=np.uint8).copy().reshape(count, 129))
+    for batch in data.split(16):
+        batch = batch.long(); yield batch[:, :128], batch[:, 1:]
