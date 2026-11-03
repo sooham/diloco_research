@@ -1,0 +1,1214 @@
+{
+  "boundaries": [
+    {
+      "disposition": "RELEASED",
+      "release_hash": "271b142de2a400a87f90d9c3217f6ce13fc98ac543db94a3ce532e5d5ec06892",
+      "round": 0,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 686,
+          "state_hash": "b11f0aaae587dde2bd7285a5029325a414597bef15d692d36a51dd12ea301ba3",
+          "step": 0,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 535,
+          "state_hash": "1a816e4155876a7bb8444acd2384efedb7f034fe6645f3a1f34ca11e13547edf",
+          "step": 0,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 686,
+          "state_hash": "b11f0aaae587dde2bd7285a5029325a414597bef15d692d36a51dd12ea301ba3",
+          "step": 0,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ],
+            "single": [
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 688,
+          "state_hash": "100191d220fef639ad25b3de32f1ad87aa687e56951625f760fc590b44d39be1",
+          "step": 0,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ],
+            "single": [
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    {
+      "disposition": "RELEASED",
+      "release_hash": "7fb2e11905ae2d9ed32c02e2caab36b40f1cc6c9549342809a92c9b45c8956b6",
+      "round": 1,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.20000001788139343,
+              0.4000000059604645,
+              0.6000000238418579
+            ],
+            "shared": [
+              0.25,
+              0.5
+            ]
+          },
+          "round": 1,
+          "sent_bytes": 6144,
+          "state_hash": "988c934e2797f5a4f447429e87ed50c98bb79efdbd942f266f8640e015293b30",
+          "step": 2,
+          "x": {
+            "pair": [
+              0.7339999675750732,
+              0.46799999475479126,
+              0.2019999623298645
+            ],
+            "shared": [
+              0.6675000190734863,
+              0.33500003814697266
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.25,
+              0.5
+            ]
+          },
+          "round": 1,
+          "sent_bytes": 2432,
+          "state_hash": "28b289ecd29ff1aba5e03ea469cef176bfcd251ef62545f0358a5fec7bace103",
+          "step": 2,
+          "x": {
+            "shared": [
+              0.6675000190734863,
+              0.33500003814697266
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.20000001788139343,
+              0.4000000059604645,
+              0.6000000238418579
+            ],
+            "shared": [
+              0.25,
+              0.5
+            ]
+          },
+          "round": 1,
+          "sent_bytes": 4513,
+          "state_hash": "988c934e2797f5a4f447429e87ed50c98bb79efdbd942f266f8640e015293b30",
+          "step": 2,
+          "x": {
+            "pair": [
+              0.7339999675750732,
+              0.46799999475479126,
+              0.2019999623298645
+            ],
+            "shared": [
+              0.6675000190734863,
+              0.33500003814697266
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.25,
+              0.5
+            ],
+            "single": [
+              0.3999999761581421
+            ]
+          },
+          "round": 1,
+          "sent_bytes": 2891,
+          "state_hash": "feb9a75c4b1a436c9eace918c68c85f187fc9a7961cf7acb6d058d8e408afef1",
+          "step": 2,
+          "x": {
+            "shared": [
+              0.6675000190734863,
+              0.33500003814697266
+            ],
+            "single": [
+              0.46800005435943604
+            ]
+          }
+        }
+      }
+    },
+    {
+      "disposition": "RELEASED",
+      "release_hash": "00d72ae6ede10809c889284ecd2165b7b07f5ced9b9e687a4a45556e6ea710e4",
+      "round": 2,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.3800000250339508,
+              0.7599999904632568,
+              1.1400001049041748
+            ],
+            "shared": [
+              0.4749999940395355,
+              0.949999988079071
+            ]
+          },
+          "round": 2,
+          "sent_bytes": 11602,
+          "state_hash": "33c61297758a5f82a8bc59830082b48a7715cfbe188b0c95e6d9375006a21f78",
+          "step": 4,
+          "x": {
+            "pair": [
+              0.3545999228954315,
+              -0.29079997539520264,
+              -0.9362000823020935
+            ],
+            "shared": [
+              0.19325003027915955,
+              -0.6134999394416809
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.4749999940395355,
+              0.949999988079071
+            ]
+          },
+          "round": 2,
+          "sent_bytes": 4329,
+          "state_hash": "9ded1b3b0f59a2202bd02174ebf1c8850e68532202e80f5419c27e4f978bd5fb",
+          "step": 4,
+          "x": {
+            "shared": [
+              0.19325003027915955,
+              -0.6134999394416809
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.3800000250339508,
+              0.7599999904632568,
+              1.1400001049041748
+            ],
+            "shared": [
+              0.4749999940395355,
+              0.949999988079071
+            ]
+          },
+          "round": 2,
+          "sent_bytes": 8340,
+          "state_hash": "33c61297758a5f82a8bc59830082b48a7715cfbe188b0c95e6d9375006a21f78",
+          "step": 4,
+          "x": {
+            "pair": [
+              0.3545999228954315,
+              -0.29079997539520264,
+              -0.9362000823020935
+            ],
+            "shared": [
+              0.19325003027915955,
+              -0.6134999394416809
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.4749999940395355,
+              0.949999988079071
+            ],
+            "single": [
+              0.7599999904632568
+            ]
+          },
+          "round": 2,
+          "sent_bytes": 5094,
+          "state_hash": "904c63922f7a4238b0ae23a16b313297249b99035aa3e268a5f793162240a0f5",
+          "step": 4,
+          "x": {
+            "shared": [
+              0.19325003027915955,
+              -0.6134999394416809
+            ],
+            "single": [
+              -0.29079991579055786
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "counts": {
+    "P": 6,
+    "P_i": [
+      5,
+      2,
+      5,
+      3
+    ],
+    "P_shared": 2,
+    "holders": {
+      "pair": [
+        0,
+        2
+      ],
+      "shared": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "single": [
+        3
+      ]
+    },
+    "q_i": [
+      0.8333333333333334,
+      0.3333333333333333,
+      0.8333333333333334,
+      0.5
+    ]
+  },
+  "failures": {
+    "coordinator_failure": {
+      "disposition": "ABORTED",
+      "reason": "coordinator failure",
+      "release_hash": "271b142de2a400a87f90d9c3217f6ce13fc98ac543db94a3ce532e5d5ec06892",
+      "round": 0,
+      "total_sent_bytes": 10754,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 4763,
+          "state_hash": "acb638c18f2d7bdcb01cc4e4b26aa3719967c626356f1a216c129d8cc51f5db6",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 1353,
+          "state_hash": "6fd19fddcdda7035358cd7bf26575bad0ac9326486ff134b1f16ce2fdac265cf",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 3132,
+          "state_hash": "acb638c18f2d7bdcb01cc4e4b26aa3719967c626356f1a216c129d8cc51f5db6",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ],
+            "single": [
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 1506,
+          "state_hash": "c7ec247813cdd1f28ab2a86e1e4d2f962f11dc3d8453ea0f8e3845b124583e05",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ],
+            "single": [
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "missing_delta": {
+      "disposition": "ABORTED",
+      "reason": "missing delta at fixed simulated deadline",
+      "release_hash": "271b142de2a400a87f90d9c3217f6ce13fc98ac543db94a3ce532e5d5ec06892",
+      "round": 0,
+      "total_sent_bytes": 2971,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 686,
+          "state_hash": "25e112301676ce2ce12845997d457dd13c883ad88f64712259d3f01cb4c1ea9a",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 535,
+          "state_hash": "764480de18122e6d82cba1f226f047fe6c28204cfe70b6bb0315a9c71c9fabdf",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 1062,
+          "state_hash": "a7e4c8c5ff0644ac69712841518a312648e4d1ce0d72c79159119c32652028c1",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ],
+            "single": [
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 688,
+          "state_hash": "de3c3f7b4fe03b660fdd9144f05ebc664c51c830d618d9ba13ed3a34ab2c82e0",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ],
+            "single": [
+              1.0
+            ]
+          }
+        }
+      }
+    },
+    "partial_install": {
+      "disposition": "ABORTED",
+      "reason": "partial install cannot release",
+      "release_hash": "271b142de2a400a87f90d9c3217f6ce13fc98ac543db94a3ce532e5d5ec06892",
+      "round": 0,
+      "total_sent_bytes": 14901,
+      "workers": {
+        "0": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 6144,
+          "state_hash": "acb638c18f2d7bdcb01cc4e4b26aa3719967c626356f1a216c129d8cc51f5db6",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "1": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 1892,
+          "state_hash": "6fd19fddcdda7035358cd7bf26575bad0ac9326486ff134b1f16ce2fdac265cf",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "2": {
+          "b": {
+            "pair": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "shared": [
+              0.0,
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 3822,
+          "state_hash": "acb638c18f2d7bdcb01cc4e4b26aa3719967c626356f1a216c129d8cc51f5db6",
+          "step": 2,
+          "x": {
+            "pair": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "shared": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "3": {
+          "b": {
+            "shared": [
+              0.0,
+              0.0
+            ],
+            "single": [
+              0.0
+            ]
+          },
+          "round": 0,
+          "sent_bytes": 2198,
+          "state_hash": "c7ec247813cdd1f28ab2a86e1e4d2f962f11dc3d8453ea0f8e3845b124583e05",
+          "step": 2,
+          "x": {
+            "shared": [
+              1.0,
+              1.0
+            ],
+            "single": [
+              1.0
+            ]
+          }
+        }
+      }
+    }
+  },
+  "input_hash": "afb1932f964a43ce1e26db4535244f4e848cf518d23ce1d8312c7b1e866318c6",
+  "local_checkpoint": {
+    "bytes": 11565,
+    "network_bytes": 0,
+    "sha256": "1718484ec40219f5c0ed8c84f0b9f934d726b139e4639f0ca674081df9e6fb89"
+  },
+  "manifest": {
+    "H": 2,
+    "aliases": {
+      "tied": "shared"
+    },
+    "chunk_bytes": 8,
+    "code_hash": "ea20673aadb9ad7138689edcfdb457b1c7d6b1f90ddfcf3400b57cacc6ce1129",
+    "data_seed": 11,
+    "dtype": "float32",
+    "eta": 0.7,
+    "inner": {
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "clip_norm": 1.0,
+      "epsilon": 1e-08,
+      "execution": "synthetic endpoints only",
+      "weight_decay": 0.1
+    },
+    "masks": {
+      "0": [
+        "pair",
+        "shared"
+      ],
+      "1": [
+        "shared"
+      ],
+      "2": [
+        "pair",
+        "shared"
+      ],
+      "3": [
+        "shared",
+        "single"
+      ]
+    },
+    "mu": 0.9,
+    "reducers": {
+      "pair": 0,
+      "shared": 0,
+      "single": 3
+    },
+    "run_id": "phase3-toy",
+    "schema": {
+      "controls": {
+        "ACK": [
+          "message_hash"
+        ],
+        "COMMIT": [
+          "candidates"
+        ],
+        "EVALUATION_DONE": [
+          "release_hash"
+        ],
+        "INIT": [
+          "hashes"
+        ],
+        "INSTALLED": [
+          "hashes"
+        ],
+        "PREPARED": [
+          "hashes"
+        ],
+        "RELEASE": [
+          "candidates",
+          "workers"
+        ],
+        "SNAPSHOT_REQUEST": [
+          "release_hash",
+          "component"
+        ]
+      },
+      "header": [
+        "run_id",
+        "manifest_hash",
+        "round",
+        "phase",
+        "component_id",
+        "chunk_id",
+        "sender_id",
+        "recipient_id",
+        "holder_count",
+        "shape",
+        "dtype",
+        "payload_length",
+        "payload_hash",
+        "metadata"
+      ],
+      "payload": "float32-le",
+      "prefix": "uint64-be",
+      "version": 1
+    },
+    "seed": 7,
+    "tensors": [
+      {
+        "holders": [
+          0,
+          2
+        ],
+        "initializer": "one",
+        "name": "pair",
+        "shape": [
+          3
+        ]
+      },
+      {
+        "holders": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "initializer": "one",
+        "name": "shared",
+        "shape": [
+          2
+        ]
+      },
+      {
+        "holders": [
+          3
+        ],
+        "initializer": "one",
+        "name": "single",
+        "shape": [
+          1
+        ]
+      }
+    ]
+  },
+  "manifest_hash": "950c1a9a1c2f0629ae5e1b176c80b23665d365e588e68a9cdfee7abc1ecf5d16",
+  "modeled_application_bytes": {
+    "by_phase": {
+      "ACK": 10600,
+      "COMMIT": 6760,
+      "DELTA": 3764,
+      "EVALUATION_DONE": 2330,
+      "INIT": 2595,
+      "INSTALLED": 5230,
+      "MEAN": 3754,
+      "PREPARED": 5222,
+      "RELEASE": 6928,
+      "SNAPSHOT": 1552,
+      "SNAPSHOT_REQUEST": 1450
+    },
+    "by_sender": {
+      "0": 12767,
+      "1": 4329,
+      "2": 8340,
+      "3": 5481,
+      "coordinator": 15544,
+      "evaluator": 3724
+    },
+    "message_count_by_phase": {
+      "ACK": 24,
+      "COMMIT": 8,
+      "DELTA": 10,
+      "EVALUATION_DONE": 5,
+      "INIT": 4,
+      "INSTALLED": 8,
+      "MEAN": 10,
+      "PREPARED": 8,
+      "RELEASE": 8,
+      "SNAPSHOT": 4,
+      "SNAPSHOT_REQUEST": 3
+    },
+    "tensor_payload_by_phase": {
+      "ACK": 0,
+      "COMMIT": 0,
+      "DELTA": 72,
+      "EVALUATION_DONE": 0,
+      "INIT": 0,
+      "INSTALLED": 0,
+      "MEAN": 72,
+      "PREPARED": 0,
+      "RELEASE": 0,
+      "SNAPSHOT": 24,
+      "SNAPSHOT_REQUEST": 0
+    },
+    "total": 50185
+  },
+  "runtime": {
+    "implementation": "cpython",
+    "python": "3.14.6"
+  },
+  "snapshot": {
+    "round": 2,
+    "tensors": {
+      "pair": [
+        0.3545999228954315,
+        -0.29079997539520264,
+        -0.9362000823020935
+      ],
+      "shared": [
+        0.19325003027915955,
+        -0.6134999394416809
+      ],
+      "single": [
+        -0.29079991579055786
+      ]
+    }
+  },
+  "storage": {
+    "boundary": {
+      "0": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 912,
+        "by_buffer": {
+          "a": 20,
+          "b": 20,
+          "d": 0,
+          "next_b": 0,
+          "v": 20,
+          "w": 20,
+          "x": 20
+        },
+        "names_by_buffer": {
+          "a": [
+            "pair",
+            "shared"
+          ],
+          "b": [
+            "pair",
+            "shared"
+          ],
+          "d": [],
+          "next_b": [],
+          "v": [
+            "pair",
+            "shared"
+          ],
+          "w": [
+            "pair",
+            "shared"
+          ],
+          "x": [
+            "pair",
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 100
+      },
+      "1": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 448,
+        "by_buffer": {
+          "a": 8,
+          "b": 8,
+          "d": 0,
+          "next_b": 0,
+          "v": 8,
+          "w": 8,
+          "x": 8
+        },
+        "names_by_buffer": {
+          "a": [
+            "shared"
+          ],
+          "b": [
+            "shared"
+          ],
+          "d": [],
+          "next_b": [],
+          "v": [
+            "shared"
+          ],
+          "w": [
+            "shared"
+          ],
+          "x": [
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 40
+      },
+      "2": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 912,
+        "by_buffer": {
+          "a": 20,
+          "b": 20,
+          "d": 0,
+          "next_b": 0,
+          "v": 20,
+          "w": 20,
+          "x": 20
+        },
+        "names_by_buffer": {
+          "a": [
+            "pair",
+            "shared"
+          ],
+          "b": [
+            "pair",
+            "shared"
+          ],
+          "d": [],
+          "next_b": [],
+          "v": [
+            "pair",
+            "shared"
+          ],
+          "w": [
+            "pair",
+            "shared"
+          ],
+          "x": [
+            "pair",
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 100
+      },
+      "3": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 880,
+        "by_buffer": {
+          "a": 12,
+          "b": 12,
+          "d": 0,
+          "next_b": 0,
+          "v": 12,
+          "w": 12,
+          "x": 12
+        },
+        "names_by_buffer": {
+          "a": [
+            "shared",
+            "single"
+          ],
+          "b": [
+            "shared",
+            "single"
+          ],
+          "d": [],
+          "next_b": [],
+          "v": [
+            "shared",
+            "single"
+          ],
+          "w": [
+            "shared",
+            "single"
+          ],
+          "x": [
+            "shared",
+            "single"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 60
+      }
+    },
+    "max_single_transport_batch_or_delta_inbox_bytes": 1134,
+    "not_a_process_peak": true,
+    "staged": {
+      "0": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 1284,
+        "by_buffer": {
+          "a": 20,
+          "b": 20,
+          "d": 20,
+          "next_b": 20,
+          "v": 20,
+          "w": 20,
+          "x": 20
+        },
+        "names_by_buffer": {
+          "a": [
+            "pair",
+            "shared"
+          ],
+          "b": [
+            "pair",
+            "shared"
+          ],
+          "d": [
+            "pair",
+            "shared"
+          ],
+          "next_b": [
+            "pair",
+            "shared"
+          ],
+          "v": [
+            "pair",
+            "shared"
+          ],
+          "w": [
+            "pair",
+            "shared"
+          ],
+          "x": [
+            "pair",
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 140
+      },
+      "1": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 632,
+        "by_buffer": {
+          "a": 8,
+          "b": 8,
+          "d": 8,
+          "next_b": 8,
+          "v": 8,
+          "w": 8,
+          "x": 8
+        },
+        "names_by_buffer": {
+          "a": [
+            "shared"
+          ],
+          "b": [
+            "shared"
+          ],
+          "d": [
+            "shared"
+          ],
+          "next_b": [
+            "shared"
+          ],
+          "v": [
+            "shared"
+          ],
+          "w": [
+            "shared"
+          ],
+          "x": [
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 56
+      },
+      "2": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 1284,
+        "by_buffer": {
+          "a": 20,
+          "b": 20,
+          "d": 20,
+          "next_b": 20,
+          "v": 20,
+          "w": 20,
+          "x": 20
+        },
+        "names_by_buffer": {
+          "a": [
+            "pair",
+            "shared"
+          ],
+          "b": [
+            "pair",
+            "shared"
+          ],
+          "d": [
+            "pair",
+            "shared"
+          ],
+          "next_b": [
+            "pair",
+            "shared"
+          ],
+          "v": [
+            "pair",
+            "shared"
+          ],
+          "w": [
+            "pair",
+            "shared"
+          ],
+          "x": [
+            "pair",
+            "shared"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 140
+      },
+      "3": {
+        "all_buffers_distinct": true,
+        "array_object_bytes_shallow": 1244,
+        "by_buffer": {
+          "a": 12,
+          "b": 12,
+          "d": 12,
+          "next_b": 12,
+          "v": 12,
+          "w": 12,
+          "x": 12
+        },
+        "names_by_buffer": {
+          "a": [
+            "shared",
+            "single"
+          ],
+          "b": [
+            "shared",
+            "single"
+          ],
+          "d": [
+            "shared",
+            "single"
+          ],
+          "next_b": [
+            "shared",
+            "single"
+          ],
+          "v": [
+            "shared",
+            "single"
+          ],
+          "w": [
+            "shared",
+            "single"
+          ],
+          "x": [
+            "shared",
+            "single"
+          ]
+        },
+        "nonowned_names": [],
+        "numeric_bytes": 84
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "run_id": "phase3-toy",
+  "seed": 7,
+  "data_seed": 11,
+  "H": 2,
+  "eta": 0.7,
+  "mu": 0.9,
+  "chunk_bytes": 8,
+  "tensors": [
+    {"name": "pair", "shape": [3], "holders": [0, 2], "initializer": "one"},
+    {"name": "shared", "shape": [2], "holders": [0, 1, 2, 3], "initializer": "one"},
+    {"name": "single", "shape": [1], "holders": [3], "initializer": "one"}
+  ],
+  "aliases": {"tied": "shared"},
+  "rounds": 2,
+  "endpoint_rule": "local[k] = committed[k] - supplied_delta[k]; round to FP32 on entry",
+  "deltas": {
+    "0": {"pair": [0.1, 0.2, 0.3], "shared": [0.1, 0.2]},
+    "1": {"shared": [0.2, 0.4]},
+    "2": {"pair": [0.3, 0.6, 0.9], "shared": [0.3, 0.6]},
+    "3": {"shared": [0.4, 0.8], "single": [0.4]}
+  },
+  "failure_scenarios": ["missing_delta", "partial_install", "coordinator_failure"]
+}

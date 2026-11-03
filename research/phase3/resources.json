@@ -1,0 +1,13 @@
+{
+  "accelerator_allocations_bytes": 0,
+  "elapsed_seconds": 0.0232467083260417,
+  "host_unified_memory_peak": "not measured",
+  "limits": "One process diagnostic only; no training or distributed performance measurement.",
+  "measurement": "resource.getrusage(RUSAGE_SELF).ru_maxrss; includes interpreter, simulator, evaluator and test artifact generation",
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "process_peak_rss_bytes": 24707072,
+  "runtime": {
+    "implementation": "cpython",
+    "python": "3.14.6"
+  }
+}
