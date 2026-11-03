@@ -27,6 +27,7 @@ Do not prematurely replace this question with a specialized scheduling, churn, o
 
 ## Project records
 
+- `research/PHASE2_DECISIONS.md`: user-confirmed Phase 2 choices, available hardware and budget constraints. Read before designing the protocol or experiments.
 - `PROJECT_PHASES.md`: roadmap and progress.
 - `research/phase1/README.md`: plain-language research framing.
 - `research/phase1/OSP_EVIDENCE.md`: exact reference versions and evidence audit.
