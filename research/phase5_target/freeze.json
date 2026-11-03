@@ -1,0 +1,256 @@
+{
+  "Q": 2.051837249174714,
+  "allocations": {
+    "C32": {
+      "H": 32,
+      "compute_schedule": {
+        "budget": 17894645301248,
+        "per_step": 5893272128
+      },
+      "evaluation_steps": [
+        0,
+        160,
+        352,
+        544,
+        736,
+        928,
+        1120,
+        1312,
+        1504,
+        1696,
+        1888,
+        2080,
+        2272,
+        2464,
+        2656,
+        2816,
+        3008,
+        3200,
+        3392,
+        3584,
+        3776,
+        3968,
+        4160,
+        4352,
+        4544,
+        4736,
+        4928,
+        5120,
+        5312,
+        5472,
+        5664,
+        5856,
+        6048
+      ],
+      "maximum_training_flops": 35789290602496,
+      "rounds": 189,
+      "steps": 6048
+    },
+    "D32": {
+      "H": 32,
+      "compute_schedule": {
+        "budget": 17894645301248,
+        "per_step": 8737619776
+      },
+      "evaluation_steps": [
+        0,
+        128,
+        256,
+        384,
+        512,
+        640,
+        768,
+        896,
+        1024,
+        1152,
+        1280,
+        1408,
+        1536,
+        1664,
+        1792,
+        1920,
+        2048,
+        2176,
+        2304,
+        2432,
+        2560,
+        2688,
+        2816,
+        2944,
+        3072,
+        3200,
+        3328,
+        3456,
+        3584,
+        3712,
+        3840,
+        3968,
+        4096
+      ],
+      "maximum_training_flops": 35789290602496,
+      "rounds": 128,
+      "steps": 4096
+    },
+    "D8": {
+      "H": 8,
+      "compute_schedule": {
+        "budget": 17894645301248,
+        "per_step": 8741453056
+      },
+      "evaluation_steps": [
+        0,
+        120,
+        248,
+        376,
+        504,
+        632,
+        760,
+        888,
+        1016,
+        1144,
+        1272,
+        1400,
+        1528,
+        1656,
+        1784,
+        1912,
+        2040,
+        2168,
+        2296,
+        2424,
+        2552,
+        2680,
+        2808,
+        2936,
+        3064,
+        3192,
+        3320,
+        3448,
+        3576,
+        3704,
+        3832,
+        3960,
+        4088
+      ],
+      "maximum_training_flops": 35789290602496,
+      "rounds": 511,
+      "steps": 4088
+    }
+  },
+  "analysis": {
+    "byte_individual_strict_maximum": 1.0,
+    "byte_median_maximum": 0.8,
+    "designation": "prospective fresh-seed local replication on previously examined corpus/holdout",
+    "endpoint_selection": "second crossing checkpoint; otherwise last saved boundary explicitly incomplete",
+    "incomplete": "nonattainment, execution failure, incomplete accounting or failed test cannot pass",
+    "individual_guard": 0.04,
+    "policies": [
+      "common",
+      "favorable_full_baseline"
+    ],
+    "primary": "C32 versus the per-seed smaller cost of both D8 and D32, all three seeds",
+    "quality_margin": 0.02,
+    "stop_cost": "report confirming-evaluation cost and complete checkpoint/inspection/STOP cost separately",
+    "target_rule": "stop at first two consecutive declared monitor values <= original Q; charge second",
+    "upper_coefficient": 1.885618084
+  },
+  "caps": {
+    "active_seconds": 21600,
+    "aggregate_rss_bytes": 10737418240,
+    "lm_attempts": 9,
+    "retries": 0,
+    "run_seconds": 7200
+  },
+  "convention": "unchanged phase5.flops structural training estimates; evaluation/test separate",
+  "created_unix": 1793727999.960269,
+  "data_hash": "7e8adbf934a4f763c8a8b99261533788b4717edf636af8667952bc17748b4aaf",
+  "history_sha256": {
+    "research/phase4/ledger.json": "4df8c935088e45e99b02adad956aac0d07ab8627137d76f5e4d308cab14e6c40",
+    "research/phase5/evidence_index.json": "a4b3f14477c3557911f413a2da16b40adffa36ba894908a2ffd85e215c20f266",
+    "research/phase5_flops/evidence_index.json": "f4547e752cc8480e2bed036916b21a248a23c879da27c2c87bb0f8cec0920dd1"
+  },
+  "maximum_training_flops": 35789290602496,
+  "order": [
+    [
+      4,
+      "D8"
+    ],
+    [
+      4,
+      "D32"
+    ],
+    [
+      4,
+      "C32"
+    ],
+    [
+      5,
+      "D32"
+    ],
+    [
+      5,
+      "C32"
+    ],
+    [
+      5,
+      "D8"
+    ],
+    [
+      6,
+      "C32"
+    ],
+    [
+      6,
+      "D8"
+    ],
+    [
+      6,
+      "D32"
+    ]
+  ],
+  "proposal_sha256": "95e2f45acdd22607ca187c71886fcfb8cc4bf470d8dd1be3d5385aeb89803bec",
+  "quality_target_sha256": "436359ace8ad423c79e7c0647aa58c3a30ed5ce1be1e804f5eefc3c45c8b43cd",
+  "reviewer": "parent independent review",
+  "runtime_source": {
+    "deterministic": true,
+    "platform": "macOS-27.0-arm64-arm-64bit",
+    "python": "3.12.12",
+    "sources": {
+      "osp_diloco/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_diloco/accounting.py": "8a4593c0b2549c715900da8440c79f7f9f7705ccbbb5fc33f7da31ccc04a4204",
+      "osp_diloco/manifest.py": "140aba369f3e97c209f240eaafc3a86b4ecf9ff6c6cfd03eb224c96db79e845f",
+      "osp_diloco/persistence.py": "7fe30c92b6edafe9a5f90d61b4f67806bad525fc42bb88ee4217f3439c9261c7",
+      "osp_diloco/protocol.py": "77f4392e67e699e7f705324d29976f26e7ef080c4f3590c8b1b21e699f853414",
+      "osp_diloco/scenarios.py": "3131c36bb60d9257bc070b61598da5a41f5b4b947808258ed195aadd7f76d001",
+      "osp_diloco/wire.py": "09afbda1f62e28d5a395f3cd220058f64f764dd87681caa669822e8e4331a781",
+      "osp_training/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "osp_training/analysis.py": "248484405f217e57d75a43bc85c1b4bc70bb459f78261088bda4819286bc88ed",
+      "osp_training/budget.py": "cd882d04dfd0f89a972b487c7583f741a0d81cae1d01a335c25b1d496f2aeb67",
+      "osp_training/data.py": "cac7811ab6082fff96b668d305bfeb7b39ca589e96a1cf318800207f7fbbb896",
+      "osp_training/engine.py": "58b26e0b78da7d43baf1ab1d81d5e4c70efd9547c51be549d5a92bafebd16abd",
+      "osp_training/final_test.py": "dc8cc0f61ac71029fe3055ebe438b4ad770e59c67f4d0ac19f822b4ad34cba53",
+      "osp_training/flopmatch.py": "9ed45b8cfa04f2c57dbe9269a10510548c10e18a6f098f11c339258f3b67307d",
+      "osp_training/flopmatch_analysis.py": "309b4f9ec082c97e2011d7ac9950b4e7450c3c545ee4aabf46fb30822c972b35",
+      "osp_training/messages.py": "9a44e2a58e55a2cfa26f5103da8eb2605450ee94cf95f88a4ccb760a84e2a578",
+      "osp_training/models.py": "7e6d934e3290fde60a591f5db0d852341ad49072b7b712082380ca6daf3860ec",
+      "osp_training/phase5.py": "3fb0876309b8e98efa8ba634ccd400a576459349a0cb7b45c9ab9f792f926dd7",
+      "osp_training/processes.py": "dd934afdd778a9582a0e7fc3216989a52b87c04db90f8af7ec490a4efd8f693e",
+      "osp_training/resources.py": "4e8ec320017c2a6300076cfa032b61bf759fe282983b1b5f0d6e28d65af13318",
+      "osp_training/run.py": "90eb618da4bed152782778b0df09af70bf9653640dbbb9545888d878fb77afdc",
+      "osp_training/study.py": "fb6ef0d4cc48b49b9c64856e30c6b78946747cabf0be1cae3e8ad8b25f77393a",
+      "osp_training/summarize.py": "8a5a9d9d778ac53bea8deec43703f025d63e2048645b259411fb67024d01a837",
+      "osp_training/target_analysis.py": "695d090a9b874f59a82dbfdcf87d91aa5375b806ee0aa937694ff780e45000c3",
+      "osp_training/targetbudget.py": "e865c1755565f1b238750079bb14bcc9253d52ed2f4396b7175a6eb3916a2706",
+      "osp_training/targetstudy.py": "6814376a186b6496d4d19b09dbab70d493db262ebae5adc414a0dcc7236e3fcf",
+      "research/phase4/requirements.lock": "f9635d4dd19204dc9aa130f9a061fe69abaafa3ec9dc5662b4825c021bc1979b"
+    },
+    "threads": 2,
+    "torch": "2.9.1",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "schedule_flop_budget": 17894645301248,
+  "seen_test_manifest_sha256": "f4f369f71330f3016ab12951f560ee440b7c8344d7de6dfb0e4596a3d4b08b42",
+  "source_commit": "8b9614a",
+  "status": "approved",
+  "validation": "57 training/process tests independently passed in 59.982 seconds; independent allocation and source review"
+}
