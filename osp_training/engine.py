@@ -1,4 +1,4 @@
-"""Deterministic sequential CPU baselines; no combined arm or network transport."""
+"""Deterministic sequential CPU reference for full and owned-only training."""
 from hashlib import sha256
 import json
 import copy
@@ -46,23 +46,27 @@ def schedule(peak, step):
 
 
 class Worker:
-    def __init__(self, kind, arm, i, seed, lr):
-        self.model = make_model(kind, i, .5 if arm == 'O' else 1, seed)
+    def __init__(self, kind, arm, i, seed, lr, coverage=None):
+        coverage = (.5 if arm.startswith(('O', 'C', 'A')) else 1) if coverage is None else coverage
+        self.model = make_model(kind, i, coverage, seed)
         self.params = parameter_map(self.model)
         self.opt = optimizer(self.model, lr)
         self.expected_groups = copy.deepcopy(self.opt.state_dict()['param_groups'])
-        self.x = {n: p.detach().clone() for n, p in self.params.items()} if arm.startswith('D') else {}
+        self.x = {n: p.detach().clone() for n, p in self.params.items()} if arm.startswith(('D', 'C', 'A')) else {}
         self.b = {n: torch.zeros_like(p) for n, p in self.params.items()} if self.x else {}
         self.clipped = 0
 
 
 class Training:
-    def __init__(self, kind='residual', arm='R', seed=0, lr=.001):
-        if arm not in ('R', 'O', 'D8', 'D32'):
-            raise ValueError('Phase 4 supports R, O, D8, D32 only')
+    def __init__(self, kind='residual', arm='R', seed=0, lr=.001, coverage=None):
+        if arm not in ('R', 'O', 'D8', 'D32', 'C1', 'C8', 'C32', 'A32'):
+            raise ValueError('unknown training arm')
         self.config = {'kind': kind, 'arm': arm, 'seed': seed, 'lr': lr}
-        self.H = int(arm[1:]) if arm.startswith('D') else 1
-        self.workers = [Worker(kind, arm, i, seed, lr) for i in range(4)]
+        if coverage is not None: self.config['coverage'] = coverage
+        self.local_updates = arm.startswith(('D', 'C', 'A'))
+        self.H = int(arm[1:]) if self.local_updates else 1
+        self.eta, self.mu = (1., 0.) if arm == 'A32' else (.7, .9)
+        self.workers = [Worker(kind, arm, i, seed, lr, coverage) for i in range(4)]
         names = sorted({n for w in self.workers for n in w.params})
         self.holders = {n: [i for i, w in enumerate(self.workers) if n in w.params] for n in names}
         self.step = self.round = 0
@@ -168,20 +172,20 @@ class Training:
                 if not torch.isfinite(loss): raise ValueError('nonfinite loss')
                 loss.backward()
                 losses.append(loss.item())
-                if self.H > 1:
+                if self.local_updates:
                     norm = torch.nn.utils.clip_grad_norm_(w.model.parameters(), 1, foreach=False, error_if_nonfinite=True)
                     w.clipped += int(norm > 1)
                     w.opt.step()
                     w.opt.zero_grad(set_to_none=True)
                     self._finite(w)
-            if self.H == 1:
+            if not self.local_updates:
                 self.last_norm = self.reduce_gradients()
                 for w in self.workers:
                     w.opt.step(); w.opt.zero_grad(set_to_none=True)
                     self._finite(w)
             self.step += 1
             if self.step % self.H == 0:
-                if self.H > 1: self.outer()
+                if self.local_updates: self.outer()
                 self.round += 1
                 self.phase = 'RELEASED'
                 self.release = self.boundary_hashes()
@@ -199,7 +203,7 @@ class Training:
 
     @torch.no_grad()
     def outer(self):
-        # Full-only DiLoCo. No combined arm is available in this phase.
+        # Holder order and native FP32 operations also define the IPC reference.
         next_b = [{} for _ in self.workers]
         for n, holders in self.holders.items():
             first = self.workers[holders[0]]
@@ -210,8 +214,8 @@ class Training:
             mean.div_(len(holders))
             for i in holders:
                 w = self.workers[i]
-                next_b[i][n] = w.b[n] * .9 + mean
-                w.params[n].copy_(w.x[n] - .7 * (mean + .9 * next_b[i][n]))
+                next_b[i][n] = w.b[n] * self.mu + mean
+                w.params[n].copy_(w.x[n] - self.eta * (mean + self.mu * next_b[i][n]))
                 if not torch.isfinite(w.params[n]).all() or not torch.isfinite(next_b[i][n]).all():
                     raise ValueError('nonfinite outer state')
         for i, w in enumerate(self.workers):
@@ -254,7 +258,7 @@ class Training:
                 'P_i': owned, 'q_i': [v / p for v in owned],
                 'initialization': 'torch CPU normal(.0,.02), sha256 compact JSON [seed,name] first 64 bits; norms=1,bias=0',
                 'optimizer': {'betas': [.9, .95], 'eps': 1e-8, 'matrix_decay': .1, 'other_decay': 0,
-                              'clip': 1, 'foreach': False, 'fused': False, 'outer_eta': .7, 'outer_mu': .9},
+                              'clip': 1, 'foreach': False, 'fused': False, 'outer_eta': self.eta, 'outer_mu': self.mu},
                 'schedule': {'warmup': 128, 'cosine_end': 2048, 'final_fraction': .1},
                 'training_payload_bytes_per_round': 8 * sum((len(self.holders[n]) - 1) * count for n, count in sizes.items())}
 

@@ -27,7 +27,7 @@ def flops_per_step(train):
             b, d = 16, 32
             forward = 2*b*16*d + blocks*4*b*d*64 + 2*b*d*2
         total += 3 * forward + 16 * sum(p.numel() for p in w.params.values())
-    if train.H == 1:
+    if not train.local_updates:
         total += sum((len(hs) + 3) * train.workers[hs[0]].params[n].numel() for n, hs in train.holders.items())
     else:
         total += sum((len(hs) * 8 + 1) * train.workers[hs[0]].params[n].numel() for n, hs in train.holders.items()) / train.H
