@@ -1,0 +1,15 @@
+{
+  "active_seconds_completed": 0.0,
+  "active_session_started": 1793725969,
+  "attempts": [],
+  "caps": {
+    "active_seconds": 21600,
+    "aggregate_rss_bytes": 10737418240,
+    "lm_attempts": 9,
+    "retries": 0,
+    "run_seconds": 7200
+  },
+  "preparation_accounting": "Explicit active sessions, initially from branch creation minus 900 seconds; all preparation, review, training and test time included. No residual-time subtraction.",
+  "study": "phase5_target",
+  "version": 1
+}

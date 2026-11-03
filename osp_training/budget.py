@@ -157,19 +157,23 @@ def host_sample():
 
 
 class Guard:
-    def __init__(self, start, kind):
+    def __init__(self, start, kind, *, study_check=None):
         self.start, self.kind = start, kind
+        self.study_check = study_check
         self.samples, self.last_check, self.swap_streak = [], 0.0, 0
         self.check(force=True)
 
     def check(self, force=False):
         now = time.monotonic()
         if now - self.start >= 7200: raise TimeoutError('two-hour attempt cap')
-        with ledger() as data:
-            if self.kind == 'lm' and study_seconds(data) >= 86400: raise TimeoutError('24-hour LM study cap')
-            if self.kind == 'residual':
-                used = sum(a.get('elapsed_seconds', 0) for a in data['attempts'] if a['kind'] == 'residual' and a['status'] != 'running')
-                if used + now - self.start >= 7200: raise TimeoutError('two-hour residual study cap')
+        if self.study_check is not None:
+            self.study_check()
+        else:
+            with ledger() as data:
+                if self.kind == 'lm' and study_seconds(data) >= 86400: raise TimeoutError('24-hour LM study cap')
+                if self.kind == 'residual':
+                    used = sum(a.get('elapsed_seconds', 0) for a in data['attempts'] if a['kind'] == 'residual' and a['status'] != 'running')
+                    if used + now - self.start >= 7200: raise TimeoutError('two-hour residual study cap')
         if not force and now - self.last_check < 5: return
         sample = host_sample()
         if self.samples and sample['swapouts_pages'] > self.samples[-1]['swapouts_pages']:

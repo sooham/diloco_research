@@ -12,8 +12,8 @@ from .budget import CAP, Guard
 
 
 class Monitor:
-    def __init__(self, start):
-        self.guard = Guard(start, 'lm'); self.processes = []; self.samples = []
+    def __init__(self, start, *, study_check=None):
+        self.guard = Guard(start, 'lm', study_check=study_check); self.processes = []; self.samples = []
         self.error = None; self.stopping = threading.Event()
         self.thread = threading.Thread(target=self.loop, daemon=True)
         self.thread.start()
