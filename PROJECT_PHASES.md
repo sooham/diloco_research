@@ -2,7 +2,9 @@
 
 ## Project context
 
-Investigate decentralized training with overlapping subnetworks, primarily from a distributed systems perspective rather than optimizer design. The central question is whether memory-constrained workers can train overlapping portions of a model over unreliable, low-bandwidth networks without full-model replication or frequent global synchronization.
+The central research question is: **In DiLoCo-style infrequent synchronization, can overlapping subnetworks reduce total communication needed while preserving model quality?**
+
+In simple terms: **OSP means smaller updates. DiLoCo means less frequent updates. Can we combine them without losing model quality?** Start with fixed workers and coordinated synchronization; establish feasibility before expanding the systems scope.
 
 Source conversation: https://chatgpt.com/share/6ae931a1-fd9c-83e9-977f-59344a6d3ace
 
@@ -47,7 +49,7 @@ Specify the proposed mechanism before building it: parameter ownership, update h
 
 ## Phase 3 — Validate the protocol without model training
 
-Build a minimal deterministic test harness using small arrays or synthetic updates. Exercise normal operation and relevant edge cases such as delayed messages, duplicate updates, worker departures, and recovery.
+Build a minimal deterministic test harness using small arrays or synthetic updates. Exercise normal operation and relevant edge cases such as delayed messages, duplicate updates, worker departures, and partial commits. The Phase 2 contract requires fail-stop behavior; only complete synthetic boundary states can be restored.
 
 **Deliverable:** An executable protocol prototype with reproducible scenarios and correctness checks.
 
@@ -139,7 +141,7 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 
 - [x] Phase 1 — Establish the research gap (bounded assessment; novelty remains conditional)
 - [x] Phase 2 — Define the protocol and experiment contract (reviewed design; untested)
-- [ ] Phase 3 — Validate the protocol without model training
+- [x] Phase 3 — Validate the protocol without model training (reviewed synthetic simulator)
 - [ ] Phase 4 — Establish tiny-model training baselines
 - [ ] Phase 5 — Integrate and test the proposed mechanism locally
 - [ ] Phase 6 — Prepare and freeze the paid experiment package
@@ -147,4 +149,4 @@ Perform analysis locally, including uncertainty, negative results, trade-offs, a
 - [ ] Phase 8 — Run the minimum decisive experiments
 - [ ] Phase 9 — Analyze and write
 
-Current status: Phases 1 and 2 are complete as research/design stages. The central question remains whether OSP plus DiLoCo-style infrequent synchronization reduces total communication while preserving full-model quality. See the [Phase 2 overview](research/phase2/README.md), [protocol](research/phase2/PROTOCOL.md), [experiment contract](research/phase2/EXPERIMENTS.md), [source/reconstruction decisions](research/phase2/SOURCES.md), and [review](research/phase2/REVIEW.md). These follow the [user decisions](research/PHASE2_DECISIONS.md). The OSP baseline is a documented reconstruction, and novelty remains unproven; neither prevents the scoped feasibility study. Phase 3 is next, with [handoff tasks](research/phase2/HANDOFF.md), but has not started. No implementation, experiments, or paid provisioning have occurred.
+Current status: Phases 1 and 2 are complete as research/design stages, and Phase 3 is complete as synthetic protocol validation. The central question remains whether OSP plus DiLoCo-style infrequent synchronization reduces total communication while preserving full-model quality. See the [Phase 2 overview](research/phase2/README.md), [protocol](research/phase2/PROTOCOL.md), [experiment contract](research/phase2/EXPERIMENTS.md), [source/reconstruction decisions](research/phase2/SOURCES.md), and [review](research/phase2/REVIEW.md). These follow the [user decisions](research/PHASE2_DECISIONS.md). The OSP baseline is a documented reconstruction, and novelty remains unproven; neither prevents the scoped feasibility study. The [Phase 3 implementation](research/phase3/README.md) passes 26 tests and reproduces a frozen two-round trace; see the [independent review](research/phase3/REVIEW.md). This establishes bounded simulator behavior, not training quality or physical network performance. Phase 4 is next and has not started. No model training, package installation, GPU rental or paid provisioning occurred in Phase 3.

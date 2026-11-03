@@ -27,8 +27,9 @@ Do not prematurely replace this question with a specialized scheduling, churn, o
 
 ## Project records
 
-- `research/phase2/README.md`: reviewed Phase 2 design overview; follow its protocol, experiment contract and Phase 3 handoff. Phase 3 has not started. Numerical screening thresholds are design defaults, not observed results or a financial budget.
+- `research/phase2/README.md`: reviewed Phase 2 design overview; follow its protocol, experiment contract and Phase 3 handoff. Phase 3 is complete as synthetic protocol validation; Phase 4 has not started. Numerical screening thresholds are design defaults, not observed results or a financial budget.
 
+- `research/phase3/README.md`: runnable standard-library simulator and reproduction commands. See `research/phase3/REVIEW.md` for independent review. Synthetic endpoints, optimizer-state sentinels and modeled traffic do not establish training quality, native optimizer correctness or network performance.
 - `research/PHASE2_DECISIONS.md`: user-confirmed Phase 2 choices, available hardware and budget constraints. Read before designing the protocol or experiments.
 - `PROJECT_PHASES.md`: roadmap and progress.
 - `research/phase1/README.md`: plain-language research framing.
