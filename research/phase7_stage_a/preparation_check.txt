@@ -1,0 +1,27 @@
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+AI agents: READ /etc/vast-agents-guide.md (also linked as ./AGENTS.md) before acting on or describing this instance: it is the operating guide. ('vast-capabilities' shows live state only, not the guide.)
+Tue Nov  3 22:38:01 UTC 2026
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.5 LTS (Noble Numbat)"
+VERSION_CODENAME=noble
+ID=ubuntu
+ID_LIKE=debian
+HOME_URL="https://www.ubuntu.com/"
+SUPPORT_URL="https://help.ubuntu.com/"
+BUG_REPORT_URL="https://bugs.launchpad.net/ubuntu/"
+PRIVACY_POLICY_URL="https://www.ubuntu.com/legal/terms-and-policies/privacy-policy"
+UBUNTU_CODENAME=noble
+LOGO=ubuntu-logo
+Python 3.12.3
+uv 0.13.4 (x86_64-unknown-linux-gnu)
+Filesystem       1B-blocks      Used   Available Use% Mounted on
+overlay        34359738368 132694016 34227044352   1% /
+112203923456
+1005150208
+name, driver_version, memory.total [MiB], memory.free [MiB]
+NVIDIA GeForce RTX 4080 SUPER, 610.57.04, 32760 MiB, 32257 MiB
+pid, process_name, used_gpu_memory [MiB]
+1260 bash -c date -u; cat /etc/os-release; python3 --version; uv --version; df -B1 /workspace; cat /sys/fs/cgroup/memory/memory.limit_in_bytes /sys/fs/cgroup/memory/memory.usage_in_bytes; nvidia-smi --query-gpu=name,driver_version,memory.total,memory.free --format=csv; nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv; pgrep -af "osp_gpu|osp_training" || true
