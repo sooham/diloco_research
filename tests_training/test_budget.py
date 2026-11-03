@@ -2,6 +2,9 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from argparse import Namespace
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 from unittest.mock import patch
 from osp_training import budget
 
@@ -45,3 +48,55 @@ class Budget(unittest.TestCase):
         self.assertEqual(report['discarded_evaluations'], [{'step': 256}])
         self.assertEqual(report['evaluation_seconds'], 51)
         self.assertEqual(report['snapshot_count'], 3)
+
+    def test_newer_checkpoint_than_report_fails_closed(self):
+        from osp_training.run import validate_resume_report
+        checkpoint = {'step': 128, 'snapshot_count': 3, 'state_hash': 'new'}
+        report = {'last_checkpoint': {'step': 64, 'state_hash': 'old'}, 'steps_completed': 64, 'snapshot_count': 2}
+        with self.assertRaisesRegex(ValueError, 'checkpoint/report skew'):
+            validate_resume_report(report, checkpoint)
+        report.update(last_checkpoint={'step': 128, 'state_hash': 'new'}, steps_completed=128)
+        with self.assertRaisesRegex(ValueError, 'checkpoint/report skew'):
+            validate_resume_report(report, checkpoint)
+        # Report may include evaluations newer than the checkpoint; rewind retains their costs.
+        report.update(snapshot_count=4, steps_completed=256)
+        validate_resume_report(report, checkpoint)
+
+    def test_runner_skew_retains_cost_and_never_loads_or_trains(self):
+        from osp_training import run
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d); attempt = '01-lm-tuning-R'
+            out = root / '.phase4/runs' / attempt
+            (out / 'source').mkdir(parents=True)
+            checkpoint = out / 'checkpoint-128'; checkpoint.mkdir()
+            (checkpoint / 'complete.json').write_text(json.dumps({'step': 128, 'snapshot_count': 3, 'state_hash': 'new'}))
+            reports = root / 'research/phase4/results'; reports.mkdir(parents=True)
+            original = {'id': attempt, 'steps_completed': 64, 'snapshot_count': 2,
+                        'last_checkpoint': {'step': 64, 'state_hash': 'old'}, 'evaluations': [{'step': 0}, {'step': 64}],
+                        'evaluation_seconds': 12, 'checkpoint_bytes_written': 12345, 'compute_seconds': 20,
+                        'checkpoint_seconds': 2, 'resources': []}
+            path = reports / (attempt + '.json'); path.write_text(json.dumps(original))
+            sample = {'rss_bytes': 1, 'peak_process_rss_bytes': 1, 'host_occupied_bytes': 1}
+            cfg = self.config(); cfg.update(stage='tuning', steps=256)
+            with (patch.object(run, 'ROOT', root), patch.object(run, 'resume_attempt', return_value={'previous_elapsed_seconds': 50, 'consumed_steps': 128}),
+                  patch.object(run, 'Guard') as guard, patch.object(run, 'Stream') as stream,
+                  patch.object(run.Training, 'load') as load, patch.object(run, 'finish') as finish,
+                  patch.object(run, 'provenance', return_value={}), patch.object(run.subprocess, 'check_output', return_value='revision'),
+                  patch.object(run.torch, 'set_num_threads'), patch.object(run.torch, 'set_num_interop_threads'),
+                  redirect_stdout(StringIO()), redirect_stderr(StringIO())):
+                guard.return_value.samples = [sample]
+                stream.return_value.state.return_value = {}
+                stream.return_value.unique_segments.return_value = 512
+                self.assertEqual(run.run(Namespace(**cfg), resume_id=attempt), 1)
+                load.assert_not_called()
+                stream.return_value.next.assert_not_called()
+                finish.assert_called_once()
+            result = json.loads(path.read_text())
+            self.assertEqual(result['status'], 'failed')
+            self.assertIn('checkpoint/report skew', result['reason'])
+            self.assertGreaterEqual(result['elapsed_seconds'], 50)
+            self.assertEqual(result['consumed_steps'], 128)
+            self.assertEqual(result['snapshot_count'], 2)
+            self.assertEqual(result['evaluation_seconds'], 12)
+            self.assertEqual(result['checkpoint_bytes_written'], 12345)
+            self.assertNotIn('discarded_snapshot_count', result)

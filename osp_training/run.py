@@ -68,6 +68,16 @@ def rewind_report(report, restored_step):
     report['evaluations'] = [e for e in report['evaluations'] if e['step'] <= restored_step]
 
 
+def validate_resume_report(report, checkpoint):
+    """A durable checkpoint may precede its report write; do not invent lost costs."""
+    published = report.get('last_checkpoint', {})
+    if (published.get('step') != checkpoint['step']
+            or published.get('state_hash') != checkpoint['state_hash']
+            or report.get('steps_completed', -1) < checkpoint['step']
+            or report.get('snapshot_count', -1) < checkpoint['snapshot_count']):
+        raise ValueError('checkpoint/report skew: report does not cover durable checkpoint; attempt cannot resume')
+
+
 def run(args, resume_id=None):
     torch.set_num_threads(2); torch.set_num_interop_threads(1)
     torch.use_deterministic_algorithms(True)
@@ -108,9 +118,10 @@ def run(args, resume_id=None):
             raise MemoryError('preallocation forecast exceeds ten GiB')
         stream = Stream(args.kind, args.seed, ROOT / '.phase4/data', fixed=args.fixed)
         if prior:
-            checkpoints = list(out.glob('checkpoint-*'))
+            checkpoints = [p for p in out.glob('checkpoint-*') if (p / 'complete.json').is_file() and not p.name.endswith('.partial')]
             if not checkpoints: raise ValueError('interrupted before first complete checkpoint; cannot resume')
             checkpoint = max(checkpoints, key=lambda p: int(p.name.split('-')[-1]))
+            validate_resume_report(report, json.loads((checkpoint / 'complete.json').read_text()))
             train, saved = Training.load(checkpoint)
             if saved['attempt_id'] != attempt_id: raise ValueError('checkpoint attempt mismatch')
             stream.restore(saved['data'])
