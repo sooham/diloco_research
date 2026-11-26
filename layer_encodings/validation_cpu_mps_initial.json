@@ -1,0 +1,34 @@
+{
+  "passed": true,
+  "source_sha256": "6e220bd2698ef94a58d48f23e6be2060f4ffe1ac42eb315e85d087e7b8f6e3c5",
+  "python": "3.12.12 (main, Feb 12 2026, 00:42:34) [Clang 21.1.4 ]",
+  "torch": "2.14.1",
+  "checks": [
+    "core mathematical tests",
+    {
+      "check": "ddp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    "ddp interrupted/resumed state exactly matches",
+    {
+      "check": "b-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    {
+      "check": "n-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    "n-sdp interrupted/resumed state exactly matches",
+    {
+      "check": "MPS vs CPU N-SDP",
+      "max_parameter_abs_error": 2.9802322387695312e-08
+    },
+    {
+      "check": "bb-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    }
+  ],
+  "mps_checked": true,
+  "elapsed_seconds": 29.47154612489976,
+  "scope": "synthetic correctness only; no CIFAR-100 download/training or accuracy replication"
+}
