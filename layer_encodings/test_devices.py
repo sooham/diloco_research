@@ -54,13 +54,43 @@ class DeviceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "needs one visible GPU per process"):
             self.placement(self.args("--gpu-layout", "exclusive"), cuda=1, workers=8)
 
-    def test_forced_sharing_and_sdp_staging(self):
+    def test_cuda_ipc_is_explicit_resident_ddp_with_gloo_control(self):
+        args = self.args("--ddp-reduction", "cuda-ipc")
+        for rank in range(8):
+            placement = self.placement(args, cuda=1, workers=8, rank=rank)
+            self.assertEqual(placement.parameter_storage, "device")
+            self.assertEqual(placement.backend, "gloo")
+            self.assertFalse(placement.host_compute)
+            self.assertEqual(placement.microbatch_size, 4)
+            self.assertEqual(placement.contract()["reduction"], "cuda-ipc")
+        for flags, cuda, mps, workers in [
+            ([], 0, False, 8), ([], 0, True, 8), ([], 1, False, 1),
+            (["--engine", "virtual"], 1, False, 1),
+            (["--gpu-layout", "exclusive"], 8, False, 8),
+            (["--parameter-storage", "cpu"], 1, False, 8),
+        ]:
+            with self.subTest(flags=flags, cuda=cuda, mps=mps, workers=workers), self.assertRaises(ValueError):
+                self.placement(self.args("--ddp-reduction", "cuda-ipc", *flags), cuda=cuda, mps=mps, workers=workers)
+
+    def test_forced_sharing_and_resident_sdp(self):
         placement = self.placement(self.args("--gpu-layout", "shared", "--gpu-index", "1"), cuda=8, workers=8)
         self.assertEqual(placement.device, "cuda:1")
         self.assertEqual(placement.backend, "gloo")
         placement = self.placement(self.args("--method", "n-sdp", "--active", "4"), cuda=8, workers=8)
-        self.assertEqual(placement.backend, "gloo")
+        self.assertEqual(placement.backend, "nccl")
         self.assertEqual(placement.parameter_storage, "device")
+        for method in ("b-sdp", "n-sdp", "bb-sdp"):
+            placement = self.placement(self.args("--method", method), cuda=1, workers=8)
+            self.assertEqual(placement.reduction, "cuda-ipc")
+            self.assertEqual(placement.parameter_storage, "device")
+            self.assertEqual(placement.backend, "gloo")
+            self.assertFalse(placement.host_compute)
+            for flags in (("--reduction", "allreduce"), ("--parameter-storage", "cpu")):
+                with self.assertRaises(ValueError):
+                    self.placement(self.args("--method", method, *flags), cuda=1, workers=8)
+            virtual = self.placement(self.args("--method", method), cuda=1)
+            self.assertEqual(virtual.parameter_storage, "device")
+            self.assertEqual(virtual.reduction, "allreduce")
 
     def test_invalid_topologies_and_memory_limits(self):
         with self.assertRaisesRegex(ValueError, "single-node"):

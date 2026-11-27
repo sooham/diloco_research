@@ -76,6 +76,11 @@ class Encoding:
     axis: int | None = None
     indices: tuple | None = None
 
+    def on(self, device):
+        """Cache the fixed index map once on the parameter device."""
+        ids = None if self.axis is None else torch.tensor(self.indices, device=device, dtype=torch.long)
+        return ResidentEncoding(self.shape, self.axis, ids)
+
     def take(self, tensor):
         if self.axis is None:
             return tensor
@@ -88,6 +93,23 @@ class Encoding:
         else:
             ids = torch.tensor(self.indices, device=destination.device, dtype=torch.long)
             destination.index_add_(self.axis, ids, local.to(destination.device))
+
+
+@dataclass(frozen=True)
+class ResidentEncoding:
+    """A fixed mapping whose index tensor already lives beside the parameters."""
+    shape: tuple
+    axis: int | None
+    indices: torch.Tensor | None
+
+    def take(self, tensor):
+        return tensor if self.axis is None else tensor.index_select(self.axis, self.indices)
+
+    def add(self, destination, local):
+        if self.axis is None:
+            destination.add_(local)
+        else:
+            destination.index_add_(self.axis, self.indices, local)
 
 
 def encoding_for(name, shape, config, plan, rank):

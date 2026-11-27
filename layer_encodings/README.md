@@ -3,9 +3,12 @@
 This is a commented PyTorch reconstruction of the **specific public v5** requested
 by the user: [Model Parallelism With Subnetwork Data Parallelism](https://arxiv.org/html/2507.09029v5).
 It includes genuine `DistributedDataParallel` (DDP), B-SDP, N-SDP and
-backward-masked B_b-SDP, with automatic CPU/MPS/CUDA selection. Multiple processes
-can share one accelerator using CPU parameters and Gloo synchronization; dedicated
-CUDA GPUs use NCCL for DDP. Logical workers can also execute sequentially.
+backward-masked B_b-SDP, with automatic CPU/MPS/CUDA selection. CUDA IPC supports
+all four methods on one shared GPU, keeping parameters, gradients, momentum,
+owner averaging and backward-weight refreshes in VRAM. Shared-CUDA SDP selects
+IPC automatically; exclusive CUDA GPUs use NCCL. CPU/MPS synchronization and
+the original DDP all-reduce baseline remain available. Logical workers can also
+execute sequentially and average directly on their parameter device.
 This is a separate experiment package; it does not change the
 historical OSP/DiLoCo implementations, evidence, ledgers or phase authorizations.
 
@@ -69,7 +72,7 @@ the Apple installation itself cannot provide CUDA. No environment is installed
 or modified by these scripts.
 
 ```bash
-~/.venvs/ml/bin/python -m unittest layer_encodings.test_core layer_encodings.test_devices layer_encodings.test_metrics -v
+~/.venvs/ml/bin/python -m unittest layer_encodings.test_core layer_encodings.test_devices layer_encodings.test_metrics layer_encodings.test_cuda_ipc -v
 ~/.venvs/ml/bin/python -m layer_encodings.validate
 ```
 
@@ -79,7 +82,15 @@ tests interrupted/resumed DDP and N-SDP, microbatch accumulation, periodic
 evaluation, throughput arithmetic, checkpoint-bounded JSON histories, and checks
 shared-device execution on MPS/CUDA when available. It uses
 small-width generated-image fixtures in temporary directories. See
-`validation.json` for the actual executed checks and source fingerprint.
+`validation_cuda_ipc_sdp_local.json` for the latest local checks and source fingerprint.
+The shared-buffer test runs three real CPU processes against standard DDP,
+including reordered/multiple buckets, uneven accumulation, delayed arrivals,
+momentum, and rejection of mismatched parameter orders. This validates protocol
+semantics, **not CUDA IPC handles, GPU visibility or cleanup**. SDP checks cover
+three ranks with unequal coordinate owner counts, all three variants at masked
+and full coverage, SGD momentum, backward-weight refresh, assembled state and
+snapshot isolation. `validation_cuda_ipc_local.json` retains the DDP-only report.
+`validation.json` preserves the earlier periodic-evaluation implementation report.
 `validation_cpu_mps_initial.json` and `validation_devices_initial.json` preserve
 earlier implementation reports. **CUDA is not available on the development machine; a passed local
 report does not establish CUDA correctness or a measured 12 GB VRAM fit.**
@@ -94,8 +105,9 @@ the default is eight; `--workers` must match `--nproc-per-node`.
 
 | Detected distributed setup | Execution |
 |---|---|
-| Enough CUDA GPUs for all ranks | One GPU per `LOCAL_RANK`; GPU-resident DDP with NCCL. SDP retains CPU-staged Gloo reductions. |
-| More ranks than visible CUDA GPUs | All ranks share visible GPU 0, with CPU parameters/momentum/DDP buckets, Gloo synchronization, and differentiable GPU compute copies. |
+| Enough CUDA GPUs for all ranks | One GPU per `LOCAL_RANK`; GPU-resident DDP/SDP with NCCL. |
+| More ranks than visible CUDA GPUs, SDP | All ranks share visible GPU 0; GPU-resident parameters/SGD and masked CUDA IPC averaging. Gloo coordinates only. |
+| More ranks than visible CUDA GPUs, DDP | Default baseline: CPU parameters/SGD with Gloo and differentiable GPU compute copies. Select `--reduction cuda-ipc` for GPU-resident DDP. |
 | MPS | The same CPU-parameter/Gloo mechanism, with MPS compute. |
 | CPU | CPU/Gloo DDP or SDP. |
 
@@ -107,7 +119,7 @@ to control the visible GPU set.
 **NCCL is never used for ranks sharing a GPU.** PyTorch documents that NCCL
 requires exclusive GPU access per process and sharing can deadlock.
 [PyTorch process-group documentation](https://docs.pytorch.org/docs/2.15/distributed.html#torch.distributed.init_process_group)
-The shared mode uses actual DDP around CPU leaf parameters. Every forward copies
+The default shared-GPU DDP baseline uses actual DDP around CPU leaf parameters. Every forward copies
 those parameters to CUDA through autograd; backward returns gradients to the
 CPU leaves, where DDP averages them and SGD updates them. It has extra host/device
 transfers and is an emulation of independent GPU workers, not a GPU speedup claim.
@@ -116,7 +128,8 @@ reproduce the paper's independent-GPU measurements.
 
 For the **12 GB target**, shared CUDA defaults to microbatches of 4 and a
 per-process PyTorch allocator cap of `0.75 / number_of_processes` of device VRAM.
-CPU holds persistent optimizer state and DDP buckets. Gradient accumulation
+In the default DDP baseline, CPU holds persistent optimizer state and DDP buckets;
+CUDA IPC retains those tensors on GPU. Gradient accumulation
 preserves 64 images per worker and 512 per update for eight workers; the learning
 rate and epoch budget are unchanged. GroupNorm makes this possible without
 batch-statistics changes. CUDA contexts, external workloads and allocations
@@ -150,9 +163,96 @@ the full-width eight-process check requires the flag above. It records actual
 device capacity and each rank's allocator peaks; it does not label a larger
 GPU as evidence of a 12 GB fit. No GPU is rented or provisioned by these commands.
 
-`--parameter-storage cpu` can also force CPU-owned parameters with dedicated
-accelerator compute. `--parameter-storage device` is rejected for distributed
-MPS or shared CUDA, where this package relies on CPU/Gloo synchronization.
+`--parameter-storage cpu` can force CPU-owned DDP parameters with accelerator
+compute. CUDA SDP requires device storage: its CPU-staged Gloo path was removed.
+Distributed MPS retains CPU parameters/Gloo, since CUDA IPC does not support MPS.
+`--parameter-storage auto` selects device storage for CUDA IPC and exclusive CUDA.
+
+## GPU-resident DDP and SDP processes on one GPU
+
+Select **`--reduction cuda-ipc`** for GPU-resident DDP or any SDP variant.
+`--reduction auto` (default) selects IPC for shared-CUDA SDP and standard
+all-reduce otherwise. The previous `--ddp-reduction` spelling remains an alias,
+and now applies to SDP too. DDP still uses an actual DDP communication hook;
+SDP synchronizes after its local backward. CUDA IPC requires
+Linux, at least two ranks on one host, the same visible CUDA GPU and device mapping
+in every rank, a native CUDA allocator, and the buffer-free FP32 GroupNorm model.
+It rejects CPU/MPS, exclusive-GPU layouts and CPU parameter storage.
+Use the native allocator with `expandable_segments` disabled. Unsupported IPC
+fails explicitly; the mode never silently falls back to host gradient reduction.
+
+```bash
+CUDA_VISIBLE_DEVICES=0 python -m torch.distributed.run \
+  --master-addr=127.0.0.1 --nproc-per-node=8 \
+  -m layer_encodings.train --method ddp --device cuda --gpu-layout shared \
+  --reduction cuda-ipc --workers 8 --microbatch-size 4 \
+  --steps 2 --eval-size 8 --output layer_encodings/runs/cuda-ipc-smoke
+```
+
+This command uses synthetic images and downloads nothing. The defaults still
+give ResNet-18 width 64, 64 examples per rank, effective batch 512, and the same
+optimizer and LR schedule. For SDP, change `--method ddp` to `--method b-sdp
+--active 4`, `--method n-sdp --active 4`, or `--method bb-sdp --active 4`.
+Existing DDP baseline commands retain standard Gloo/NCCL all-reduce.
+`study.py --reduction cuda-ipc --gpu-layout shared --device cuda` applies IPC
+to all DDP/SDP cells. Placement metadata and aggregation separate these modes.
+
+The hook publishes each completed gradient bucket into a persistent CUDA input
+buffer. Rank zero reads the other ranks' buffers through CUDA IPC mappings,
+sums the pre-divided gradients using CUDA tensor operations, and publishes a
+shared CUDA result. All ranks copy that result into their DDP buckets and run
+their own GPU SGD updates. SDP packs owned gradients into the same global
+coordinate layout, zeroing missing blocks/channels, then divides the shared sum
+by the **actual number of owners of each coordinate**:
+
+`mean_gradient[j] = sum_r(mask[r,j] * gradient[r,j]) / sum_r(mask[r,j])`
+
+DDP is the all-ones mask case. N-SDP uses fixed channel mappings cached on the
+parameter device. Only owners receive reduced gradients and maintain SGD
+momentum. B_b-SDP additionally packs owner weights after the optimizer step and
+refreshes frozen nonowner weights before the next forward/input backward.
+Test-model assembly uses the same GPU owner-weight reduction. SDP makes one
+packed reduction per phase, rather than a control barrier for each parameter.
+Gloo carries startup handle metadata, bucket/phase-order
+checks and barriers; **training gradient payloads never go through Gloo or CPU**.
+Weights, gradients and momentum remain GPU-resident across updates. Input batches,
+scalar metrics, initial DDP synchronization and explicit checkpoint/export copies
+still involve the host; this is not a claim of zero host/device activity.
+
+There is one full-gradient input buffer per rank and one result buffer on rank
+zero (about 42.8 MiB per FP32 full-model buffer). Peer mappings alias those
+allocations. Extra resident models, gradients, momentum, buckets and activations
+also consume VRAM. The existing microbatch and allocator limits apply, including
+to rank-zero evaluation. **A 12 GB fit and a speedup are unverified.** This first
+implementation waits for CUDA completion around CPU coordination and does not
+overlap reduction with backward. Eliminating host payload transfers alone does
+not guarantee improved throughput.
+
+Before a long run on NVIDIA hardware, run the synthetic CUDA correctness checks:
+
+```bash
+python -m layer_encodings.validate --cuda-ipc \
+  --report layer_encodings/validation_cuda_ipc.json
+# Additional full-width, eight-process capacity check (two synthetic updates):
+python -m layer_encodings.validate --cuda-ipc-12gb-smoke \
+  --report layer_encodings/validation_cuda_ipc_full.json
+```
+
+The CUDA checks exercise three ranks and repeated IPC buffer lifetimes, compare
+GPU gradients/SGD momentum against Gloo DDP, check unequal-owner means and all
+SDP variants against CPU/Gloo, then check ResNet state, periodic evaluation,
+exact interrupted/resumed CUDA state and per-rank residency for all methods.
+The full check additionally runs two updates for **each of the four methods**
+at eight ranks/full width and reports actual device capacity and allocator peaks;
+a result on a larger GPU does not establish a 12 GB fit. Neither command rents
+hardware or downloads data. These CUDA checks have **not** run on the development
+Mac. On normal shutdown, imported views are released before their producers;
+a rank failure terminates the torchrun job, with no in-process recovery/retry.
+
+CUDA handle/refcount support uses PyTorch's internal `reduce_tensor` and
+`rebuild_cuda_tensor` helpers, isolated in `cuda_ipc.py`; rerun CUDA validation
+when changing the PyTorch build. See [PyTorch CUDA tensor sharing](https://docs.pytorch.org/docs/2.14/multiprocessing.html#sharing-cuda-tensors)
+and [DDP communication hooks](https://docs.pytorch.org/docs/2.14/ddp_comm_hooks.html).
 
 ## Short local examples
 
@@ -349,14 +449,26 @@ code; this update does not bypass source checks or migrate them silently.
 
 ## Measurement boundaries
 
-- SDP uses CPU-staged **dense zero-padded all-reduces**, streaming one global parameter
-  at a time. Compact forward models reduce resident parameter tensors, but this
-  transport does not establish sparse communication savings. Backward mode also
-  counts unowned-parameter refresh collectives.
+- SDP reduces **dense zero-padded coordinates** on its parameter device. IPC
+  packs the global vector; CPU/Gloo and exclusive CUDA/NCCL stream one global
+  parameter at a time. Virtual CPU/MPS/CUDA workers average locally on-device.
+  CUDA gradients/weights are never staged through CPU by `Synchronizer`.
+  Compact models reduce resident model tensors, but the dense IPC buffers do
+  not establish sparse communication savings. B_b counts weight refresh too.
 - DDP's standard mean all-reduce hook counts submitted gradient-bucket bytes.
   These and SDP's input-tensor byte counters are **not physical wire bytes**.
   Initialization, control/metric messages, process bootstrap, packet overhead
   and retries are excluded. Evaluation assembly has a separate counter.
+- CUDA IPC instead records `training_cuda_ipc_input_bytes` and
+  `training_cuda_ipc_reductions` per rank. These count logical gradient/BB-refresh payloads
+  published to shared buffers, not measured GPU memory-bus or network traffic.
+  Its Gloo training-gradient input counter is zero; control traffic remains
+  nonzero and unmeasured. `evaluation_cuda_ipc_input_bytes` and
+  `evaluation_cuda_ipc_reductions` count SDP model assembly separately.
+  The startup probe is excluded. Logs include parameter,
+  gradient and optimizer device names. `session_cuda_ipc_reduction_seconds`
+  includes coordination and is already part of training wall time (inside
+  backward for DDP; explicit synchronization for SDP). Evaluation is excluded.
 - Virtual execution reports zero collective/network bytes. CPU↔MPS/CUDA copies are
   local transfers and are not measured as network traffic.
 - Tensor storage is recorded per resident logical worker. RSS is a process
@@ -383,6 +495,7 @@ code; this update does not bypass source checks or migrate them silently.
 - `devices.py`: auto placement, CPU-owned accelerator compute, microbatch accumulation.
 - `metrics.py`: atomic plotting JSON, explicit throughput units and history snapshots.
 - `sync.py`: holder averaging, backward refresh, full-model assembly, counters.
+- `cuda_ipc.py`: CUDA handle exchange, shared-buffer GPU sum/mean and DDP hook.
 - `train.py`: actual DDP and logical-worker loops, checkpoints, periodic full-model evaluation.
-- `test_core.py`, `test_devices.py`, `test_metrics.py`, `validate.py`: mathematical, placement, metrics and multiprocess checks.
+- `test_core.py`, `test_devices.py`, `test_metrics.py`, `test_cuda_ipc.py`, `validate.py`: mathematical, placement, metrics and multiprocess checks.
 - `study.py`, `summarize.py`: command matrix and seed aggregation.

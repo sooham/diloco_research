@@ -1,0 +1,65 @@
+{
+  "passed": true,
+  "source_sha256": "c545f5e4b6bf6430949440896e8117ad602d3ace2c61e34032cfec43258d5922",
+  "python": "3.12.12 (main, Feb 12 2026, 00:42:34) [Clang 21.1.4 ]",
+  "torch": "2.14.1",
+  "checks": [
+    "core mathematical, device policy, microbatch and metric tests",
+    "three-process CPU shared-buffer protocol vs standard DDP: rebuilt buckets, no_sync, delayed arrivals, SGD momentum; mismatched buckets rejected (not CUDA transport validation)",
+    "three-process masked and full-coverage B/N/BB-SDP: analytic unequal-owner means, gradients/SGD vs CPU Gloo, unowned-weight refresh, snapshot isolation and assembly counters",
+    {
+      "check": "ddp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    "ddp interrupted/resumed state exactly matches",
+    {
+      "check": "ddp shared MPS / CPU leaves vs CPU",
+      "max_parameter_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "check": "b-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    {
+      "check": "b-sdp shared MPS / CPU leaves vs CPU",
+      "max_parameter_abs_error": 5.960464477539063e-08
+    },
+    {
+      "check": "n-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    "n-sdp interrupted/resumed state exactly matches",
+    {
+      "check": "MPS vs CPU N-SDP",
+      "max_parameter_abs_error": 2.9802322387695312e-08
+    },
+    {
+      "check": "n-sdp shared MPS / CPU leaves vs CPU",
+      "max_parameter_abs_error": 2.9802322387695312e-08
+    },
+    {
+      "check": "bb-sdp virtual vs real Gloo",
+      "max_parameter_abs_error": 0.0
+    },
+    {
+      "check": "bb-sdp shared MPS / CPU leaves vs CPU",
+      "max_parameter_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "check": "uneven DDP microbatches preserve update and collective count",
+      "max_parameter_abs_error": 5.960464477539063e-08
+    },
+    "ddp-virtual periodic/full-test metrics, unchanged training and checkpoint-bounded resume",
+    "ddp-distributed periodic/full-test metrics, unchanged training and checkpoint-bounded resume",
+    "n-sdp-distributed periodic/full-test metrics, unchanged training and checkpoint-bounded resume"
+  ],
+  "mps_checked": true,
+  "cuda_checked": false,
+  "cuda_shared_full_resnet_checked": false,
+  "cuda_ipc_checked": false,
+  "cuda_ipc_full_suite_checked": false,
+  "cuda_ipc_full_resnet_checked": false,
+  "cuda_status": "not checked; CUDA hardware/build unavailable or checks disabled",
+  "elapsed_seconds": 70.45989300007932,
+  "scope": "synthetic correctness only; no CIFAR-100 download/training or accuracy replication"
+}

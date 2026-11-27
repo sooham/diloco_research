@@ -18,10 +18,15 @@ def main():
     p.add_argument("--engine", choices=["distributed", "virtual"], default="distributed")
     p.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
     p.add_argument("--gpu-layout", choices=["auto", "shared", "exclusive"], default="auto")
+    p.add_argument("--reduction", "--ddp-reduction", dest="reduction", choices=["auto", "allreduce", "cuda-ipc"], default="auto",
+                   help="applies to DDP and all SDP cells; old --ddp-reduction spelling remains an alias")
     p.add_argument("--microbatch-size", type=int, default=0)
     p.add_argument("--eval-every", type=int, default=100)
     p.add_argument("--log-every", type=int, default=10)
     args = p.parse_args()
+    if args.reduction == "cuda-ipc" and (args.engine != "distributed" or args.device not in {"auto", "cuda"}
+                                            or args.gpu_layout != "shared"):
+        p.error("CUDA IPC commands require distributed CUDA/auto with --gpu-layout shared")
     if args.microbatch_size < 0:
         p.error("microbatch-size cannot be negative")
     if args.eval_every < 0 or args.log_every < 1:
@@ -44,6 +49,7 @@ def main():
                             "--seed", str(seed), "--mask-seed", str(1234 + seed), "--dataset", "cifar100",
                             "--data-root", args.data_root, "--full-run", "--checkpoint-every", "1000",
                             "--output", f"{args.output_root}/{schedule}/{method}-{active}/seed-{seed}"]
+                command += ["--reduction", args.reduction]
                 print(shlex.join(command))
 
 

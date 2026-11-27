@@ -1,9 +1,11 @@
 """Device discovery and memory-conscious single-host execution policies.
 
-NCCL requires each process to own its GPU exclusively. Shared-GPU runs keep
+NCCL requires each process to own its GPU exclusively. Default shared-GPU runs keep
 leaf parameters, momentum and DDP buckets on CPU, use Gloo, and copy parameters
 to the accelerator through autograd for each microbatch. Gradients flow back
 to the CPU leaves and real DDP performs its usual mean reduction there.
+CUDA IPC keeps DDP/SDP training state on CUDA and uses Gloo only for control.
+Shared-CUDA SDP selects IPC automatically; exclusive CUDA SDP uses NCCL.
 """
 
 from contextlib import nullcontext
@@ -25,6 +27,7 @@ class Placement:
     backend: str | None
     microbatch_size: int
     cuda_memory_fraction: float | None
+    reduction: str
 
     @property
     def host_compute(self):
@@ -35,7 +38,8 @@ class Placement:
         return {"engine": self.engine, "device_type": torch.device(self.device).type,
                 "parameter_storage": self.parameter_storage, "gpu_layout": self.gpu_layout,
                 "backend": self.backend, "microbatch_size": self.microbatch_size,
-                "cuda_memory_fraction": self.cuda_memory_fraction}
+                "cuda_memory_fraction": self.cuda_memory_fraction,
+                "reduction": self.reduction}
 
 
 def choose_placement(args, *, cuda_count, mps_available, world_size=1, local_world_size=1, local_rank=0):
@@ -79,12 +83,27 @@ def choose_placement(args, *, cuda_count, mps_available, world_size=1, local_wor
             layout, index = "single", args.gpu_index
         device = f"cuda:{index}"
     kind = torch.device(device).type
+    reduction = args.reduction
+    if reduction == "auto":
+        reduction = "cuda-ipc" if args.method != "ddp" and layout == "shared" and world_size >= 2 else "allreduce"
+    ipc = reduction == "cuda-ipc"
+    if ipc and not (distributed and kind == "cuda"
+                    and layout == "shared" and world_size >= 2):
+        raise ValueError("--reduction cuda-ipc requires CUDA, --gpu-layout shared, "
+                         "and at least two single-node torchrun processes")
+    if kind == "cuda" and args.method != "ddp" and layout == "shared" and world_size >= 2 and not ipc:
+        raise ValueError("Shared-CUDA SDP uses --reduction cuda-ipc (or auto); CPU-staged Gloo was removed")
     storage = args.parameter_storage
     if storage == "auto":
-        storage = "cpu" if kind == "cpu" or layout == "shared" or (distributed and kind == "mps") else "device"
+        host_default = kind == "cpu" or (layout == "shared" and args.method == "ddp") or (distributed and kind == "mps")
+        storage = "device" if ipc or not host_default else "cpu"
+    if ipc and storage != "device":
+        raise ValueError("CUDA IPC requires --parameter-storage device (or auto)")
     if kind == "cpu":
         storage = "cpu"
-    if distributed and storage == "device" and (layout == "shared" or kind == "mps"):
+    if kind == "cuda" and args.method != "ddp" and storage != "device":
+        raise ValueError("CUDA SDP keeps parameters on device; CPU-staged Gloo was removed")
+    if distributed and storage == "device" and ((layout == "shared" and world_size > 1) or kind == "mps") and not ipc:
         raise ValueError("Shared CUDA and distributed MPS require --parameter-storage cpu (Gloo synchronization)")
     microbatch = args.microbatch_size
     if microbatch == 0:
@@ -100,10 +119,10 @@ def choose_placement(args, *, cuda_count, mps_available, world_size=1, local_wor
             raise ValueError("Per-process CUDA fractions exceed the shared GPU's total capacity")
     backend = None
     if distributed:
-        # SDP still uses its documented CPU staging implementation. Dedicated
-        # CUDA DDP is the only path with accelerator-resident NCCL collectives.
-        backend = "nccl" if kind == "cuda" and storage == "device" and args.method == "ddp" else "gloo"
-    return Placement(engine, device, storage, layout, backend, microbatch, fraction)
+        # NCCL only for exclusive GPUs (or a lone process); IPC shares a GPU
+        # using a Gloo CONTROL group without Gloo gradient tensor collectives.
+        backend = "nccl" if kind == "cuda" and storage == "device" and not ipc else "gloo"
+    return Placement(engine, device, storage, layout, backend, microbatch, fraction, reduction)
 
 
 def discover(args):

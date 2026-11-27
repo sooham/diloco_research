@@ -28,6 +28,7 @@ from torch import nn
 from torch.nn.parallel import DistributedDataParallel
 
 from .config import Config, learning_rate, training_steps
+from .cuda_ipc import CudaIpcAverager, cuda_ipc_hook
 from .data import Batches, Images
 from .devices import (AcceleratorCompute, activate, backward_batch, discover,
                       max_control, sum_control, synchronize_device)
@@ -71,8 +72,11 @@ def memory_record(models, optimizers, device):
             "parameter_device": str(next(model.parameters()).device),
             "parameter_bytes": sum(p.numel() * p.element_size() for p in model.parameters()),
             "gradient_bytes": sum(p.grad.numel() * p.grad.element_size() for p in model.parameters() if p.grad is not None),
+            "gradient_devices": sorted({str(p.grad.device) for p in model.parameters() if p.grad is not None}),
             "optimizer_tensor_bytes": sum(v.numel() * v.element_size() for state in optimizer.state.values()
                                           for v in state.values() if isinstance(v, torch.Tensor)),
+            "optimizer_tensor_devices": sorted({str(v.device) for state in optimizer.state.values()
+                                                for v in state.values() if isinstance(v, torch.Tensor)}),
         })
     record = {"process_lifetime_peak_rss_bytes": peak_bytes, "resident_workers": rows}
     if torch.device(device).type == "mps":
@@ -212,14 +216,20 @@ def run(args):
                       if args.resume else (0, new_history(contract)))
     if target_steps <= start:
         raise ValueError("--steps must exceed the restored step (it is a total endpoint, not extra steps)")
+    ipc = (CudaIpcAverager(models[0], sync.traffic, shapes=shapes, config=config, plan=plan)
+           if placement.reduction == "cuda-ipc" else None)
+    if ipc is not None:
+        sync.attach_ipc(ipc)
     output = Path(args.output)
     if rank == 0:
         output.mkdir(parents=True, exist_ok=False)
         write_json(output / "metadata.json", {
             "contract": contract, "python": sys.version, "platform": platform.platform(),
             "status": "implementation reconstruction; no exact-reproduction claim",
-            "execution": f"real DDP ({placement.backend}, {args.device} compute)" if distributed and config.method == "ddp" else args.engine,
+            "execution": (f"{config.method} processes ({placement.reduction}, {placement.backend}, {args.device} compute)"
+                          if distributed else args.engine),
             "placement": placement.contract(),
+            "cuda_ipc": ipc.description() if ipc is not None else None,
             "cuda_device_name": torch.cuda.get_device_name(args.device) if torch.device(args.device).type == "cuda" else None,
             "compute_ratio_estimated": compute_ratio, "planned_steps": total_steps,
             "requested_endpoint": target_steps, "global_batch": batches.global_batch,
@@ -241,10 +251,14 @@ def run(args):
     if distributed and config.method == "ddp":
         # This is actual DDP; its autograd hooks perform gradient averaging.
         # GN has no running buffers, so no BN statistics need synchronization.
-        device_ids = [torch.device(args.device).index] if placement.backend == "nccl" else None
+        device_ids = ([torch.device(args.device).index] if placement.parameter_storage == "device"
+                      and torch.device(args.device).type == "cuda" else None)
         ddp = DistributedDataParallel(forward_models[0], device_ids=device_ids,
                                       broadcast_buffers=False, gradient_as_bucket_view=True)
-        ddp.register_comm_hook(sync.traffic, ddp_counting_hook)
+        if ipc is not None:
+            ddp.register_comm_hook(ipc, cuda_ipc_hook)
+        else:
+            ddp.register_comm_hook(sync.traffic, ddp_counting_hook)
         forward_models = [ddp]
     log_path = output / f"metrics-rank-{rank}.jsonl"
     began = time.perf_counter()
@@ -328,6 +342,7 @@ def run(args):
                    "session_elapsed_seconds": time.perf_counter() - began,
                    "session_forward_backward_seconds": accumulated_compute,
                    "session_sync_optimizer_seconds": accumulated_sync,
+                   "session_cuda_ipc_reduction_seconds": ipc.seconds if ipc is not None else 0.0,
                    "traffic": sync.traffic.as_dict(), "memory": memory_record(models, optimizers, args.device)}
             with log_path.open("a") as handle:
                 handle.write(json.dumps(row, allow_nan=False) + "\n")
@@ -346,14 +361,18 @@ def run(args):
             synchronize_device(args.device)
             evaluation_began = time.perf_counter()
             if distributed and config.method == "ddp":
-                full_state = cpu_tree(models[0].state_dict()) if rank == 0 else {}
+                # IPC mode keeps evaluation weights on-device as well. Only
+                # explicit checkpoint/export I/O copies weights to the host.
+                full_state = ((models[0].state_dict() if ipc is not None else cpu_tree(models[0].state_dict()))
+                              if rank == 0 else {})
             else:
                 full_state = sync.assembled_state()
             if rank == 0:
                 if test_data is None:
                     test_data = Images(args.dataset, args.data_root, False, config.seed, args.eval_size)
                 # Respect the shared accelerator's microbatch memory limit.
-                eval_batch = min(args.eval_batch_size, placement.microbatch_size) if placement.host_compute else args.eval_batch_size
+                eval_batch = (min(args.eval_batch_size, placement.microbatch_size)
+                              if placement.host_compute or placement.gpu_layout == "shared" else args.eval_batch_size)
                 evaluated = evaluate(full_state, config, test_data, eval_batch, args.device)
             if distributed:
                 dist.barrier()
@@ -381,7 +400,7 @@ def run(args):
                 write_json(output / "metrics.json", history, compact=True)
                 if final_step:
                     final_evaluation = evaluated
-                    torch.save(full_state, output / "full_model.pt")
+                    torch.save(cpu_tree(full_state), output / "full_model.pt")
             del full_state
         if checkpoint_now:
             checkpoint = save_checkpoint(output, completed, contract, models, optimizers, sync.traffic,
@@ -413,6 +432,8 @@ def run(args):
         # Preserve per-rank counters including the final assembly.
         write_json(output / f"traffic-rank-{rank}.json", sync.traffic.as_dict())
         dist.barrier()
+    if ipc is not None:
+        ipc.close()
 
 
 def parser():
@@ -426,7 +447,9 @@ def parser():
                    help="auto: one CUDA GPU per rank if enough are visible, otherwise share --gpu-index")
     p.add_argument("--gpu-index", type=int, default=0, help="visible CUDA index for shared/virtual placement")
     p.add_argument("--parameter-storage", choices=["auto", "cpu", "device"], default="auto",
-                   help="auto: CPU leaves/Gloo for shared accelerators; device leaves otherwise")
+                   help="auto: CPU leaves for shared accelerators, device leaves for CUDA IPC/exclusive CUDA")
+    p.add_argument("--reduction", "--ddp-reduction", dest="reduction", choices=["auto", "allreduce", "cuda-ipc"], default="auto",
+                   help="auto: CUDA IPC for shared-CUDA SDP, standard all-reduce otherwise; cuda-ipc also supports DDP")
     p.add_argument("--microbatch-size", type=int, default=0,
                    help="0: 4 for shared CUDA/distributed MPS, otherwise the full local batch; accumulation preserves batch size")
     p.add_argument("--cuda-memory-fraction", type=float,
