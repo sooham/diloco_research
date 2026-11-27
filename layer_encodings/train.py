@@ -12,7 +12,7 @@ No command in this package downloads CIFAR-100.
 """
 
 import argparse
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import hashlib
 import json
 import os
@@ -30,8 +30,10 @@ from torch.nn.parallel import DistributedDataParallel
 from .config import Config, learning_rate, training_steps
 from .data import Batches, Images
 from .devices import (AcceleratorCompute, activate, backward_batch, discover,
-                      sum_control, synchronize_device)
+                      max_control, sum_control, synchronize_device)
 from .masks import make_plan
+from .metrics import (append_record, new_history, read_checkpoint_history,
+                      throughput, write_json)
 from .model import ResNet18, estimate_conv_flops, initial_state, make_worker
 from .sync import Synchronizer, ddp_counting_hook
 
@@ -42,10 +44,6 @@ def source_hash():
         digest.update(path.name.encode())
         digest.update(path.read_bytes())
     return digest.hexdigest()
-
-
-def write_json(path, data):
-    path.write_text(json.dumps(data, indent=2, allow_nan=False) + "\n")
 
 
 def cpu_tree(value):
@@ -90,7 +88,7 @@ def memory_record(models, optimizers, device):
     return record
 
 
-def save_checkpoint(output, step, contract, models, optimizers, traffic, rank, distributed):
+def save_checkpoint(output, step, contract, models, optimizers, traffic, rank, distributed, history):
     destination = output / f"checkpoint-{step:08d}"
     destination.mkdir(exist_ok=True)
     data = {"step": step, "contract": contract,
@@ -104,6 +102,9 @@ def save_checkpoint(output, step, contract, models, optimizers, traffic, rank, d
     if distributed:
         dist.barrier()
     if rank == 0:
+        # Snapshot the exact history at this step, rather than recovering from
+        # a run-level file that might contain observations AFTER the checkpoint.
+        write_json(destination / "metrics.json", history, compact=True)
         # The marker only appears AFTER every rank has saved its complete step.
         write_json(destination / "complete.json", {"step": step, "contract": contract})
     if distributed:
@@ -126,22 +127,36 @@ def restore_checkpoint(path, contract, models, optimizers, traffic, rank):
         optimizer.load_state_dict(saved_optimizer)
     for key, value in state["traffic"].items():
         setattr(traffic, key, value)
-    return state["step"]
+    history = read_checkpoint_history(path / "metrics.json", contract, state["step"])
+    return state["step"], history
 
 
 @torch.no_grad()
 def evaluate(state, config, dataset, batch_size, device):
-    model = ResNet18(config.width).to(device)
+    # Model construction consumes CPU RNG even when weights are immediately
+    # replaced. Preserve the training RNG across monitoring evaluations.
+    with torch.random.fork_rng(devices=[]):
+        model = ResNet18(config.width).to(device)
     model.load_state_dict(state)
     model.eval()
     total_loss, correct = 0.0, 0
+    forward_passes = 0
+    synchronize_device(device)
+    began = time.perf_counter()
     for start in range(0, len(dataset), batch_size):
         x, y = dataset.batch(range(start, min(start + batch_size, len(dataset))))
         x, y = x.to(device), y.to(device)
         logits = model(x)
         total_loss += float(nn.functional.cross_entropy(logits, y, reduction="sum"))
         correct += int((logits.argmax(1) == y).sum())
-    return {"loss": total_loss / len(dataset), "top1_percent": 100 * correct / len(dataset), "examples": len(dataset)}
+        forward_passes += 1
+    synchronize_device(device)
+    seconds = time.perf_counter() - began
+    return {"loss": total_loss / len(dataset), "top1_percent": 100 * correct / len(dataset),
+            "examples": len(dataset), "forward_passes": forward_passes,
+            "test_forward_loop_seconds": seconds,
+            "examples_per_second": len(dataset) / seconds,
+            "forward_passes_per_second": forward_passes / seconds}
 
 
 def run(args):
@@ -161,7 +176,7 @@ def run(args):
     torch.set_num_threads(args.threads)
     torch.manual_seed(config.seed)
     train_data = Images(args.dataset, args.data_root, True, config.seed, args.synthetic_size)
-    # Test access occurs only at the requested endpoint; no tuning on test data.
+    # The user-requested test monitoring never changes training or selects weights.
     batches = Batches(train_data, config)
     plan = make_plan(config)
     initial = initial_state(config)
@@ -189,8 +204,12 @@ def run(args):
                 "dataset_size": len(train_data), "synthetic_eval_size": args.eval_size,
                 "engine": args.engine, "device": torch.device(args.device).type,
                 "placement": placement.contract(), "total_steps": total_steps,
+                "monitoring": {"eval_every": args.eval_every, "log_every": args.log_every,
+                               "eval_batch_size": args.eval_batch_size,
+                               "checkpoint_every": args.checkpoint_every},
                 "torch_version": str(torch.__version__)}
-    start = restore_checkpoint(args.resume, contract, models, optimizers, sync.traffic, rank) if args.resume else 0
+    start, history = (restore_checkpoint(args.resume, contract, models, optimizers, sync.traffic, rank)
+                      if args.resume else (0, new_history(contract)))
     if target_steps <= start:
         raise ValueError("--steps must exceed the restored step (it is a total endpoint, not extra steps)")
     output = Path(args.output)
@@ -212,6 +231,10 @@ def run(args):
                             "FLOP estimates exclude GN/activation/loss/optimizer/communication",
                             "Lifetime RSS is not per-device CUDA peak memory"],
         })
+        history["sessions"].append({"output": str(output), "resume_from": args.resume,
+                                    "start_step": start, "requested_endpoint": target_steps,
+                                    "started_at_utc": datetime.now(timezone.utc).isoformat()})
+        write_json(output / "metrics.json", history, compact=True)
     if distributed:
         dist.barrier()
     forward_models = [AcceleratorCompute(model, args.device) for model in models] if placement.host_compute else models
@@ -226,6 +249,17 @@ def run(args):
     log_path = output / f"metrics-rank-{rank}.jsonl"
     began = time.perf_counter()
     accumulated_compute, accumulated_sync = 0.0, 0.0
+    training_seconds = history["train"][-1]["training_seconds_total"] if history["train"] else 0.0
+    initial_training_seconds = training_seconds
+    evaluation_seconds = history["test"][-1]["evaluation_seconds_total"] if history["test"] else 0.0
+    test_data = None  # Load once, on rank zero, only when evaluation is due.
+    final_evaluation = None
+    window_start_step = start
+    window_statistics = [0.0, 0, 0, 0]  # loss sum, correct, examples, microbatch forwards
+    if distributed:
+        dist.barrier()
+    synchronize_device(args.device)
+    window_began = time.perf_counter()
     for step in range(start, target_steps):
         lr = learning_rate(config, step, total_steps)
         for optimizer in optimizers:
@@ -234,12 +268,15 @@ def run(args):
                 group["lr"] = lr
         step_start = time.perf_counter()
         loss_sum, correct = 0.0, 0
+        examples, forward_passes = 0, 0
         for worker_rank, model in zip(ranks, forward_models):
             model.train()
             x, y = batches.get(step, worker_rank)
             batch_loss, batch_correct = backward_batch(model, x, y, args.device, placement.microbatch_size)
             loss_sum += batch_loss
             correct += batch_correct
+            examples += len(y)
+            forward_passes += (len(y) + placement.microbatch_size - 1) // placement.microbatch_size
         synchronize_device(args.device)
         compute_end = time.perf_counter()
         if not (distributed and config.method == "ddp"):
@@ -253,17 +290,41 @@ def run(args):
         accumulated_sync += update_end - compute_end
         if not torch.isfinite(torch.tensor(loss_sum)):
             raise FloatingPointError("Nonfinite loss")
-        if (step + 1) % args.log_every == 0 or step + 1 == target_steps:
+        for index, value in enumerate((loss_sum, correct, examples, forward_passes)):
+            window_statistics[index] += value
+        completed = step + 1
+        final_step = completed == target_steps
+        cadence_eval = args.eval_every > 0 and completed % args.eval_every == 0
+        evaluate_now = cadence_eval or final_step
+        checkpoint_now = final_step or (args.checkpoint_every > 0 and completed % args.checkpoint_every == 0)
+        # Flush before any pause. No evaluation, checkpoint I/O, or JSON writes
+        # then leak into the next training window's throughput denominator.
+        log_now = completed % args.log_every == 0 or evaluate_now or checkpoint_now
+        if log_now:
+            window_seconds = time.perf_counter() - window_began
             # Metrics collectives are control traffic, separately excluded from
             # the training tensor byte counter (see metadata/README).
-            statistics = torch.tensor([loss_sum, correct], dtype=torch.float64)
+            statistics = torch.tensor(window_statistics, dtype=torch.float64)
+            duration = torch.tensor([window_seconds], dtype=torch.float64)
             if distributed:
                 sum_control(statistics, args.device)
-            row = {"step": step + 1, "epoch_equivalent": (step + 1) / batches.steps_per_epoch,
-                   "lr": lr, "train_loss": float(statistics[0]) / batches.global_batch,
-                   "train_top1_percent": 100 * float(statistics[1]) / batches.global_batch,
-                   "examples_consumed_total": (step + 1) * batches.global_batch,
-                   "estimated_conv_linear_training_flops_total": int(cost_sum) * config.batch_per_worker * (step + 1),
+                max_control(duration, args.device)
+            window_seconds = float(duration[0])
+            training_seconds += window_seconds
+            window_steps = completed - window_start_step
+            global_examples, global_forwards = int(statistics[2]), int(statistics[3])
+            if global_examples != window_steps * batches.global_batch:
+                raise RuntimeError("Logged examples do not match the configured effective batch")
+            window_flops = int(cost_sum) * config.batch_per_worker * window_steps
+            row = {"step": completed, "window_start_step": window_start_step + 1,
+                   "window_steps": window_steps, "epoch_equivalent": completed / batches.steps_per_epoch,
+                   "lr": lr, "train_loss": float(statistics[0]) / global_examples,
+                   "train_top1_percent": 100 * float(statistics[1]) / global_examples,
+                   "examples_window": global_examples, "forward_passes_window": global_forwards,
+                   "examples_consumed_total": completed * batches.global_batch,
+                   "estimated_conv_linear_training_flops_total": int(cost_sum) * config.batch_per_worker * completed,
+                   "training_window_seconds": window_seconds, "training_seconds_total": training_seconds,
+                   **throughput(global_examples, window_steps, global_forwards, window_flops, window_seconds),
                    "session_elapsed_seconds": time.perf_counter() - began,
                    "session_forward_backward_seconds": accumulated_compute,
                    "session_sync_optimizer_seconds": accumulated_sync,
@@ -271,26 +332,78 @@ def run(args):
             with log_path.open("a") as handle:
                 handle.write(json.dumps(row, allow_nan=False) + "\n")
             if rank == 0:
-                print(json.dumps({key: row[key] for key in ("step", "lr", "train_loss", "session_elapsed_seconds")}), flush=True)
-        if args.checkpoint_every and (step + 1) % args.checkpoint_every == 0:
-            save_checkpoint(output, step + 1, contract, models, optimizers, sync.traffic, rank, distributed)
-    checkpoint = save_checkpoint(output, target_steps, contract, models, optimizers, sync.traffic, rank, distributed)
-    training_elapsed = time.perf_counter() - began
-    if distributed and config.method == "ddp":
-        full_state = cpu_tree(models[0].state_dict()) if rank == 0 else {}
-    else:
-        full_state = sync.assembled_state()
+                append_record(history, "train", row)
+                print(json.dumps({key: row[key] for key in (
+                    "step", "lr", "train_loss", "examples_per_second", "global_batches_per_second",
+                    "forward_passes_per_second", "estimated_training_tflops_per_second")}), flush=True)
+                write_json(output / "metrics.json", history, compact=True)
+        if evaluate_now:
+            # Every rank participates in SDP union assembly and then waits until
+            # rank zero completes evaluation. No rank starts the next backward
+            # while another is still evaluating/assembling a different state.
+            if distributed:
+                dist.barrier()
+            synchronize_device(args.device)
+            evaluation_began = time.perf_counter()
+            if distributed and config.method == "ddp":
+                full_state = cpu_tree(models[0].state_dict()) if rank == 0 else {}
+            else:
+                full_state = sync.assembled_state()
+            if rank == 0:
+                if test_data is None:
+                    test_data = Images(args.dataset, args.data_root, False, config.seed, args.eval_size)
+                # Respect the shared accelerator's microbatch memory limit.
+                eval_batch = min(args.eval_batch_size, placement.microbatch_size) if placement.host_compute else args.eval_batch_size
+                evaluated = evaluate(full_state, config, test_data, eval_batch, args.device)
+            if distributed:
+                dist.barrier()
+            evaluation_duration = torch.tensor([time.perf_counter() - evaluation_began], dtype=torch.float64)
+            if distributed:
+                max_control(evaluation_duration, args.device)
+            evaluation_seconds += float(evaluation_duration[0])
+            if rank == 0:
+                test_row = {"step": completed, "epoch_equivalent": completed / batches.steps_per_epoch,
+                            "lr": lr, "reason": "cadence_and_final" if cadence_eval and final_step else ("final" if final_step else "cadence"),
+                            "test_loss": evaluated["loss"], "test_top1_percent": evaluated["top1_percent"],
+                            "test_examples": evaluated["examples"], "test_forward_passes": evaluated["forward_passes"],
+                            "test_forward_loop_seconds": evaluated["test_forward_loop_seconds"],
+                            "test_examples_per_second": evaluated["examples_per_second"],
+                            "test_forward_passes_per_second": evaluated["forward_passes_per_second"],
+                            "evaluation_seconds": float(evaluation_duration[0]),
+                            "evaluation_seconds_total": evaluation_seconds,
+                            "training_seconds_total": training_seconds,
+                            "estimated_forward_flops": (baseline_cost // 3) * evaluated["examples"],
+                            "session_elapsed_seconds": time.perf_counter() - began,
+                            "traffic_rank0": sync.traffic.as_dict()}
+                append_record(history, "test", test_row)
+                print(json.dumps({key: test_row[key] for key in (
+                    "step", "test_loss", "test_top1_percent", "evaluation_seconds")}), flush=True)
+                write_json(output / "metrics.json", history, compact=True)
+                if final_step:
+                    final_evaluation = evaluated
+                    torch.save(full_state, output / "full_model.pt")
+            del full_state
+        if checkpoint_now:
+            checkpoint = save_checkpoint(output, completed, contract, models, optimizers, sync.traffic,
+                                         rank, distributed, history)
+        if log_now:
+            window_statistics = [0.0, 0, 0, 0]
+            window_start_step = completed
+            if distributed:
+                dist.barrier()
+            synchronize_device(args.device)
+            window_began = time.perf_counter()
     if rank == 0:
-        torch.save(full_state, output / "full_model.pt")
-        test_data = Images(args.dataset, args.data_root, False, config.seed, args.eval_size)
-        # Do not undo the training VRAM limit by evaluating a 64-image batch.
-        eval_batch = min(args.eval_batch_size, placement.microbatch_size) if placement.host_compute else args.eval_batch_size
-        result = evaluate(full_state, config, test_data, eval_batch, args.device)
+        result = final_evaluation
         result.update({"dataset": args.dataset, "step": target_steps, "planned_steps": total_steps,
                        "completed_schedule": target_steps == total_steps,
                        "interpretation": "synthetic correctness check only" if args.dataset == "synthetic" else "reconstructed experiment; see fidelity limits",
-                       "evaluation": "assembled full-model endpoint, no test-based selection",
-                       "checkpoint": str(checkpoint), "training_session_elapsed_seconds": training_elapsed,
+                       "evaluation": "assembled full-model monitoring and endpoint, no test-based selection",
+                       "checkpoint": str(checkpoint), "metrics_file": str(output / "metrics.json"),
+                       "evaluation_count_total": len(history["test"]),
+                       "training_session_elapsed_seconds": training_seconds - initial_training_seconds,
+                       "training_seconds_total": training_seconds, "evaluation_seconds_total": evaluation_seconds,
+                       "session_wall_seconds": time.perf_counter() - began,
                        "evaluation_forward_flops_estimate": (baseline_cost // 3) * len(test_data),
                        "traffic_rank0": sync.traffic.as_dict(),
                        "memory_rank0": memory_record(models, optimizers, args.device)})
@@ -330,6 +443,8 @@ def parser():
     p.add_argument("--synthetic-size", type=int, default=1024)
     p.add_argument("--eval-size", type=int, default=64, help="synthetic evaluation examples only")
     p.add_argument("--eval-batch-size", type=int, default=64)
+    p.add_argument("--eval-every", type=int, default=100,
+                   help="test the assembled full model every N optimizer updates, plus the final step; 0 means final only")
     p.add_argument("--threads", type=int, default=1)
     p.add_argument("--steps", type=int, default=2, help="total endpoint; full LR schedule remains unchanged")
     p.add_argument("--full-run", action="store_true", help="execute the complete computed schedule")
@@ -348,6 +463,8 @@ def main():
             p.error(f"{name} must be positive")
     if args.checkpoint_every < 0:
         p.error("checkpoint_every cannot be negative")
+    if args.eval_every < 0:
+        p.error("eval_every cannot be negative")
     if args.microbatch_size < 0:
         p.error("microbatch_size cannot be negative")
     try:

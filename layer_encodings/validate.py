@@ -33,8 +33,9 @@ def main():
         p.error("CUDA checks require a CUDA-enabled PyTorch build and an NVIDIA GPU")
     began = time.perf_counter()
     checks = []
-    subprocess.run([sys.executable, "-m", "unittest", "layer_encodings.test_core", "layer_encodings.test_devices", "-v"], check=True)
-    checks.append("core mathematical, device policy and microbatch tests")
+    subprocess.run([sys.executable, "-m", "unittest", "layer_encodings.test_core", "layer_encodings.test_devices",
+                    "layer_encodings.test_metrics", "-v"], check=True)
+    checks.append("core mathematical, device policy, microbatch and metric tests")
     with tempfile.TemporaryDirectory(prefix="layer-encodings-validation-") as temporary:
         root = Path(temporary)
 
@@ -107,7 +108,7 @@ def main():
                 # This exercises the same CPU-leaf/DDP/autograd-copy mechanism
                 # used by shared CUDA, on the accelerator available locally.
                 shared = launch(method + "-shared-mps", method, active, "distributed", device="mps",
-                                extra=("--microbatch-size", "1"))
+                                extra=("--microbatch-size", "1", "--eval-every", "1"))
                 error = compare(distributed, shared, rtol=2e-3, atol=2e-4)
                 metadata = json.loads((shared / "metadata.json").read_text())
                 assert metadata["placement"]["parameter_storage"] == "cpu"
@@ -133,6 +134,48 @@ def main():
             right = json.loads((small / f"traffic-rank-{rank}.json").read_text())
             assert left["training_collective_input_bytes"] == right["training_collective_input_bytes"]
         checks.append({"check": "uneven DDP microbatches preserve update and collective count", "max_parameter_abs_error": error})
+        # Periodic evaluation must preserve weights, count the complete test
+        # set, pause all ranks, and carry checkpoint-bounded histories forward.
+        for method, active, engine in (("ddp", 8, "virtual"), ("ddp", 8, "distributed"),
+                                        ("n-sdp", 4, "distributed")):
+            label = method + "-" + engine
+            endpoint = 4 if method == "n-sdp" else 5
+            train_steps = [2, 3, 4] if endpoint == 4 else [2, 3, 4, 5]
+            test_steps = [2, 4] if endpoint == 4 else [2, 4, 5]
+            options = ("--eval-every", "2", "--log-every", "3", "--checkpoint-every", "3",
+                       "--eval-size", "5", "--eval-batch-size", "2", "--microbatch-size", "1")
+            periodic = launch(label + "-periodic", method, active, engine, steps=endpoint, extra=options)
+            final_only = launch(label + "-final-only", method, active, engine, steps=endpoint,
+                                extra=(*options, "--eval-every", "0"))
+            compare(periodic, final_only, exact=True)
+            history = json.loads((periodic / "metrics.json").read_text())
+            assert [r["step"] for r in history["train"]] == train_steps
+            assert [r["step"] for r in history["test"]] == test_steps
+            assert history["test"][-1]["reason"] == ("cadence_and_final" if endpoint == 4 else "final")
+            for row in history["train"]:
+                assert row["examples_window"] == row["window_steps"] * 4
+                assert row["forward_passes_window"] == row["examples_window"]  # microbatch = 1
+                assert abs(row["examples_per_second"] * row["training_window_seconds"] - row["examples_window"]) < 1e-8
+                assert abs(row["global_batches_per_second"] * row["training_window_seconds"] - row["window_steps"]) < 1e-8
+            for row in history["test"]:
+                assert row["test_examples"] == 5 and row["test_forward_passes"] == 3
+            assert abs(history["train"][-1]["training_seconds_total"] - sum(r["training_window_seconds"] for r in history["train"])) < 1e-8
+            resumed = launch(label + "-periodic-resume", method, active, engine, steps=endpoint,
+                             resume=periodic / "checkpoint-00000003", extra=options)
+            compare(periodic, resumed, exact=True)
+            continued = json.loads((resumed / "metrics.json").read_text())
+            assert [r["step"] for r in continued["train"]] == train_steps
+            assert [r["step"] for r in continued["test"]] == test_steps
+            assert continued["train"][:2] == history["train"][:2]
+            assert continued["test"][:1] == history["test"][:1]
+            assert len(continued["sessions"]) == 2
+            if method == "n-sdp":
+                metadata = json.loads((periodic / "metadata.json").read_text())
+                expected_bytes = len(test_steps) * 4 * metadata["full_parameter_count"]
+                for rank in range(2):
+                    traffic = json.loads((resumed / f"traffic-rank-{rank}.json").read_text())
+                    assert traffic["evaluation_collective_input_bytes"] == expected_bytes
+            checks.append(label + " periodic/full-test metrics, unchanged training and checkpoint-bounded resume")
         if args.cuda_12gb_smoke:
             smoke = launch("cuda-12gb-full-resnet", "ddp", 8, "distributed", device="cuda",
                            workers=8, width=64, batch=64, extra=("--gpu-layout", "shared"))

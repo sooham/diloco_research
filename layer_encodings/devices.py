@@ -139,16 +139,24 @@ def synchronize_device(device):
         torch.mps.synchronize()
 
 
-def sum_control(tensor, device):
+def reduce_control(tensor, device, op):
     """Reduce CPU metrics with either a CPU Gloo or a CUDA NCCL process group."""
     if dist.is_initialized():
         if dist.get_backend() == "nccl":
             temporary = tensor.to(device)
-            dist.all_reduce(temporary)
+            dist.all_reduce(temporary, op=op)
             tensor.copy_(temporary.cpu())
         else:
-            dist.all_reduce(tensor)
+            dist.all_reduce(tensor, op=op)
     return tensor
+
+
+def sum_control(tensor, device):
+    return reduce_control(tensor, device, dist.ReduceOp.SUM)
+
+
+def max_control(tensor, device):
+    return reduce_control(tensor, device, dist.ReduceOp.MAX)
 
 
 class AcceleratorCompute(nn.Module):

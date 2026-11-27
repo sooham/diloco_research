@@ -1,10 +1,10 @@
 {
   "passed": true,
-  "source_sha256": "555637aa4480522355bdb98b3f4b63a8c5cb9aa152a122106f373871f17e8e38",
+  "source_sha256": "d11f9ea847f7ec4bf30965f370b8c92b9d9b942fb66dcd0acd8f5b6e6ba5b324",
   "python": "3.12.12 (main, Feb 12 2026, 00:42:34) [Clang 21.1.4 ]",
   "torch": "2.14.1",
   "checks": [
-    "core mathematical, device policy and microbatch tests",
+    "core mathematical, device policy, microbatch and metric tests",
     {
       "check": "ddp virtual vs real Gloo",
       "max_parameter_abs_error": 0.0
@@ -46,12 +46,15 @@
     {
       "check": "uneven DDP microbatches preserve update and collective count",
       "max_parameter_abs_error": 5.960464477539063e-08
-    }
+    },
+    "ddp-virtual periodic/full-test metrics, unchanged training and checkpoint-bounded resume",
+    "ddp-distributed periodic/full-test metrics, unchanged training and checkpoint-bounded resume",
+    "n-sdp-distributed periodic/full-test metrics, unchanged training and checkpoint-bounded resume"
   ],
   "mps_checked": true,
   "cuda_checked": false,
   "cuda_shared_full_resnet_checked": false,
   "cuda_status": "not checked; CUDA hardware/build unavailable or checks disabled",
-  "elapsed_seconds": 46.24575329083018,
+  "elapsed_seconds": 63.01048458297737,
   "scope": "synthetic correctness only; no CIFAR-100 download/training or accuracy replication"
 }

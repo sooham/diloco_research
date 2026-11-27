@@ -19,9 +19,13 @@ def main():
     p.add_argument("--device", choices=["auto", "cpu", "mps", "cuda"], default="auto")
     p.add_argument("--gpu-layout", choices=["auto", "shared", "exclusive"], default="auto")
     p.add_argument("--microbatch-size", type=int, default=0)
+    p.add_argument("--eval-every", type=int, default=100)
+    p.add_argument("--log-every", type=int, default=10)
     args = p.parse_args()
     if args.microbatch_size < 0:
         p.error("microbatch-size cannot be negative")
+    if args.eval_every < 0 or args.log_every < 1:
+        p.error("eval-every must be nonnegative and log-every must be positive")
     if len(set(args.seeds)) != len(args.seeds) or any(s < 0 for s in args.seeds):
         p.error("Seeds must be distinct and nonnegative")
     cells = [("ddp", 8)] + [(method, active) for method in ("b-sdp", "n-sdp", "bb-sdp") for active in (7, 6, 5, 4, 3)]
@@ -35,6 +39,7 @@ def main():
                     command += ["-m", "torch.distributed.run", "--master-addr=127.0.0.1", "--nproc-per-node=8"]
                 command += ["-m", "layer_encodings.train", "--engine", args.engine, "--device", args.device,
                             "--gpu-layout", args.gpu_layout, "--microbatch-size", str(args.microbatch_size),
+                            "--eval-every", str(args.eval_every), "--log-every", str(args.log_every),
                             "--method", method, "--active", str(active), "--schedule", schedule,
                             "--seed", str(seed), "--mask-seed", str(1234 + seed), "--dataset", "cifar100",
                             "--data-root", args.data_root, "--full-run", "--checkpoint-every", "1000",

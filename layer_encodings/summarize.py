@@ -25,6 +25,7 @@ def main():
         key = json.dumps({"config": config, "source_sha256": contract["source_sha256"],
                           "engine": contract["engine"], "device": contract["device"],
                           "placement": contract.get("placement"),
+                          "monitoring": contract.get("monitoring"),
                           "torch_version": contract["torch_version"]}, sort_keys=True)
         if any(item["seed"] == seed for item in groups[key]):
             raise ValueError(f"Duplicate completed seed {seed} in group: {path}")

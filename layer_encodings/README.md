@@ -52,7 +52,7 @@ These are **assumptions/adaptations**, not claims about the authors' implementat
 | Backward semantics | Implement v5's mathematical full-forward, masked-parameter-gradient interpretation. Freeze unowned residual parameters but retain their input Jacobians; refresh unowned weights after every update. This does not implement a stop-gradient/identity-Jacobian shortcut and claims no activation-memory advantage for backward masking. |
 | FLOP matching | `--budget-rule coverage` extends B/N schedules by 8/p, matching the stated coverage proxy. Coverage is not exact parameter or FLOP density. B_b uses executed-convolution estimates because its input backward still runs. The paper's loose 1.5× description is insufficient to recover an exact B_b schedule. `--budget-rule conv-flops` instead matches all arms by the documented convolution/linear estimate. Neither is measured hardware FLOP equality. |
 | Multistep peak/warmup, cosine warmup endpoint | Multistep starts at 0.2 with no warmup; cosine warmup starts at peak/warmup_steps. These details are not explicit in v5. |
-| Evaluation / precision | Assemble the full union of synchronized weights, with no ensemble or residual rescaling. Endpoint test evaluation only, no selection on test accuracy. Float32 CPU/MPS/CUDA; CUDA TF32 and cuDNN benchmarking disabled. |
+| Evaluation / precision | Assemble the full union of synchronized weights, with no ensemble or residual rescaling. User-requested periodic test monitoring plus endpoint evaluation; no test-based selection. Float32 CPU/MPS/CUDA; CUDA TF32 and cuDNN benchmarking disabled. |
 
 Recovering author code or these missing choices is necessary before describing
 the results as an exact reproduction. Changing assumed defaults should create
@@ -69,18 +69,19 @@ the Apple installation itself cannot provide CUDA. No environment is installed
 or modified by these scripts.
 
 ```bash
-~/.venvs/ml/bin/python -m unittest layer_encodings.test_core layer_encodings.test_devices -v
+~/.venvs/ml/bin/python -m unittest layer_encodings.test_core layer_encodings.test_devices layer_encodings.test_metrics -v
 ~/.venvs/ml/bin/python -m layer_encodings.validate
 ```
 
 The integration validator compares actual two-process Gloo execution with
 sequential logical workers for all four methods, checks optimizer momentum,
-tests interrupted/resumed DDP and N-SDP, microbatch accumulation, and checks
+tests interrupted/resumed DDP and N-SDP, microbatch accumulation, periodic
+evaluation, throughput arithmetic, checkpoint-bounded JSON histories, and checks
 shared-device execution on MPS/CUDA when available. It uses
 small-width generated-image fixtures in temporary directories. See
 `validation.json` for the actual executed checks and source fingerprint.
-`validation_cpu_mps_initial.json` preserves the earlier CPU/MPS implementation's
-report. **CUDA is not available on the development machine; a passed local
+`validation_cpu_mps_initial.json` and `validation_devices_initial.json` preserve
+earlier implementation reports. **CUDA is not available on the development machine; a passed local
 report does not establish CUDA correctness or a measured 12 GB VRAM fit.**
 
 ## Automatic placement and a shared 12 GB NVIDIA GPU
@@ -234,15 +235,95 @@ For results already generated:
 ```
 
 The summary excludes synthetic and incomplete runs, rejects duplicate seeds,
-and separates source/config/engine/device changes.
+and separates source/config/engine/device/monitoring changes.
+
+## Periodic evaluation, throughput and plotting data
+
+`--eval-every 100` evaluates the **entire test set** after every 100 optimizer
+updates; this is the default. `--eval-every 0` restores final-only evaluation.
+The requested final step is always evaluated, with no duplicate evaluation if
+it already falls on the cadence. Microbatches do not advance the evaluation
+counter. For CIFAR-100 this evaluates all 10,000 test images; `--eval-size`
+controls only the generated synthetic test set.
+
+For example, add these options to a new training run:
+
+```bash
+--eval-every 100 --log-every 10 --output layer_encodings/runs/monitored-run
+```
+
+The user-requested monitoring replaces the package's previous endpoint-only
+policy. It does not change the optimizer, choose a best-test checkpoint, or
+trigger early stopping. All ranks pause together. For SDP, the synchronized
+parameter union is assembled; rank zero evaluates the full model with gradients
+disabled. Evaluation uses a separate model and preserves training RNG state.
+
+`metrics.json` in the output directory is a single, plotting-ready JSON object,
+refreshed atomically at each logging/evaluation boundary:
+
+```text
+{
+  "schema_version": 1,
+  "contract": { ... configuration, source, placement and monitoring ... },
+  "definitions": { ... metric units and measurement scope ... },
+  "sessions": [ ... original run and any resumed sessions ... ],
+  "train": [ ... training records keyed by optimizer step ... ],
+  "test": [ ... full-model test records keyed by optimizer step ... ]
+}
+```
+
+| Training record | Meaning |
+|---|---|
+| `step`, `epoch_equivalent`, `lr` | Position on the optimizer schedule |
+| `train_loss`, `train_top1_percent` | Example-weighted mean across all workers and all updates in the logged window; for SDP these are training-subnetwork values |
+| `examples_per_second` | Global training images per second |
+| `global_batches_per_second` | Optimizer updates per second |
+| `forward_passes_per_second` | Total worker **microbatch model calls** per second; not individual layer calls |
+| `estimated_training_tflops_per_second` | Estimated convolution/linear forward+backward operations per second divided by 10¹²; not measured hardware FLOPs |
+| `training_window_seconds`, `training_seconds_total` | Window time and cumulative active training time, including history restored from the selected checkpoint |
+| `examples_window`, `forward_passes_window`, `window_steps` | Counts behind the rates |
+| `examples_consumed_total`, `estimated_conv_linear_training_flops_total` | Cumulative data/compute accounting |
+| `memory`, `traffic` | Rank-zero memory and collective counters; retain rank files for per-process accounting |
+
+Rates use the **slowest rank's elapsed training-window time**, between aligned
+boundaries. They include data preparation, transfers, forward/backward, training
+communication and optimizer updates. They exclude evaluation, checkpoint I/O,
+JSON/console logging and metric-only collectives. There is no warmup exclusion;
+early windows can include first-use kernel costs. Logging normally occurs every
+`--log-every` updates; evaluation, checkpoint and final boundaries also flush a
+record, so use `window_steps` when comparing window averages.
+
+Test records contain `test_loss`, `test_top1_percent`, `test_examples`,
+`test_forward_passes`, `test_examples_per_second`,
+`test_forward_passes_per_second`, `test_forward_loop_seconds`,
+`evaluation_seconds`, `evaluation_seconds_total`, and estimated forward FLOPs.
+The forward-loop rates include test batching/transfers/loss computation, while
+the full evaluation duration also includes assembly/model construction and rank
+waiting. Evaluation time is separate from training throughput.
+
+For later plotting with plain Python:
+
+```python
+import json
+
+with open("layer_encodings/runs/monitored-run/metrics.json") as stream:
+    metrics = json.load(stream)
+
+train_steps = [row["step"] for row in metrics["train"]]
+train_loss = [row["train_loss"] for row in metrics["train"]]
+images_per_second = [row["examples_per_second"] for row in metrics["train"]]
+test_steps = [row["step"] for row in metrics["test"]]
+test_loss = [row["test_loss"] for row in metrics["test"]]
+```
 
 ## Checkpoints and outputs
 
 Each output directory must be new. It contains `metadata.json`, rank-specific
-JSONL metrics, `result.json`, `full_model.pt`, and completed checkpoint
+JSONL metrics, consolidated `metrics.json`, endpoint `result.json`, `full_model.pt`, and completed checkpoint
 directories. Each checkpoint retains all local weights, optimizer momentum,
-step, realized masks and contract; its `complete.json` is written only after
-all ranks have saved. Only resume locally generated, trusted checkpoints.
+step, realized masks, contract and a snapshot of `metrics.json`; its
+`complete.json` is written only after all ranks and the history have saved.
+Only resume locally generated, trusted checkpoints.
 
 To resume the virtual smoke example from step two to total step four:
 
@@ -255,12 +336,16 @@ To resume the virtual smoke example from step two to total step four:
   --output layer_encodings/runs/n-sdp-resumed
 ```
 
-Configuration/source/device/placement/microbatch changes are rejected. Data order and augmentation
+Configuration/source/device/placement/microbatch/monitoring changes are rejected. Data order and augmentation
 are deterministic functions of seed, epoch and image index. `--steps` is a
 total endpoint; it never rescales the planned learning-rate schedule. Resuming
-does not sum previous wall time into the new session's timing. Evaluation
-traffic from a previous endpoint is not included in resumed training counters;
-retain all endpoint reports when adding failure- or evaluation-inclusive costs.
+keeps current-session wall time separate from cumulative training/evaluation
+durations. The new `metrics.json` carries forward the selected checkpoint's
+history and appends new steps without duplication; observations after that
+checkpoint in the old run are not imported. Evaluation traffic through the
+checkpoint is retained. The cadence remains anchored to the global optimizer
+step. Older source-bound checkpoints still require their matching historical
+code; this update does not bypass source checks or migrate them silently.
 
 ## Measurement boundaries
 
@@ -296,7 +381,8 @@ retain all endpoint reports when adding failure- or evaluation-inclusive costs.
 - `model.py`: ResNet-18, compact subnetworks, common initialization, compute estimate.
 - `data.py`: deterministic synthetic/local CIFAR inputs, no download path.
 - `devices.py`: auto placement, CPU-owned accelerator compute, microbatch accumulation.
+- `metrics.py`: atomic plotting JSON, explicit throughput units and history snapshots.
 - `sync.py`: holder averaging, backward refresh, full-model assembly, counters.
-- `train.py`: actual DDP and logical-worker loops, checkpoints, endpoint evaluation.
-- `test_core.py`, `test_devices.py`, `validate.py`: mathematical, placement and multiprocess checks.
+- `train.py`: actual DDP and logical-worker loops, checkpoints, periodic full-model evaluation.
+- `test_core.py`, `test_devices.py`, `test_metrics.py`, `validate.py`: mathematical, placement, metrics and multiprocess checks.
 - `study.py`, `summarize.py`: command matrix and seed aggregation.
