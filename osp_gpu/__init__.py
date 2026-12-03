@@ -1,1 +1,1 @@
-"""Source-isolated Phase 6 GPU pilot package."""
+"""Self-contained fixed-mask GPU experiments: R, O, D<num>, C<num>, A<num>."""

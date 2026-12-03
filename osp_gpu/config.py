@@ -1,0 +1,93 @@
+"""Resolve architecture, fixed worker assignment, data recipe, and run semantics."""
+import math
+import re
+from .models import model_config
+from .ownership import manifest, worker_names
+from .corpus import dataset_config
+from .utils import provenance
+
+
+def experiment(arm, coverage=None):
+    if arm in ('R', 'O'):
+        family, interval = arm, 1
+    else:
+        match = re.fullmatch(r'([DCA])([1-9][0-9]*)', arm) if isinstance(arm, str) else None
+        if match is None:
+            raise ValueError('arm must be R, O, D<num>, C<num>, or A<num>; num is positive')
+        family, interval = match[1], int(match[2])
+    coverage = (1.0 if family in ('R', 'D') else 0.5) if coverage is None else coverage
+    if type(coverage) not in (int, float) or not math.isfinite(coverage) or not 0 < coverage <= 1:
+        raise ValueError('coverage must be in (0, 1]')
+    if family in ('R', 'D') and coverage != 1:
+        raise ValueError('R and D require full coverage')
+    return {'arm': arm, 'family': family, 'H': interval, 'coverage': coverage,
+            'local_updates': family in ('D', 'C', 'A'),
+            'eta': 1.0 if family == 'A' else 0.7,
+            'mu': 0.0 if family == 'A' else 0.9,
+            'outer_momentum': family in ('D', 'C')}
+
+
+def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
+                  compute_schedule=None, model_size='tiny', devices=None, *,
+                  model=None, transport='socket', evaluation_device=None,
+                  evaluation_segments=128, workers=4, assignment=None, dataset=None,
+                  batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None):
+    """Defaults preserve the original architecture and four-worker experiment.
+
+    Depth, residual width, context, batch sizes, workers, and fixed assignments
+    can vary. Text corpora share the UTF-8 byte vocabulary; context is a model
+    property, never a dataset-preparation property.
+    """
+    if type(seed) is not int or type(lr) not in (int, float) or not math.isfinite(lr) or lr <= 0:
+        raise ValueError('integer seed and positive finite learning rate required')
+    worker_names(workers)
+    if model is not None and not isinstance(model, dict):
+        raise ValueError('model must be a dictionary')
+    options = dict(model or {})
+    options.setdefault('kind', kind)
+    options.setdefault('model_size', model_size)
+    architecture = model_config(**options)
+    kind = architecture['kind']
+    if kind == 'lm' and architecture['vocab_size'] != 256:
+        raise ValueError('UTF-8 byte datasets require vocab_size=256')
+    if kind == 'residual' and architecture['output_dim'] < 2:
+        raise ValueError('the synthetic classifier needs at least two classes')
+    policy = experiment(arm, coverage)
+    if assignment is not None and coverage is not None:
+        raise ValueError('choose assignment or coverage, not both')
+    ownership = manifest(architecture, policy['coverage'], workers, assignment)
+    if policy['family'] in ('R', 'D') and any(len(ranks) != workers for ranks in ownership['block_holders']):
+        raise ValueError('R and D require every block on every worker')
+    if devices is not None and not isinstance(devices, (list, tuple)):
+        raise ValueError('devices must be a list')
+    devices = list(devices) if devices is not None else ['cpu'] * workers
+    valid_device = lambda d: isinstance(d, str) and (d == 'cpu' or re.fullmatch(r'cuda:[0-9]+', d))
+    if len(devices) != workers or not all(valid_device(d) for d in devices):
+        raise ValueError('devices must contain one explicit cpu or cuda:<index> per worker')
+    if transport not in ('socket', 'nccl'):
+        raise ValueError('transport must be socket or nccl')
+    if transport == 'nccl' and (any(d == 'cpu' for d in devices) or
+                                len({int(d.split(':')[1]) for d in devices}) != workers):
+        raise ValueError('NCCL requires one distinct CUDA device per worker')
+    evaluation_device = devices[0] if evaluation_device is None else evaluation_device
+    if not valid_device(evaluation_device):
+        raise ValueError('invalid evaluation device')
+    batch_size = (2 if kind == 'lm' else 16) if batch_size is None else batch_size
+    evaluation_batch_size = (16 if kind == 'lm' else 128) if evaluation_batch_size is None else evaluation_batch_size
+    for name, value in [('batch_size', batch_size), ('evaluation_batch_size', evaluation_batch_size),
+                         ('evaluation_segments', evaluation_segments)]:
+        if type(value) is not int or value <= 0:
+            raise ValueError(name + ' must be a positive integer')
+    if shuffle_block_segments is not None and (type(shuffle_block_segments) is not int or shuffle_block_segments <= 0):
+        raise ValueError('shuffle_block_segments must be a positive integer or null')
+    if compute_schedule is not None:
+        if not isinstance(compute_schedule, dict) or set(compute_schedule) != {'budget', 'per_step'} or any(
+                type(v) is not int or v <= 0 for v in compute_schedule.values()):
+            raise ValueError('invalid compute schedule')
+        compute_schedule = dict(compute_schedule)
+    return {'format': 4, 'kind': kind, 'model': architecture, **policy, **ownership,
+            'dataset': dataset_config(dataset, kind), 'batch_size': batch_size,
+            'evaluation_batch_size': evaluation_batch_size, 'shuffle_block_segments': shuffle_block_segments,
+            'seed': seed, 'lr': lr, 'compute_schedule': compute_schedule, 'devices': devices,
+            'transport': transport, 'evaluation_device': evaluation_device,
+            'evaluation_segments': evaluation_segments, 'dtype': 'float32', 'runtime_source': provenance()}

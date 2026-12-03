@@ -24,3 +24,5 @@ research/phase4/*.tmp
 .phase6/
 .phase6-local/
 phase6-artifacts*.tar.gz
+.phase6-direct/
+gpu-bc-results*.tar.gz

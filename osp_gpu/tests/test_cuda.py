@@ -1,0 +1,88 @@
+"""CUDA validation to run explicitly on a GPU host, never during preparation."""
+import os
+from pathlib import Path
+import tempfile
+import unittest
+import torch
+from osp_gpu.runtime import ProcessTraining
+
+ENABLED = os.environ.get('OSP_RUN_CUDA_TESTS') == '1'
+
+
+@unittest.skipUnless(ENABLED and torch.cuda.is_available(), 'explicit CUDA-test opt-in and CUDA required')
+class CUDA(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+
+    def test_single_gpu_all_families_and_exact_restart(self):
+        for arm in ('R', 'O', 'D3', 'C3', 'A3'):
+            with self.subTest(arm=arm), tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / 'checkpoint'
+                options = dict(kind='residual', arm=arm, devices=['cuda:0'] * 4,
+                               evaluation_device='cuda:0', transport='socket', concurrent=False)
+                with ProcessTraining(**options) as train:
+                    train.advance()
+                    train.save(path, {})
+                    train.advance()
+                    expected = train.state_hash()
+                    self.assertEqual(train.evaluate('validation')['device'], 'cuda:0')
+                with ProcessTraining(**options, checkpoint=path) as resumed:
+                    resumed.advance()
+                    self.assertEqual(expected, resumed.state_hash())
+
+    @unittest.skipUnless(ENABLED and torch.cuda.device_count() >= 4, 'four GPUs required')
+    def test_nccl_matches_socket_with_tolerance(self):
+        devices = [f'cuda:{i}' for i in range(4)]
+        for arm in ('R', 'O', 'D3', 'C3', 'A3'):
+            with self.subTest(arm=arm), tempfile.TemporaryDirectory() as folder:
+                paths = {}
+                for backend in ('socket', 'nccl'):
+                    paths[backend] = Path(folder) / backend
+                    with ProcessTraining('residual', arm, devices=devices, transport=backend) as train:
+                        train.advance()
+                        train.save(paths[backend], {})
+                        inspection = train.inspect()
+                        if backend == 'nccl':
+                            self.assertGreater(sum(inspection[f'worker-{i}']['stats']['collectives']['collective_operand_bytes'] for i in range(4)), 0)
+                for rank in range(4):
+                    left = torch.load(paths['socket'] / f'worker-{rank}.pt', map_location='cpu', weights_only=True)
+                    right = torch.load(paths['nccl'] / f'worker-{rank}.pt', map_location='cpu', weights_only=True)
+                    for group in ('parameters', 'x', 'b'):
+                        self.assertEqual(set(left[group]), set(right[group]))
+                        for name in left[group]:
+                            torch.testing.assert_close(left[group][name], right[group][name], rtol=1e-4, atol=1e-5)
+                    self.assertEqual(left['optimizer']['param_groups'], right['optimizer']['param_groups'])
+                    for key, state in left['optimizer']['state'].items():
+                        for name, value in state.items():
+                            torch.testing.assert_close(value, right['optimizer']['state'][key][name], rtol=1e-4, atol=1e-5)
+
+    @unittest.skipUnless(ENABLED and torch.cuda.device_count() >= 4, 'four GPUs required')
+    def test_nccl_exact_same_backend_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'checkpoint'
+            options = dict(kind='residual', arm='C3', devices=[f'cuda:{i}' for i in range(4)], transport='nccl')
+            with ProcessTraining(**options) as train:
+                train.advance()
+                train.save(path, {})
+                train.advance()
+                expected = train.state_hash()
+            with ProcessTraining(**options, checkpoint=path) as resumed:
+                resumed.advance()
+                self.assertEqual(expected, resumed.state_hash())
+
+    @unittest.skipUnless(ENABLED and torch.cuda.device_count() >= 2, 'two GPUs required')
+    def test_two_rank_irregular_nccl_restart(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'checkpoint'
+            options = dict(kind='residual', arm='C2', workers=2, devices=['cuda:0', 'cuda:1'], transport='nccl',
+                           model={'n_layer': 3, 'n_embd': 24},
+                           assignment={'strategy': 'explicit', 'block_holders': [[0], [1], [0, 1]]})
+            with ProcessTraining(**options) as train:
+                train.advance()
+                train.save(path, {})
+                train.advance()
+                expected = train.state_hash()
+            with ProcessTraining(**options, checkpoint=path) as resumed:
+                resumed.advance()
+                self.assertEqual(resumed.state_hash(), expected)

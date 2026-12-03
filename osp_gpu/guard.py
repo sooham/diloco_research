@@ -1,66 +1,90 @@
-"""Whole-process-group time/RSS guard and persistent non-resetting allocation ledger."""
+"""Bounded job supervision and a persistent ledger for one configured experiment.
+
+A failed allocation has no retry. Clean pauses can use only remaining time and
+session slots. This ledger is independent of all historical study ledgers.
+"""
 from contextlib import contextmanager
 import fcntl
 import json
+import math
 import os
 from pathlib import Path
 import signal
 import subprocess
 import time
-from .contract import write, matrix, TOTAL_SECONDS
+from .utils import file_hash, write
 
 
 @contextmanager
 def locked(root):
-    root = Path(root); root.mkdir(parents=True, exist_ok=True)
-    with (root/'ledger.lock').open('a') as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    root = Path(root)
+    root.mkdir(parents=True, exist_ok=True)
+    with (root / 'ledger.lock').open('a') as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
         yield
 
 
-def reserve(root, row, *, resume=False, binding=None):
-    """Caller holds locked(root). Reserve unspent time before starting anything."""
-    path = Path(root)/'ledger.json'
-    ledger = json.loads(path.read_text()) if path.exists() else {'matrix': matrix(), 'attempts': {}}
-    if ledger['matrix'] != matrix(): raise ValueError('ledger matrix mismatch; no reset allowed')
-    if any(a['status'] == 'running' for a in ledger['attempts'].values()):
-        raise ValueError('unclean prior launch: reconcile the reserved time before continuing')
-    entry = ledger['attempts'].get(row['id'])
-    if entry is None:
-        if resume: raise ValueError('cannot resume an absent attempt')
-        entry = {'id': row['id'], 'status': 'new', 'seconds': 0.0, 'sessions': [], 'binding': binding}
-        ledger['attempts'][row['id']] = entry
-    elif not resume or entry['status'] != 'paused':
-        raise ValueError('allocation already used; only a clean pause may resume')
-    if entry.get('binding') != binding: raise ValueError('allocation binding changed')
-    if len(entry['sessions']) >= row['max_sessions']: raise ValueError('session limit reached')
-    remaining = min(row['seconds']-entry['seconds'], TOTAL_SECONDS-sum(a['seconds'] for a in ledger['attempts'].values()))
-    if remaining <= 0: raise ValueError('time allocation exhausted')
-    session = {'started_unix': time.time(), 'reserved_seconds': remaining, 'status': 'running', 'supervisor_pid': os.getpid()}
-    entry['sessions'].append(session); entry['status'] = 'running'
+def reserve(root, spec, binding, resume=False):
+    root = Path(root)
+    path = root / 'ledger.json'
+    if path.exists():
+        ledger = json.loads(path.read_text())
+        if ledger.get('format') != 4 or ledger.get('binding') != binding or ledger.get('spec') != spec:
+            raise ValueError('ledger source/data/config mismatch; historical ledgers cannot be used')
+        if not resume or ledger['status'] != 'paused':
+            raise ValueError('allocation already used; only a clean pause may resume')
+        if file_hash(root / 'report.json') != ledger['report_hash']:
+            raise ValueError('paused report was changed')
+    else:
+        if resume:
+            raise ValueError('cannot resume an absent allocation')
+        if any(p.name != 'ledger.lock' for p in root.iterdir()):
+            raise ValueError('a fresh run requires an empty output directory')
+        ledger = {'format': 4, 'spec': spec, 'binding': binding, 'status': 'new', 'seconds': 0.0, 'sessions': []}
+    limits = spec['run']
+    if len(ledger['sessions']) >= limits['max_sessions']:
+        raise ValueError('session limit reached')
+    remaining = limits['seconds'] - ledger['seconds']
+    if remaining <= 0:
+        raise ValueError('time budget exhausted')
+    session = {'supervisor_pid': os.getpid(), 'started_unix': time.time(),
+               'reserved_seconds': remaining, 'status': 'running'}
+    ledger['sessions'].append(session)
+    ledger['status'] = 'running'
+    write(root / 'run.json', spec)
     write(path, ledger)
-    return remaining, len(entry['sessions'])
+    return remaining, len(ledger['sessions'])
 
 
-def finish(root, run_id, result, status):
-    path = Path(root)/'ledger.json'; ledger = json.loads(path.read_text())
-    entry = ledger['attempts'][run_id]; session = entry['sessions'][-1]
-    if session['status'] != 'running': raise ValueError('session already settled')
-    session.update(result, status=status, ended_unix=time.time())
-    entry['seconds'] += result['elapsed_seconds']; entry['status'] = status
-    write(path, ledger)
+def finish(root, result, status):
+    root = Path(root)
+    ledger = json.loads((root / 'ledger.json').read_text())
+    if ledger['status'] != 'running':
+        raise ValueError('session already settled')
+    if status not in ('complete', 'paused', 'failed') or not math.isfinite(result['elapsed_seconds']) or result['elapsed_seconds'] < 0:
+        raise ValueError('invalid session result')
+    ledger['sessions'][-1].update(result, status=status, ended_unix=time.time())
+    ledger['seconds'] += result['elapsed_seconds']
+    ledger['status'] = status
+    if (root / 'report.json').exists():
+        ledger['report_hash'] = file_hash(root / 'report.json')
+    write(root / 'ledger.json', ledger)
 
 
 def reconcile(root):
-    """An externally killed supervisor leaves unknown work; charge its whole reservation."""
-    path = Path(root)/'ledger.json'; ledger = json.loads(path.read_text())
-    for entry in ledger['attempts'].values():
-        if entry['status'] != 'running': continue
-        session = entry['sessions'][-1]
-        session.update(status='lost_supervisor', elapsed_seconds=session['reserved_seconds'])
-        entry['seconds'] += session['reserved_seconds']; entry['status'] = 'failed'
-    write(path, ledger)
-    return ledger
+    root = Path(root)
+    ledger = json.loads((root / 'ledger.json').read_text())
+    if ledger.get('format') != 4 or ledger['status'] != 'running':
+        raise ValueError('no unsettled current-format allocation')
+    pid = ledger['sessions'][-1]['supervisor_pid']
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        pass
+    else:
+        raise ValueError('supervisor may still be alive')
+    charged = ledger['sessions'][-1]['reserved_seconds']
+    finish(root, {'elapsed_seconds': charged, 'reason': 'lost_supervisor'}, 'failed')
 
 
 def group_rss(pgid):
@@ -70,7 +94,7 @@ def group_rss(pgid):
             try:
                 fields=path.read_text().rsplit(')',1)[1].split()
                 if int(fields[2]) == pgid: total += int(fields[21])*os.sysconf('SC_PAGE_SIZE')
-            except (FileNotFoundError, ProcessLookupError): pass
+            except (FileNotFoundError, ProcessLookupError, PermissionError, ValueError, IndexError): pass
         return total
     result = subprocess.run(['ps', '-axo', 'pgid=,rss='], capture_output=True, text=True, check=True, timeout=2)
     return sum(int(v[1])*1024 for line in result.stdout.splitlines()

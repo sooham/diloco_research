@@ -1,0 +1,147 @@
+"""Holder reductions, with socket reference and GPU-native NCCL implementations.
+
+All ranks visit components in global-name order. NCCL groups are created once in
+the same order everywhere; collectives finish before entering another group.
+Control messages and evaluation snapshots retain bounded, measured socket frames.
+"""
+from datetime import timedelta
+import math
+import time
+import torch
+import torch.distributed as dist
+
+from .messages import Endpoint as FrameEndpoint, CHUNK
+
+
+class Endpoint(FrameEndpoint):
+    """The frame protocol, with explicit device staging for tensor messages."""
+    def __init__(self, *args, device='cpu', **kwargs):
+        super().__init__(*args, **kwargs)
+        self.device = device
+        self.staging = {'d2h_tensor_bytes': 0, 'h2d_tensor_bytes': 0, 'seconds': 0.0}
+
+    def tensor_send(self, peer, phase, tensor, *args):
+        start = time.monotonic()
+        host = tensor.detach().cpu()
+        if tensor.device.type == 'cuda':
+            self.staging['d2h_tensor_bytes'] += host.numel() * host.element_size()
+            self.staging['seconds'] += time.monotonic() - start
+        return super().tensor_send(peer, phase, host, *args)
+
+    def tensor_receive(self, *args):
+        host = super().tensor_receive(*args)
+        start = time.monotonic()
+        result = host.to(self.device)
+        if self.device != 'cpu':
+            torch.cuda.synchronize(self.device)
+            self.staging['h2d_tensor_bytes'] += host.numel() * host.element_size()
+            self.staging['seconds'] += time.monotonic() - start
+        return result
+
+    def stats(self):
+        return {**super().stats(), 'peer_tensor_staging': dict(self.staging)}
+
+
+class SocketTransport:
+    def __init__(self, rank, cfg, endpoint):
+        self.rank, self.cfg, self.endpoint = rank, cfg, endpoint
+        self.workers = cfg['workers']
+
+    def mean(self, name, value, phase):
+        holders = self.cfg['holders'][name]
+        reducer = self.workers[holders[0]]
+        flat, shape = value.view(-1), list(value.shape)
+        for chunk, start in enumerate(range(0, flat.numel(), CHUNK // 4)):
+            target = flat[start:start + CHUNK // 4]
+            if self.rank == holders[0]:
+                for rank in holders[1:]:
+                    incoming = self.endpoint.tensor_receive(self.workers[rank], phase, name, chunk, len(holders), shape, target.numel())
+                    target.add_(incoming)
+                target.div_(len(holders))
+                for rank in holders[1:]:
+                    self.endpoint.tensor_send(self.workers[rank], 'MEAN', target, name, chunk, len(holders), shape)
+            else:
+                self.endpoint.tensor_send(reducer, phase, target, name, chunk, len(holders), shape)
+                target.copy_(self.endpoint.tensor_receive(reducer, 'MEAN', name, chunk, len(holders), shape, target.numel()))
+        return value
+
+    def clipping_factor(self, squares):
+        """Each unique tensor contributes once, from its first holder."""
+        if self.rank == 0:
+            for rank in range(1, self.cfg['num_workers']):
+                data, _ = self.endpoint.receive(self.workers[rank], 'NORM')
+                expected = {n for n, hs in self.cfg['holders'].items() if hs[0] == rank}
+                if set(data['squares']) != expected:
+                    raise ValueError('invalid unique-norm contributors')
+                squares.update(data['squares'])
+            norm = math.sqrt(sum(squares[n] for n in self.cfg['holders']))
+            info = {'norm': norm, 'factor': min(1.0, 1.0 / (norm + 1e-6))}
+            for peer in self.workers[1:]:
+                self.endpoint.send(peer, 'FACTOR', info)
+        else:
+            self.endpoint.send(self.workers[0], 'NORM', {'squares': squares})
+            info, _ = self.endpoint.receive(self.workers[0], 'FACTOR')
+        if not math.isfinite(info['norm']) or info['factor'] != min(1.0, 1.0 / (info['norm'] + 1e-6)):
+            raise ValueError('invalid clipping factor')
+        return info
+
+    def stats(self):
+        return {'backend': 'socket', 'collective_operand_bytes': 0, 'collective_calls': 0,
+                'physical_link_bytes': None}
+
+    def close(self):
+        pass
+
+
+class NCCLTransport:
+    def __init__(self, rank, cfg, rendezvous, timeout):
+        self.rank, self.cfg = rank, cfg
+        self.device = cfg['devices'][rank]
+        self.operand_bytes = self.calls = 0
+        dist.init_process_group('nccl', init_method=rendezvous, rank=rank, world_size=cfg['num_workers'],
+                                timeout=timedelta(seconds=timeout))
+        all_ranks = tuple(range(cfg['num_workers']))
+        self.groups = {all_ranks: dist.group.WORLD}
+        for holders in sorted({tuple(hs) for hs in cfg['holders'].values()}):
+            if holders != all_ranks:
+                self.groups[holders] = dist.new_group(list(holders), timeout=timedelta(seconds=timeout))
+
+    def _sum(self, tensor, group):
+        self.operand_bytes += tensor.numel() * tensor.element_size()
+        self.calls += 1
+        work = dist.all_reduce(tensor, op=dist.ReduceOp.SUM, group=group, async_op=True)
+        work.wait()
+        torch.cuda.synchronize(self.device)
+
+    def mean(self, name, value, phase):
+        holders = tuple(self.cfg['holders'][name])
+        if len(holders) > 1:
+            # Bound communication buffers independently of the full tensor size.
+            flat = value.view(-1)
+            for start in range(0, flat.numel(), CHUNK // 4):
+                self._sum(flat[start:start + CHUNK // 4], self.groups[holders])
+        value.div_(len(holders))
+        return value
+
+    def clipping_factor(self, squares):
+        total = torch.tensor(sum(squares.values()), dtype=torch.float64, device=self.device)
+        self._sum(total, dist.group.WORLD)
+        norm = math.sqrt(total.item())
+        if not math.isfinite(norm):
+            raise ValueError('nonfinite gradient norm')
+        return {'norm': norm, 'factor': min(1.0, 1.0 / (norm + 1e-6))}
+
+    def stats(self):
+        # Operand volume is NOT an estimate of the NCCL algorithm's wire traffic.
+        return {'backend': 'nccl', 'collective_operand_bytes': self.operand_bytes,
+                'collective_calls': self.calls, 'physical_link_bytes': None}
+
+    def close(self):
+        if dist.is_initialized():
+            dist.destroy_process_group()
+
+
+def make_transport(rank, cfg, endpoint, rendezvous, timeout):
+    if cfg['transport'] == 'socket':
+        return SocketTransport(rank, cfg, endpoint)
+    return NCCLTransport(rank, cfg, rendezvous, timeout)

@@ -1,0 +1,42 @@
+{
+  "model": {
+    "kind": "lm",
+    "model_size": "tiny"
+  },
+  "experiment": {
+    "arm": "C32",
+    "coverage": 0.5,
+    "workers": 4
+  },
+  "training": {
+    "seed": 7,
+    "lr": 0.001,
+    "batch_size": 2
+  },
+  "execution": {
+    "devices": [
+      "cuda:0",
+      "cuda:1",
+      "cuda:2",
+      "cuda:3"
+    ],
+    "transport": "nccl",
+    "evaluation_device": "cuda:0",
+    "evaluation_segments": 128,
+    "concurrent": true,
+    "timeout": 120
+  },
+  "data_root": "./data/wikitext",
+  "run": {
+    "steps": 64,
+    "evaluation_interval": 32,
+    "checkpoint_interval": 32,
+    "seconds": 600,
+    "rss_bytes": 34359738368,
+    "max_sessions": 2,
+    "quality_target": null
+  },
+  "dataset": {
+    "source": "wikitext"
+  }
+}

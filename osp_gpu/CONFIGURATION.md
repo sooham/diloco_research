@@ -1,0 +1,281 @@
+# Configuring models, datasets, and workers
+
+A run JSON has `model`, `experiment`, `training`, `execution`, `run`, and,
+for a language model, `data_root` plus an optional `dataset`. The default dataset
+is the pinned historical WikiText recipe. Unknown keys fail validation. Paths
+are resolved relative to the launch working directory. One JSON describes one
+run; there is no implicit inheritance or sweep expansion.
+
+Examples in `configs/` are starting points, not authorized research allocations:
+
+| File | Model and corpus | Workers |
+|---|---|---|
+| `r_wikitext.json` | Original tiny LM, WikiText | One full replica on one GPU |
+| `r_c4.json` | Eight blocks, width 256, context 512; bounded C4 English prefix | One full replica on one GPU |
+| `c8_local.json` | Six blocks, width 192, context 256; your JSONL files | Three explicitly assigned overlapping workers |
+| `../example.json` | Original tiny C32/WikiText settings | Four CUDA workers |
+
+The R examples use a batch of eight sequences on one worker. The historical
+four-worker setup uses two sequences each. This preserves total sequences per
+step, but changing context changes targets/compute per step. A one-worker R has
+no peer training-reduction traffic, so it is a local reference, not a four-worker
+communication baseline. The 64-step examples are short runs: without a custom
+compute schedule, learning-rate warmup itself lasts 128 steps.
+
+## Model architecture
+
+```json
+"model": {
+  "kind": "lm",
+  "model_size": "tiny",
+  "n_layer": 8,
+  "n_embd": 256,
+  "n_head": 8,
+  "mlp_ratio": 4,
+  "block_size": 512
+}
+```
+
+| Key | Meaning |
+|---|---|
+| `kind` | `lm` (causal Transformer) or `residual` (MLP classifier) |
+| `model_size` | `tiny` or `small`; supplies LM defaults before explicit overrides |
+| `n_layer` | Any positive block count; defaults to six |
+| `n_embd` | Residual-stream width throughout the model; defaults to 128/512 for LM or 32 for residual |
+| `n_head` | LM attention heads, a positive divisor of `n_embd` |
+| `mlp_ratio` | Positive integer expansion; hidden MLP width is `n_embd * mlp_ratio` |
+| `block_size` | Any positive LM context length, in bytes; defaults to 128 |
+| `layer_norm_eps` | Positive finite LayerNorm epsilon; defaults to 1e-5 |
+| `vocab_size` | Remains 256 for the current UTF-8 byte tokenizer |
+| `input_dim`, `output_dim` | Residual classifier features/classes; configurable, defaults 16/2; runner requires at least two classes |
+
+The residual width is uniform across blocks so residual additions and skipped
+blocks retain compatible shapes. Per-block width transitions are not supported.
+Changing dimensions retains the same block computation: pre-norm residual
+branches, causal multi-head attention for LM, GELU MLPs, learned positions, no
+dropout, and tied LM input/output embeddings. There is no RoPE/GQA/activation
+selector or pretrained-weight loader. The `small` preset only changes LM defaults.
+
+The corpus contains bytes and does not contain a context length. A run with
+context `T` views each split as non-overlapping segments of `T+1` bytes, taking
+`segment[:-1]` as input and `segment[1:]` as targets. The same prepared corpus can
+therefore be reused at contexts 128, 512, 2048, etc. Context changes the number
+of usable segments and the evaluation target count; it does not trigger another
+download. Text may cross document boundaries at the configured separator.
+
+## Worker membership and assignments
+
+`experiment.workers` is a positive integer (default four). Provide exactly that
+many `execution.devices`. Membership and assignment remain fixed for the run.
+One worker is supported. R/D require every block on every worker.
+
+Full replication:
+
+```json
+"experiment": {
+  "arm": "R",
+  "workers": 1,
+  "assignment": {"strategy": "full"}
+}
+```
+
+Cyclic assignment, with exactly two holders per non-shared block:
+
+```json
+"experiment": {
+  "arm": "C8",
+  "workers": 3,
+  "assignment": {
+    "strategy": "cyclic",
+    "replicas": 2,
+    "shared_blocks": [0, 7]
+  }
+}
+```
+
+This example requires eight model blocks. Shared indices are zero based. The
+remaining blocks rotate their holder sets through worker ranks in global block
+order. If omitted, `shared_blocks` is the first and last block (once if depth is
+one). Set it to `[]` to avoid universally shared Transformer/MLP blocks. Input,
+output, position embeddings, and final normalization always remain shared.
+
+An explicit assignment provides one holder list per block, for example a
+three-block, three-worker model:
+
+```json
+"assignment": {
+  "strategy": "explicit",
+  "block_holders": [[0, 2], [1], [1, 2]]
+}
+```
+
+Each block needs at least one holder; ranks must be unique and in range. A worker
+may skip any blocks; absent blocks are identity maps and allocate no parameters.
+Irregular assignments can give workers different parameter counts. The resolved
+plan reports `block_holders`, per-tensor `holders`, `P`, and `P_i` so the actual
+layout is reviewable. Reductions use each tensor's holder count, not the total
+number of workers.
+
+The older `coverage` shorthand remains supported when `assignment` is absent.
+For O/C/A it defaults to 0.5, selecting `ceil(coverage * workers)` holders per
+interior block; R/D default to one. With four workers and six blocks, .5/.75/1
+reproduce the prior masks. With three workers, .5 rounds up to two holders. Use
+explicit `replicas` when that distinction matters. Do not specify both coverage
+and assignment. Coverage is not a fraction of total parameters, and cyclic
+layouts need not give equal block counts when depth and worker count differ.
+
+## Dataset sources
+
+All text sources use UTF-8 byte IDs 0..255. Choosing C4 does not implicitly switch
+to a BPE tokenizer. Dataset scripts, gated Hub authentication, arbitrary URLs,
+automatic Hub subset discovery, and corpus mixtures are not implemented; select
+public repository shard paths explicitly, or prepare local files.
+
+The historical recipe remains available:
+
+```json
+"dataset": {"source": "wikitext"}
+```
+
+It downloads the pinned WikiText-2 raw train/validation files. Validation rows
+are split halfway into tune and monitor. Existing verified WikiText byte caches
+remain usable. Historical manifest fields describing 129-byte segments apply to
+the original setup; current batching always derives its context from the model.
+
+C4 and other public Hub datasets use explicit shard lists:
+
+```json
+"dataset": {
+  "source": "huggingface",
+  "path": "allenai/c4",
+  "revision": "main",
+  "format": "jsonl",
+  "text_column": "text",
+  "separator": "\n",
+  "splits": {
+    "train": {
+      "files": ["en/c4-train.00000-of-01024.json.gz"],
+      "max_documents": 100000,
+      "max_bytes": 100000000
+    },
+    "monitor": {
+      "files": ["en/c4-validation.00000-of-00008.json.gz"],
+      "max_documents": 1000,
+      "max_bytes": 5000000
+    }
+  }
+}
+```
+
+These paths follow the [AllenAI C4 repository](https://huggingface.co/datasets/allenai/c4).
+They select a prefix of specified English shards, not a representative random
+sample or the whole corpus. Append more explicit files to select more shards.
+No Hugging Face Python package is needed: the reader streams text/JSONL over
+HTTPS, including gzip, and stops parsing at the selected document/byte limit.
+Parquet requires staging one complete shard on temporary disk before reading
+record batches; a row limit does not avoid that shard download.
+
+A branch or tag is resolved to a commit before fetching shards. The manifest
+records that commit and hashes of the exact prepared bytes. Reusing an existing
+cache is offline and requires a matching recipe. For reproducible preparation in
+a new directory, put the recorded commit in `revision` instead of `main`.
+
+For your own files, use:
+
+```json
+"dataset": {
+  "source": "local",
+  "format": "jsonl",
+  "text_column": "content",
+  "splits": {
+    "train": {"files": ["./raw/train.jsonl", "./raw/more-train.jsonl"]},
+    "monitor": {"files": ["./raw/validation.jsonl"]}
+  }
+}
+```
+
+Supported formats are `text` (one document per line), `jsonl` (one JSON object per
+line), and `parquet` (string column). Text/JSONL can end in `.gz`. File lists are
+ordered and explicit, without globs. Train and monitor are required; tune is
+optional. The official test split is never selected automatically.
+
+Every split accepts `offset` (document rows to skip), `max_documents`, and
+`max_bytes`. Defaults are offset zero and unlimited document/byte counts. Limits
+apply across the ordered files, and separators count toward byte limits. A byte
+limit may truncate the final UTF-8 document at an arbitrary byte; byte IDs remain
+valid. Missing/non-string text fields fail preparation. Configured source ranges
+cannot overlap across splits; this does not perform content deduplication.
+
+Preparation publishes a complete cache only after successful reads. Local source
+hashes are checked for changes during preparation. The runtime verifies cached
+bytes, then memory-maps them. A cache with a different recipe must use a different
+`data_root`. Prepared files are independent of model width, depth, context, and
+worker count.
+
+## Batching and evaluation
+
+`training.batch_size` is per worker (LM default two; residual default sixteen).
+Total prediction targets per LM step are:
+
+```
+workers * batch_size * model.block_size
+```
+
+Worker ranks take disjoint positions in the same deterministic epoch permutation.
+The final incomplete global batch is dropped each epoch. The default sampler
+uses a full segment permutation, preserving the original ordering, but its index
+array scales with corpus size. For larger corpora set:
+
+```json
+"training": {
+  "seed": 7,
+  "lr": 0.001,
+  "batch_size": 8,
+  "shuffle_block_segments": 65536
+}
+```
+
+Block shuffling permutes blocks and segments within blocks. It retains at most
+two segment-block permutations plus the much smaller block-order array. This is
+not the same distribution as a full uniform shuffle; keep the sampler unchanged
+when comparing arms. Both samplers derive a batch from seed/epoch/step/rank, so
+restart does not depend on replaying earlier batches.
+
+`execution.evaluation_segments` selects the fixed monitor prefix (any positive
+count, subject to available data). `evaluation_batch_size` controls evaluation
+memory independently of training batch size; its default is sixteen LM sequences.
+Evaluation targets are `evaluation_segments * block_size`. The launcher checks
+training/evaluation capacity before creating workers. Larger context increases
+attention memory; adjust batch sizes explicitly. Precision remains FP32/math SDPA.
+
+Residual fixtures support `dataset: {"source": "synthetic", "train_examples":
+4096, "validation_examples": 1024}`. Features follow `input_dim`; binary labels
+retain the original rule, while more classes use a fixed seeded linear teacher.
+These fixtures are for correctness, not corpus-quality claims.
+
+## Prepare, inspect, and launch
+
+From the repository root, with the package dependencies installed:
+
+```sh
+python -m osp_gpu prepare-data --config osp_gpu/configs/r_c4.json
+python -m osp_gpu validate --config osp_gpu/configs/r_c4.json
+python -m osp_gpu run --config osp_gpu/configs/r_c4.json --output ./runs/r-c4
+```
+
+`validate` checks configuration and prints shapes/assignments without constructing
+models, contacting dataset servers, or initializing CUDA. `prepare-data` reads
+sources and writes corpus files; it does not execute a model. `run` validates the
+prepared bytes and capacity, then begins the bounded allocation. Dataset
+preparation is separate from the run's seconds/RSS ledger.
+
+For multiple logical workers on one GPU, repeat `cuda:0`, choose socket transport,
+and set `concurrent=false`. For NCCL, provide a distinct CUDA index per worker.
+The number of devices must equal `experiment.workers`. Evaluation may share a
+worker GPU at a paused boundary but needs temporary full-model memory.
+
+All R/O/D/C/A recurrences and optimizer defaults are unchanged. Run step and
+observation limits must end on synchronization boundaries. Checkpoints and ledgers
+now use format 4 and bind architecture, assignment, data recipe/bytes, batch and
+sampling settings, source, and environment. Earlier checkpoints are not silently
+converted. Historical study records and frozen revisions remain unchanged.

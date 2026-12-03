@@ -1,0 +1,89 @@
+{
+  "model": {
+    "kind": "lm",
+    "n_layer": 6,
+    "n_embd": 192,
+    "n_head": 6,
+    "block_size": 256
+  },
+  "experiment": {
+    "arm": "C8",
+    "workers": 3,
+    "assignment": {
+      "strategy": "explicit",
+      "block_holders": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ]
+    }
+  },
+  "training": {
+    "seed": 7,
+    "lr": 0.001,
+    "batch_size": 2
+  },
+  "execution": {
+    "devices": [
+      "cuda:0",
+      "cuda:1",
+      "cuda:2"
+    ],
+    "transport": "nccl",
+    "evaluation_device": "cuda:0",
+    "evaluation_segments": 128,
+    "concurrent": true,
+    "timeout": 120,
+    "evaluation_batch_size": 8
+  },
+  "data_root": "./data/local-corpus",
+  "run": {
+    "steps": 64,
+    "evaluation_interval": 32,
+    "checkpoint_interval": 32,
+    "seconds": 600,
+    "rss_bytes": 34359738368,
+    "max_sessions": 2,
+    "quality_target": null
+  },
+  "dataset": {
+    "source": "local",
+    "format": "jsonl",
+    "text_column": "text",
+    "splits": {
+      "train": {
+        "files": [
+          "./data/raw/train.jsonl"
+        ]
+      },
+      "monitor": {
+        "files": [
+          "./data/raw/monitor.jsonl"
+        ]
+      }
+    }
+  }
+}
