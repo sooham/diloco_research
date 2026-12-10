@@ -6,12 +6,10 @@
     "launch_ready": false,
     "configuration_type": "preset_catalog",
     "notes": [
-      "This catalog is not a complete run specification for python -m osp_gpu --config. Merge common settings with one variant when adding runtime support.",
-      "The 60M and 150M variants require attention projection width 1024 (16 heads times 64), independently of residual width 896. The current model derives head width as residual width / head count and would produce 56 instead.",
-      "All variants require a specified 32000-token tokenizer and token-ID data pipeline. The current C4 reader emits UTF-8 byte IDs with vocabulary 256; 1024 bytes must not be substituted for 1024 tokenizer tokens.",
-      "batch_size is 512 sequences per worker per inner step. Microbatch size and gradient accumulation, if used, must preserve this effective batch.",
-      "Synchronization interval, seed, source/tokenizer revisions, data selection, hardware placement, and bounded run limits have not been supplied by this specification.",
-      "Optimizer and learning-rate settings are explicit copies of current osp_gpu defaults, not verified DiLoCo-paper hyperparameters. All three variants share common.training unless explicitly overridden in a future catalog loader."
+      "This is a preset catalog, not a complete run specification. See configs/preliminary_*_c4.json and PRELIMINARY.md for the two-worker preliminary package.",
+      "Runtime support now includes independent head_dim, pinned SentencePiece corpora, accumulated effective batches, BF16/FlashAttention, and native DDP for R.",
+      "This catalog still leaves tokenizer identity and run-specific source selections, synchronization interval, seed, hardware, and limits unspecified.",
+      "Common learning rate, warmup, weight decay, batch, context, and outer Nesterov match the cited DiLoCo settings. Betas, epsilon, vector decay, clipping, and post-warmup cosine floor are documented implementation choices."
     ]
   },
   "common": {
@@ -41,7 +39,7 @@
     },
     "training": {
       "batch_size": 512,
-      "lr": 0.001,
+      "lr": 0.0004,
       "optimizer": {
         "type": "adamw",
         "betas": [
@@ -54,8 +52,8 @@
       },
       "lr_schedule": {
         "type": "cosine",
-        "warmup_steps": 128,
-        "decay_steps": 2048,
+        "warmup_steps": 1000,
+        "decay_steps": 88000,
         "min_lr_ratio": 0.1
       },
       "grad_clip_norm": 1.0,

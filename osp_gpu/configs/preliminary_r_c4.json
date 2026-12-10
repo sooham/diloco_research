@@ -1,0 +1,98 @@
+{
+  "model": {
+    "kind": "lm",
+    "n_layer": 3,
+    "n_embd": 896,
+    "n_head": 16,
+    "head_dim": 64,
+    "mlp_ratio": 4,
+    "vocab_size": 32000,
+    "block_size": 1024
+  },
+  "dataset": {
+    "source": "huggingface",
+    "path": "allenai/c4",
+    "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+    "format": "jsonl",
+    "text_column": "text",
+    "separator": "\n",
+    "tokenizer": {
+      "type": "sentencepiece",
+      "url": "https://huggingface.co/google-t5/t5-small/resolve/df1b051c49625cf57a3d0d8d3863ed4d13564fe4/spiece.model",
+      "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+      "vocab_size": 32000,
+      "add_eos": true
+    },
+    "splits": {
+      "train": {
+        "files": [
+          "en/c4-train.00000-of-01024.json.gz"
+        ],
+        "max_bytes": 536870912
+      },
+      "monitor": {
+        "files": [
+          "en/c4-validation.00000-of-00008.json.gz"
+        ],
+        "max_bytes": 1048576
+      }
+    }
+  },
+  "data_root": "/workspace/osp-data/c4-sp32000-preliminary",
+  "experiment": {
+    "arm": "R",
+    "workers": 2,
+    "assignment": {
+      "strategy": "full"
+    }
+  },
+  "training": {
+    "seed": 7,
+    "lr": 0.0004,
+    "batch_size": 512,
+    "microbatch_size": 2,
+    "shuffle_block_segments": null,
+    "optimizer": {
+      "type": "adamw",
+      "betas": [
+        0.9,
+        0.95
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.1,
+      "vector_weight_decay": 0.0
+    },
+    "lr_schedule": {
+      "type": "cosine",
+      "warmup_steps": 1000,
+      "decay_steps": 88000,
+      "min_lr_ratio": 0.1
+    },
+    "grad_clip_norm": 1.0,
+    "outer_optimizer": null
+  },
+  "execution": {
+    "devices": [
+      "cuda:0",
+      "cuda:1"
+    ],
+    "transport": "nccl",
+    "gradient_backend": "ddp",
+    "precision": "bfloat16",
+    "attention_backend": "flash",
+    "evaluation_device": "cuda:0",
+    "evaluation_segments": 16,
+    "evaluation_batch_size": 1,
+    "concurrent": true,
+    "timeout": 840
+  },
+  "run": {
+    "steps": 4,
+    "evaluation_interval": 4,
+    "checkpoint_interval": 4,
+    "seconds": 300,
+    "rss_bytes": 34359738368,
+    "max_sessions": 1,
+    "quality_target": null
+  }
+}

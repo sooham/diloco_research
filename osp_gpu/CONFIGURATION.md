@@ -42,11 +42,12 @@ warmup lasts 128 steps. The schedule duration is independent of run.steps.
 | `model_size` | `tiny` or `small`; supplies LM defaults before explicit overrides |
 | `n_layer` | Any positive block count; defaults to six |
 | `n_embd` | Residual-stream width throughout the model; defaults to 128/512 for LM or 32 for residual |
-| `n_head` | LM attention heads, a positive divisor of `n_embd` |
+| `n_head` | Positive LM attention head count; divides `n_embd` when `head_dim` is omitted |
+| `head_dim` | Optional positive head width; attention width is `n_head * head_dim`, independent of residual width |
 | `mlp_ratio` | Positive integer expansion; hidden MLP width is `n_embd * mlp_ratio` |
-| `block_size` | Any positive LM context length, in bytes; defaults to 128 |
+| `block_size` | Any positive LM context length, in tokenizer IDs (bytes by default); defaults to 128 |
 | `layer_norm_eps` | Positive finite LayerNorm epsilon; defaults to 1e-5 |
-| `vocab_size` | Remains 256 for the current UTF-8 byte tokenizer |
+| `vocab_size` | Must match dataset vocabulary: 256 for bytes, or `dataset.tokenizer.vocab_size` |
 | `input_dim`, `output_dim` | Residual classifier features/classes; configurable, defaults 16/2; runner requires at least two classes |
 
 The residual width is uniform across blocks so residual additions and skipped
@@ -56,8 +57,8 @@ branches, causal multi-head attention for LM, GELU MLPs, learned positions, no
 dropout, and tied LM input/output embeddings. There is no RoPE/GQA/activation
 selector or pretrained-weight loader. The `small` preset only changes LM defaults.
 
-The corpus contains bytes and does not contain a context length. A run with
-context `T` views each split as non-overlapping segments of `T+1` bytes, taking
+The corpus contains byte or SentencePiece IDs and does not contain a context length. A run with
+context `T` views each split as non-overlapping segments of `T+1` IDs, taking
 `segment[:-1]` as input and `segment[1:]` as targets. The same prepared corpus can
 therefore be reused at contexts 128, 512, 2048, etc. Context changes the number
 of usable segments and the evaluation target count; it does not trigger another
@@ -365,3 +366,47 @@ observation limits must end on synchronization boundaries. Checkpoints and ledge
 now use format 4 and bind architecture, assignment, data recipe/bytes, batch and
 sampling settings, source, and environment. Earlier checkpoints are not silently
 converted. Historical study records and frozen revisions remain unchanged.
+
+
+## Tokenized corpora and accumulated GPU batches
+
+The existing examples remain byte models. `preliminary_r_c4.json`,
+`preliminary_d50_c4.json`, and `preliminary_c50_c4.json` show complete, pinned
+32,000-token C4 configurations. See [PRELIMINARY.md](PRELIMINARY.md) for their
+paper correspondence, user-approved adaptations, and bounded run protocol.
+
+Generic local/Hub datasets can include `dataset.tokenizer` with exactly these
+fields: `type: "sentencepiece"`, an HTTPS `url`, artifact `sha256`, `vocab_size`,
+and boolean `add_eos`. Preparation downloads and verifies the artifact, checks its
+actual vocabulary, encodes documents, and optionally appends EOS after each.
+The default byte recipe is unchanged. The historical WikiText shortcut stays
+byte-only; use explicit WikiText shards for tokenization.
+
+`max_bytes` still caps selected **source UTF-8 bytes**, including separators;
+it does not mean token count or token-cache file size. A final partial document
+is decoded with an incomplete UTF-8 suffix discarded, then tokenized. The manifest
+records this truncation. Storage is little-endian uint16 for vocabularies up to
+65,536 and uint32 above that. Context is applied later by `data.Stream`. Changing
+tokenizer, EOS behavior, source selection, or revision requires a different cache.
+Training never downloads a tokenizer or corpus. Evaluation reports nats/token
+and perplexity for tokenized data, without mislabeling them bits/byte.
+
+`training.batch_size` is the effective sequences per worker per optimizer step.
+`training.microbatch_size` defaults to that value. Smaller microbatches accumulate
+sample-weighted mean gradients; a smaller last microbatch receives proportionally
+less weight. For batch 512 and microbatch 2 there are 256 forward/backward passes,
+then one clipping operation and one AdamW update. Warmup and H count optimizer
+steps, not microbatches. R/DDP synchronizes only the final accumulated backward.
+D/C/A do all accumulation locally and synchronize at their H-step boundaries.
+
+`execution.precision` accepts `float32` (default) or `bfloat16`. BF16 uses autocast
+for computation; parameter storage, gradients, Adam states, and synchronization
+remain FP32. `execution.attention_backend` accepts `math` (default) or `flash`;
+flash requires BF16 and CUDA training/evaluation devices. The runner retains
+strict deterministic-algorithm settings and fails on unsupported kernels.
+
+`execution.gradient_backend` accepts `manual` (default) or `ddp`. DDP is available
+only for full-model R with NCCL and concurrent workers on distinct GPUs. It wraps
+the existing model without changing checkpoint names or weight ties. Its standard
+averaging hook records bucket operand volume. This is not a physical wire-byte
+measurement, and startup broadcasts are outside the recorded training scope.

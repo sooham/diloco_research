@@ -3,10 +3,10 @@
 All executable project code for this runner lives in `osp_gpu`. Copying this
 folder to another checkout is sufficient; it imports neither of the earlier
 simulation/training packages. Third-party dependencies remain PyTorch, NumPy,
-and PyArrow for optional dataset preparation. Linux is the CUDA execution target.
+PyArrow for optional Parquet preparation, and SentencePiece for tokenized corpora. Linux is the CUDA execution target.
 
-This is new source, not the source frozen for historical Stage A or B/C. No model
-execution or GPU correctness result is claimed for this rewrite. Historical
+This is new source, not the source frozen for historical Stage A or B/C. See
+[PRELIMINARY.md](PRELIMINARY.md) for the separately authorized two-GPU C4 check. Historical
 research records, caps, checkpoints, and ledgers are unchanged. Reproduce those
 runs from their frozen revisions. The earlier `pilot`, `contract`, and `report`
 modules are retired; the old external direct-pilot launcher and root-level pilot
@@ -25,7 +25,7 @@ and algorithm level; new checkpoint and ledger records use format 4.
 | `config.py` | Parse R/O/D/C/A and resolve a validated run plan |
 | `models.py` | Dictionary-configured model, residual/Transformer blocks, name-seeded initialization |
 | `ownership.py` | Configurable fixed worker/block assignments, tensor shapes and counts |
-| `corpus.py`, `data.py` | Configurable corpus preparation, memory-mapped bytes, context-aware worker batches |
+| `corpus.py`, `data.py` | Configurable corpus preparation, memory-mapped bytes/token IDs, context-aware worker batches |
 | `optim.py`, `state.py` | Native AdamW, schedule, owned reference/momentum state and validation |
 | `algorithms.py` | The two numerical paths: gradient synchronization or local updates |
 | `messages.py`, `transport.py` | Measured socket frames and optional NCCL holder reductions |
@@ -69,10 +69,11 @@ The tiny LM retains width 128/four heads; small retains width 512/eight heads.
 Both default to six pre-norm blocks, 4x GELU MLPs, learned positions, no dropout,
 tied embedding/output weights and the same parameter names. Residual defaults
 also remain unchanged. Depth, residual width, heads, MLP expansion, context, and
-residual input/output dimensions are configurable. All text corpora use a
-256-byte vocabulary; context comes from the model. Invalid shapes or assignments
-fail before launch. All arithmetic starts in FP32 with
-the conservative math attention backend. The LR floor is held after its budget.
+residual input/output dimensions are configurable. `head_dim` can make attention
+width independent of residual width. Text uses bytes by default, or a pinned
+SentencePiece tokenizer; context comes from the model. Invalid shapes or assignments
+fail before launch. FP32/math attention remains the default; BF16 computation and
+FlashAttention are explicit options with FP32 optimizer state. The LR floor is held after its budget.
 
 ## Configuration and launch
 
@@ -82,7 +83,8 @@ other intervals make step, evaluation and checkpoint limits multiples of that
 interval. Keep hardware, data, precision and accounting comparable across arms.
 
 On the intended Linux x86-64/Python 3.12 GPU host, `requirements.cuda.lock`
-retains the historical exact CUDA 12.6/PyTorch 2.9.1 dependency set. Installing
+retains the historical exact CUDA 12.6/PyTorch 2.9.1 dependency set. RTX 50-series
+requires newer CUDA wheels; use the CUDA 12.8 instructions in PRELIMINARY.md. Installing
 packages or preparing data is separate from executing models.
 
 ```sh
@@ -95,12 +97,15 @@ python -m osp_gpu run --config osp_gpu/example.json --output ./runs/c32-seed7
 `validate` builds metadata only, with no model construction or CUDA initialization.
 `prepare-data` uses the configured dataset recipe: the pinned WikiText recipe,
 local text/JSONL/Parquet files, or public Hugging Face shards such as AllenAI C4.
-Text and JSONL (including gzip) stream to an immutable byte cache; limits bound
+Text and JSONL (including gzip) stream to an immutable byte or token-ID cache; limits bound
 the selected corpus. No official test split is selected automatically. The same
 cache can be reused with different model contexts. Paths in the JSON are resolved
 relative to the launch working directory.
 
-Use `transport="nccl"` for one exclusive CUDA device per worker. Groups and
+Use `transport="nccl"` for one exclusive CUDA device per worker. R can select
+`execution.gradient_backend="ddp"` for native PyTorch DDP. It requires concurrent
+workers; D/C/A continue to use holder reductions. `training.microbatch_size`
+controls activation memory without changing the effective `training.batch_size`. Groups and
 collectives follow global component order, with bounded chunks and no overlap
 between groups. Use `transport="socket"` for the CPU-staged reference transport;
 it can run multiple sequential logical workers on one GPU (`concurrent=false`)
