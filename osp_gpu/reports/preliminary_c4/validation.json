@@ -1,0 +1,33 @@
+{
+  "runtime_commit": "fb20430ab5b8e04bbd1868f3c33bfd872157f4d6",
+  "host": "vastai",
+  "models_run_on_mac": false,
+  "c4_downloaded_to_mac": false,
+  "initial_suite": {
+    "tests": 56,
+    "passed": 53,
+    "errors": 1,
+    "skipped": 2,
+    "seconds": 377.323,
+    "log": "tests.initial.txt",
+    "error": "Failure-injection fixture timed out during process startup, before injecting failure."
+  },
+  "followup": {
+    "tests": 13,
+    "passed": 13,
+    "seconds": 2.531,
+    "log": "tests.final.txt",
+    "scope": "Corrected failure-injection fixture, all configuration tests, all static tests."
+  },
+  "unique_tests_passed_after_fix": 54,
+  "skipped_scope": "Two tests requiring four physical GPUs; this host has two.",
+  "new_numerical_checks": [
+    "Full-batch versus accumulated updates, including uneven microbatch tail",
+    "Native DDP versus manual NCCL averaging",
+    "Exact native-DDP checkpoint continuation",
+    "BF16 FlashAttention R/D/C forward/backward and full-model evaluation",
+    "Independent attention-head width",
+    "SentencePiece packing, EOS, and context-independent corpus identity"
+  ],
+  "note": "No full-suite rerun after the fixture correction; only affected test and final configuration/static checks were repeated."
+}

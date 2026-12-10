@@ -6,7 +6,8 @@ simulation/training packages. Third-party dependencies remain PyTorch, NumPy,
 PyArrow for optional Parquet preparation, and SentencePiece for tokenized corpora. Linux is the CUDA execution target.
 
 This is new source, not the source frozen for historical Stage A or B/C. See
-[PRELIMINARY.md](PRELIMINARY.md) for the separately authorized two-GPU C4 check. Historical
+[PRELIMINARY.md](PRELIMINARY.md) for the separately authorized two-GPU C4 check
+and [its measured results](reports/preliminary_c4/README.md). Historical
 research records, caps, checkpoints, and ledgers are unchanged. Reproduce those
 runs from their frozen revisions. The earlier `pilot`, `contract`, and `report`
 modules are retired; the old external direct-pilot launcher and root-level pilot
@@ -14,7 +15,8 @@ tests belong to those historical revisions too. The new entry point is
 `python -m osp_gpu`, with a new output directory and its own bounded ledger.
 
 See [CONFIGURATION.md](CONFIGURATION.md) for the complete architecture, dataset,
-worker-assignment, and batching guide, and `configs/` for R/WikiText, R/C4, and
+worker-assignment, and batching guide, [SCALING_PLAN.md](SCALING_PLAN.md) for the
+research gates from short checks to full C4, and `configs/` for R/WikiText, R/C4, and
 C8/local-data examples. Existing defaults remain compatible at the architecture
 and algorithm level; new checkpoint and ledger records use format 4.
 

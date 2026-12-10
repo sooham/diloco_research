@@ -1,0 +1,62 @@
+{
+  "manifest": {
+    "format": 3,
+    "encoding": "sentencepiece-ids",
+    "dataset_config": {
+      "format": "jsonl",
+      "path": "allenai/c4",
+      "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+      "separator": "\n",
+      "source": "huggingface",
+      "splits": {
+        "monitor": {
+          "files": [
+            "en/c4-validation.00000-of-00008.json.gz"
+          ],
+          "max_bytes": 1048576,
+          "max_documents": null,
+          "offset": 0
+        },
+        "train": {
+          "files": [
+            "en/c4-train.00000-of-01024.json.gz"
+          ],
+          "max_bytes": 536870912,
+          "max_documents": null,
+          "offset": 0
+        }
+      },
+      "text_column": "text",
+      "tokenizer": {
+        "add_eos": true,
+        "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+        "type": "sentencepiece",
+        "url": "https://huggingface.co/google-t5/t5-small/resolve/df1b051c49625cf57a3d0d8d3863ed4d13564fe4/spiece.model",
+        "vocab_size": 32000
+      }
+    },
+    "resolved_revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+    "source_files": {},
+    "splits": {
+      "monitor": {
+        "rows": 482,
+        "bytes": 489982,
+        "sha256": "b05560dd851c04868fdcdbb79489955c48527b564d336bd03e8a28a979c59ad7",
+        "last_document_truncated": true,
+        "tokens": 244991,
+        "source_utf8_bytes": 1048576
+      },
+      "train": {
+        "rows": 247301,
+        "bytes": 250331128,
+        "sha256": "3c307ec4a671622dfb6906819a394c08c4e88751ae7f1ecc0858548d14d8077a",
+        "last_document_truncated": true,
+        "tokens": 125165564,
+        "source_utf8_bytes": 536870912
+      }
+    },
+    "dtype": "<u2",
+    "hash": "e7285d76a609945516b05702d2131dbc645612a66fa2c1923b5748ac1b35b221"
+  },
+  "seconds": 74.16796528804116
+}

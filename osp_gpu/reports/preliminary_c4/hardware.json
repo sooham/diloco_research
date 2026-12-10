@@ -1,0 +1,36 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "torch": "2.9.1+cu128",
+  "cuda": "12.8",
+  "gpus": [
+    {
+      "name": "NVIDIA GeForce RTX 5070",
+      "total_memory": 12442009600
+    },
+    {
+      "name": "NVIDIA GeForce RTX 5070",
+      "total_memory": 12442009600
+    }
+  ],
+  "disk": {
+    "total": 868657135616,
+    "used": 9082667008,
+    "free": 859574468608
+  },
+  "nvidia_smi": "name, driver_version, pci.bus_id\nNVIDIA GeForce RTX 5070, 615.71.09, 00000000:42:00.0\nNVIDIA GeForce RTX 5070, 615.71.09, 00000000:61:00.0\n",
+  "cpu_count": 32,
+  "cuda_peer_access": [
+    [
+      null,
+      false
+    ],
+    [
+      false,
+      null
+    ]
+  ],
+  "nvidia_topology": "\t\u001b[4mGPU0\tGPU1\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNODE\t0-31\t0\t\tN/A\nGPU1\tNODE\t X \t0-31\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+  "workspace_is_volume": false,
+  "post_run_memory_limit_failures": 0
+}

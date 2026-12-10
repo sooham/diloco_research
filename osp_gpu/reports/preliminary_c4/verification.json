@@ -1,0 +1,56 @@
+{
+  "status": "passed",
+  "common_fields_verified": [
+    "model",
+    "data_hash",
+    "seed",
+    "batch_size",
+    "microbatch_size",
+    "optimizer",
+    "lr",
+    "lr_schedule",
+    "precision",
+    "attention_backend",
+    "devices",
+    "runtime_source",
+    "evaluation_segments",
+    "evaluation_batch_size"
+  ],
+  "runs": {
+    "r": {
+      "steps": 4,
+      "checkpoint": "/workspace/osp-runs/r/checkpoint-4",
+      "checkpoint_files_verified": [
+        "worker-0.pt",
+        "worker-1.pt"
+      ],
+      "collective_operand_bytes_verified": 1916960832,
+      "training_targets_verified": 4194304,
+      "elapsed_seconds": 45.72369225102011
+    },
+    "d50": {
+      "steps": 50,
+      "checkpoint": "/workspace/osp-runs/d50/checkpoint-50",
+      "checkpoint_files_verified": [
+        "worker-0.pt",
+        "worker-1.pt"
+      ],
+      "collective_operand_bytes_verified": 479240192,
+      "training_targets_verified": 52428800,
+      "elapsed_seconds": 313.32403570902534
+    },
+    "c50": {
+      "steps": 50,
+      "checkpoint": "/workspace/osp-runs/c50/checkpoint-50",
+      "checkpoint_files_verified": [
+        "worker-0.pt",
+        "worker-1.pt"
+      ],
+      "collective_operand_bytes_verified": 317566976,
+      "training_targets_verified": 52428800,
+      "elapsed_seconds": 267.61750125105027
+    }
+  },
+  "initial_full_model_loss": 10.5489501953125,
+  "scope": "Artifact integrity and accounting; not a quality or physical-bandwidth pass."
+}

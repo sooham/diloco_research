@@ -7,7 +7,7 @@ if [[ "$(uname -s)" != Linux ]] || ! command -v nvidia-smi >/dev/null; then
 fi
 cd "$(dirname "$0")/../.."
 osp_python=/workspace/osp-env/bin/python
-osp_output=/workspace/osp-runs
+osp_output=${OSP_RUN_ROOT:-/workspace/osp-runs}
 export CUBLAS_WORKSPACE_CONFIG=:4096:8
 case "${1:-}" in
     setup)

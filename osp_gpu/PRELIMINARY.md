@@ -79,6 +79,8 @@ captured with the preliminary results. `scripts/preliminary.sh` offers server-on
 `setup`, `test`, `prepare`, `r`, `d50`, and `c50` commands. Its later-arm checks
 require the previous arm to have completed; inspect that report before continuing.
 The script does not automatically advance to another arm or recreate a failed run.
+For a separately scoped fresh comparison, `OSP_RUN_ROOT` can select a new output
+root; it defaults to `/workspace/osp-runs`. Preserve already consumed ledgers.
 
 ```sh
 uv venv /workspace/osp-env --python /venv/main/bin/python
@@ -92,6 +94,10 @@ python -m osp_gpu run --config osp_gpu/configs/preliminary_r_c4.json --output /w
 python -m osp_gpu run --config osp_gpu/configs/preliminary_d50_c4.json --output /workspace/osp-runs/d50
 python -m osp_gpu run --config osp_gpu/configs/preliminary_c50_c4.json --output /workspace/osp-runs/c50
 ```
+
+For the subsequent research stages, see [SCALING_PLAN.md](SCALING_PLAN.md).
+D/C emit a completed round only after all H local updates; a quiet round log
+during that interval is expected. GPU utilization can be checked with `nvidia-smi`.
 
 ## Interpretation
 

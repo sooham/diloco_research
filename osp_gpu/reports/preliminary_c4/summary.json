@@ -1,0 +1,50 @@
+{
+  "runs": [
+    {
+      "arm": "R",
+      "status": "complete",
+      "updates": 4,
+      "rounds": 4,
+      "loss": 10.493595123291016,
+      "perplexity": 36083.64964462561,
+      "elapsed_seconds": 45.72369225102011,
+      "training_targets": 4194304,
+      "estimated_training_flops": 1641854843740160,
+      "peak_worker_cuda_allocated_bytes": 2396666880,
+      "nccl_operand_bytes": 1916960832,
+      "socket_application_bytes": 480171828,
+      "checkpoint_bytes_written": 1437838722
+    },
+    {
+      "arm": "D50",
+      "status": "complete",
+      "updates": 50,
+      "rounds": 1,
+      "loss": 8.507981300354004,
+      "perplexity": 4954.152042102576,
+      "elapsed_seconds": 313.32403570902534,
+      "training_targets": 52428800,
+      "estimated_training_flops": 20523168593630200,
+      "peak_worker_cuda_allocated_bytes": 2636994560,
+      "nccl_operand_bytes": 479240192,
+      "socket_application_bytes": 480128397,
+      "checkpoint_bytes_written": 2396367296
+    },
+    {
+      "arm": "C50",
+      "status": "complete",
+      "updates": 50,
+      "rounds": 1,
+      "loss": 8.588476181030273,
+      "perplexity": 5369.425405985127,
+      "elapsed_seconds": 267.61750125105027,
+      "training_targets": 52428800,
+      "estimated_training_flops": 16688605462766550,
+      "peak_worker_cuda_allocated_bytes": 2303749120,
+      "nccl_operand_bytes": 317566976,
+      "socket_application_bytes": 480060334,
+      "checkpoint_bytes_written": 1992142234
+    }
+  ],
+  "interpretation": "Execution checks only; C50 has lower operand volume but worse early monitor loss than D50. No equal-quality or physical-bandwidth claim."
+}

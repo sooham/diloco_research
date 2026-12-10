@@ -1,0 +1,18 @@
+test_worker_failure_blocks_checkpoint_and_evaluation (osp_gpu.tests.test_runtime.Runtime.test_worker_failure_blocks_checkpoint_and_evaluation) ... ok
+test_context_worker_and_batch_aware_accounting (osp_gpu.tests.test_config.Config.test_context_worker_and_batch_aware_accounting) ... ok
+test_devices_data_shape_and_round_boundaries (osp_gpu.tests.test_config.Config.test_devices_data_shape_and_round_boundaries) ... ok
+test_every_family_and_general_intervals (osp_gpu.tests.test_config.Config.test_every_family_and_general_intervals) ... ok
+test_fixed_counts_and_positive_coverage (osp_gpu.tests.test_config.Config.test_fixed_counts_and_positive_coverage) ... ok
+test_historical_ledger_and_changed_report_fail_closed (osp_gpu.tests.test_config.Config.test_historical_ledger_and_changed_report_fail_closed) ... ok
+test_invalid_layouts_fail_before_launch (osp_gpu.tests.test_config.Config.test_invalid_layouts_fail_before_launch) ... ok
+test_ledger_no_retry_and_remaining_budget_on_clean_pause (osp_gpu.tests.test_config.Config.test_ledger_no_retry_and_remaining_budget_on_clean_pause) ... ok
+test_shipped_examples_resolve_without_data_or_models (osp_gpu.tests.test_config.Config.test_shipped_examples_resolve_without_data_or_models) ... ok
+test_variable_models_workers_and_assignment (osp_gpu.tests.test_config.Config.test_variable_models_workers_and_assignment) ... ok
+test_all_python_files_parse (osp_gpu.tests.test_static.StaticChecks.test_all_python_files_parse) ... ok
+test_package_has_no_legacy_imports_and_local_imports_resolve (osp_gpu.tests.test_static.StaticChecks.test_package_has_no_legacy_imports_and_local_imports_resolve) ... ok
+test_runtime_source_has_no_dependency_on_research_artifacts (osp_gpu.tests.test_static.StaticChecks.test_runtime_source_has_no_dependency_on_research_artifacts) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 2.531s
+
+OK
