@@ -19,6 +19,7 @@ import time
 from urllib.parse import quote
 import urllib.request
 from .utils import canonical, file_hash
+from .tokenization import tokenizer_config, load_tokenizer, storage_dtype
 
 REVISION = 'b08601e04326c79dfdd32d625aee71d232d685c3'
 BASE = f'https://huggingface.co/datasets/Salesforce/wikitext/resolve/{REVISION}/'
@@ -47,7 +48,9 @@ def dataset_config(options=None, kind='lm'):
         if set(cfg) != {'source'}:
             raise ValueError('wikitext uses the pinned historical recipe; use explicit shards for other selections')
         return cfg
-    allowed = {'source', 'format', 'text_column', 'separator', 'splits'}
+    allowed = {'source', 'format', 'text_column', 'separator', 'splits', 'tokenizer'}
+    if 'tokenizer' in cfg:
+        cfg['tokenizer'] = tokenizer_config(cfg['tokenizer'])
     if source == 'huggingface':
         allowed |= {'path', 'revision'}
         if not isinstance(cfg.get('path'), str) or not re.fullmatch(r'[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+', cfg['path']):
@@ -150,12 +153,12 @@ def _documents(cfg, path, revision):
                         yield json.loads(line)[cfg['text_column']]
 
 
-def _write_split(destination, cfg, selection, revision):
+def _write_split(destination, cfg, selection, revision, tokenizer=None):
     """Write only the selected prefix; limits include inter-document separators."""
     rows = itertools.chain.from_iterable(_documents(cfg, path, revision) for path in selection['files'])
     stop = None if selection['max_documents'] is None else selection['offset'] + selection['max_documents']
     selected = itertools.islice(rows, selection['offset'], stop)
-    count, size, truncated = 0, 0, False
+    count, size, truncated, tokens = 0, 0, False, 0
     separator = cfg['separator'].encode('utf-8')
     try:
         with destination.open('wb') as output:
@@ -166,7 +169,15 @@ def _write_split(destination, cfg, selection, revision):
                 remaining = None if selection['max_bytes'] is None else selection['max_bytes'] - size
                 if remaining is not None and len(encoded) > remaining:
                     encoded, truncated = encoded[:remaining], True
-                output.write(encoded)
+                if tokenizer is None:
+                    output.write(encoded)
+                else:
+                    import numpy as np
+                    ids = tokenizer.encode(encoded.decode('utf-8', errors='ignore'), out_type=int)
+                    if cfg['tokenizer']['add_eos']:
+                        ids.append(tokenizer.eos_id())
+                    output.write(np.asarray(ids, dtype=storage_dtype(cfg)).tobytes())
+                    tokens += len(ids)
                 count, size = count + 1, size + len(encoded)
                 if selection['max_bytes'] is not None and size >= selection['max_bytes']:
                     break
@@ -177,7 +188,11 @@ def _write_split(destination, cfg, selection, revision):
         del selected, rows
     if not size:
         raise ValueError('selected split contains no bytes')
-    return {'rows': count, 'bytes': size, 'sha256': file_hash(destination), 'last_document_truncated': truncated}
+    result = {'rows': count, 'bytes': destination.stat().st_size, 'sha256': file_hash(destination),
+              'last_document_truncated': truncated}
+    if tokenizer is not None:
+        result.update(tokens=tokens, source_utf8_bytes=size)
+    return result
 
 
 def prepare(root, dataset=None):
@@ -198,8 +213,11 @@ def prepare(root, dataset=None):
     with tempfile.TemporaryDirectory(prefix=root.name + '.prepare-', dir=root.parent) as temporary:
         staging = Path(temporary) / 'corpus'
         staging.mkdir()
+        tokenizer = load_tokenizer(cfg['tokenizer'], staging) if 'tokenizer' in cfg else None
+        if tokenizer is not None:
+            manifest.update(format=3, encoding='sentencepiece-ids', dtype=storage_dtype(cfg))
         for split, selection in cfg['splits'].items():
-            manifest['splits'][split] = _write_split(staging / (split + '.bin'), cfg, selection, revision)
+            manifest['splits'][split] = _write_split(staging / (split + '.bin'), cfg, selection, revision, tokenizer)
         # A changing local source must not silently produce an ambiguous cache.
         if any(file_hash(path) != info['sha256'] for path, info in sources.items()):
             raise ValueError('local source changed during preparation')
@@ -224,13 +242,19 @@ def validate_data(root, dataset=None):
         if (manifest.get('revision') != REVISION or manifest.get('dataset') != 'Salesforce/wikitext'
                 or manifest.get('config') != 'wikitext-2-raw-v1' or set(manifest['splits']) != {'train', 'tune', 'monitor'}):
             raise ValueError('not the requested WikiText corpus')
-    elif (manifest.get('format') != 2 or manifest.get('encoding') != 'utf-8-bytes'
+    elif (manifest.get('format') != (3 if 'tokenizer' in cfg else 2)
+          or manifest.get('encoding') != ('sentencepiece-ids' if 'tokenizer' in cfg else 'utf-8-bytes')
           or manifest.get('dataset_config') != cfg or set(manifest['splits']) != set(cfg['splits'])):
         raise ValueError('prepared corpus differs from dataset configuration')
+    if 'tokenizer' in cfg:
+        if manifest.get('dtype') != storage_dtype(cfg) or file_hash(root / 'tokenizer.model') != cfg['tokenizer']['sha256']:
+            raise ValueError('prepared tokenizer identity mismatch')
     for split, info in manifest['splits'].items():
         path = root / (split + '.bin')
         if path.stat().st_size != info['bytes'] or file_hash(path) != info['sha256']:
             raise ValueError('dataset bytes mismatch: ' + split)
+        if 'tokenizer' in cfg and info.get('tokens', 0) * int(storage_dtype(cfg)[-1]) != info['bytes']:
+            raise ValueError('token count differs from packed storage')
     return manifest
 
 

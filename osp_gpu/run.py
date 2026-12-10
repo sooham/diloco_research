@@ -28,8 +28,9 @@ def resolve(spec):
     permitted = {
         'experiment': {'arm', 'coverage', 'workers', 'assignment'},
         'training': {'seed', 'lr', 'compute_schedule', 'batch_size', 'shuffle_block_segments',
-                     'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm'},
-        'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size', 'concurrent', 'timeout'},
+                     'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
+        'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
+                      'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target'},
     }
     for section, keys in permitted.items():
@@ -46,6 +47,8 @@ def resolve(spec):
                  **{k: v for k, v in execution.items() if k not in ('concurrent', 'timeout')},
                  'kind': spec['model'].get('kind', 'lm'), 'model': spec['model'], 'dataset': spec.get('dataset')}
     cfg = configuration(**arguments)
+    if cfg['gradient_backend'] == 'ddp' and not execution['concurrent']:
+        raise ValueError('DDP backward requires concurrent workers')
     spec['dataset'] = cfg['dataset']
     arguments['dataset'] = cfg['dataset']
     # Store the effective optimizer/schedule values even when the input omitted defaults.

@@ -1,7 +1,7 @@
 """Context-independent corpora, deterministic worker sampling, and model batches.
 
 Preparation belongs to corpus.py. Here a model's block_size determines how its
-prepared byte stream is viewed: each segment supplies T inputs and T next-byte
+prepared ID stream is viewed: each segment supplies T inputs and T next-ID
 targets. Memory maps keep the corpus off the Python heap. Optional block shuffling
 bounds the size of an in-memory segment permutation for large corpora.
 """
@@ -13,6 +13,7 @@ import numpy as np
 import torch
 from .corpus import prepare, validate_data, dataset_config
 from .utils import canonical
+from .tokenization import storage_dtype
 
 
 def _seed(value):
@@ -37,7 +38,7 @@ def validate_capacity(cfg, root):
     """Check usable train/evaluation prefixes before launching any processes."""
     if cfg['kind'] == 'lm':
         info = validate_data(root, cfg['dataset'])
-        counts = {name: value['bytes'] // (cfg['model']['block_size'] + 1)
+        counts = {name: value.get('tokens', value['bytes']) // (cfg['model']['block_size'] + 1)
                   for name, value in info['splits'].items()}
         if counts['monitor'] < cfg['evaluation_segments']:
             raise ValueError('monitor corpus is too short for context/evaluation_segments')
@@ -69,11 +70,12 @@ class Stream:
             root = Path(root)
             self.manifest = validate_data(root, self.dataset)
             length = self.model['block_size'] + 1
+            dtype = np.dtype(storage_dtype(self.dataset))
             for split, info in self.manifest['splits'].items():
-                count = info['bytes'] // length
+                count = info.get('tokens', info['bytes']) // length
                 # Empty arrays are useful for an unused, short tune split.
-                self.splits[split] = (np.memmap(root / (split + '.bin'), mode='r', dtype=np.uint8,
-                                               shape=(count, length)) if count else np.empty((0, length), dtype=np.uint8))
+                self.splits[split] = (np.memmap(root / (split + '.bin'), mode='r', dtype=dtype,
+                                               shape=(count, length)) if count else np.empty((0, length), dtype=dtype))
             self.n = len(self.splits['train'])
         elif kind == 'residual':
             width, classes = self.model['input_dim'], self.model['output_dim']

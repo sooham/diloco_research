@@ -9,9 +9,22 @@ import math
 import time
 import torch
 import torch.distributed as dist
+from torch.distributed.algorithms.ddp_comm_hooks.default_hooks import allreduce_hook
 
 from .messages import Endpoint as FrameEndpoint, CHUNK
 from .optim import clipping_info
+
+
+def counted_ddp_allreduce(transport, bucket):
+    """PyTorch's standard average hook, with submitted bucket volume recorded.
+
+    This counts tensor operands, not physical PCIe/network bytes. DDP chooses
+    bucket layout and may rebuild it after the first backward.
+    """
+    tensor = bucket.buffer()
+    transport.operand_bytes += tensor.numel() * tensor.element_size()
+    transport.calls += 1
+    return allreduce_hook(dist.group.WORLD, bucket)
 
 
 class Endpoint(FrameEndpoint):

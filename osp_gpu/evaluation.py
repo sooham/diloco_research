@@ -11,7 +11,7 @@ import torch
 from torch.nn import functional as F
 
 from .data import Stream
-from .device import setup, memory, synchronize
+from .device import setup, memory, synchronize, autocast
 from .messages import CHUNK
 from .models import make_model, parameter_map
 from .transport import Endpoint
@@ -23,7 +23,7 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round):
     endpoint = None
     device = cfg['evaluation_device']
     try:
-        setup(device)
+        setup(device, cfg['attention_backend'])
         endpoint = Endpoint('evaluator', peers, run_id, sha256(canonical(cfg)).hexdigest(), timeout, device=device)
         endpoint.round = start_round
         stream = Stream.from_config(cfg, data_root)
@@ -65,8 +65,9 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round):
                 loss_sum, targets = 0.0, 0
                 for x, y in stream.evaluation_batches(command['split'], segments=cfg['evaluation_segments']):
                     x, y = x.to(device), y.to(device)
-                    logits = full(x)
-                    loss_sum += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction='sum').item()
+                    with autocast(cfg, device):
+                        logits = full(x)
+                        loss_sum += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction='sum').item()
                     targets += y.numel()
                 loss = loss_sum / targets
                 if not math.isfinite(loss):
@@ -80,7 +81,10 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round):
                 endpoint.send(peer, 'EVALUATION_DONE')
             endpoint.send('coordinator', 'EVAL_RESULT', {'metrics': {
                 'loss': loss, 'target_count': targets, 'assembly_seconds': assembly_seconds,
-                'evaluation_seconds': seconds, 'bits_per_byte': loss / math.log(2) if cfg['kind'] == 'lm' else None,
+                'evaluation_seconds': seconds,
+                'bits_per_byte': loss / math.log(2) if cfg['kind'] == 'lm' and 'tokenizer' not in cfg['dataset'] else None,
+                'perplexity': math.exp(loss) if cfg['kind'] == 'lm' else None,
+                'target_unit': 'token' if 'tokenizer' in cfg['dataset'] else ('byte' if cfg['kind'] == 'lm' else 'label'),
                 'device': device}})
     finally:
         if endpoint:

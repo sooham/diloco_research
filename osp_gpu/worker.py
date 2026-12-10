@@ -1,6 +1,7 @@
 """One training process: execute commands and expose only released state."""
 from hashlib import sha256
 import os
+from torch.nn.parallel import DistributedDataParallel
 
 from .algorithms import local_steps, synchronize_round
 from .checkpoint import restore_worker, save_worker
@@ -8,7 +9,7 @@ from .data import Stream
 from .device import setup, memory
 from .messages import CHUNK
 from .state import Worker, hashes, state_hash, inventory, validate
-from .transport import Endpoint, make_transport
+from .transport import Endpoint, make_transport, counted_ddp_allreduce
 from .utils import canonical, tensor_hash
 
 
@@ -17,7 +18,7 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
     endpoint = transport = None
     clean_stop = False
     try:
-        setup(cfg['devices'][rank])
+        setup(cfg['devices'][rank], cfg['attention_backend'])
         endpoint = Endpoint(workers[rank], peers, run_id, sha256(canonical(cfg)).hexdigest(),
                             timeout, device=cfg['devices'][rank])
         endpoint.round = step // cfg['H']
@@ -29,6 +30,10 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             restore_worker(worker, step, checkpoint)
         validate(worker, step)
         transport = make_transport(rank, cfg, endpoint, rendezvous, timeout)
+        if cfg['gradient_backend'] == 'ddp':
+            worker.training_model = DistributedDataParallel(worker.model,
+                device_ids=[int(worker.device.split(':')[1])], broadcast_buffers=False)
+            worker.training_model.register_comm_hook(transport, counted_ddp_allreduce)
         endpoint.send('coordinator', 'INIT', {'hashes': hashes(worker),
                       'shapes': {n: list(p.shape) for n, p in worker.params.items()}, 'pid': os.getpid()})
         phase, candidate = 'RELEASED', None

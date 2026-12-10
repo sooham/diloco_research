@@ -46,7 +46,7 @@ def model_config(kind="lm", model_size="tiny", **overrides):
     config = {"kind": kind, "n_layer": 6, "layer_norm_eps": 1e-5}
     if kind == "lm":
         width, heads = (128, 4) if model_size == "tiny" else (512, 8)
-        config.update(n_embd=width, n_head=heads, mlp_ratio=4, vocab_size=256, block_size=128)
+        config.update(n_embd=width, n_head=heads, head_dim=None, mlp_ratio=4, vocab_size=256, block_size=128)
     elif kind == "residual":
         config.update(n_embd=32, mlp_ratio=2, input_dim=16, output_dim=2)
     else:
@@ -57,10 +57,10 @@ def model_config(kind="lm", model_size="tiny", **overrides):
         raise ValueError(f"unknown {kind} model config keys: {sorted(unknown)}")
     config.update(overrides)
     for key, value in config.items():
-        if key not in ("kind", "layer_norm_eps"):
+        if key not in ("kind", "layer_norm_eps") and not (key == "head_dim" and value is None):
             if type(value) is not int or value <= 0:
                 raise ValueError(f"{key} must be a positive integer")
-    if kind == "lm" and config["n_embd"] % config["n_head"]:
+    if kind == "lm" and config['head_dim'] is None and config["n_embd"] % config["n_head"]:
         raise ValueError("n_embd must be divisible by n_head")
     eps = config["layer_norm_eps"]
     if type(eps) not in (int, float) or not math.isfinite(eps) or eps <= 0:
@@ -158,15 +158,16 @@ class TransformerBlock(nn.Module):
         self.n_embd = self.config["n_embd"]
         self.n_head = self.config["n_head"]
         self.width, self.heads = self.n_embd, self.n_head
-        self.head_dim = self.n_embd // self.n_head
+        self.head_dim = self.config['head_dim'] or self.n_embd // self.n_head
+        self.attention_width = self.n_head * self.head_dim
         hidden = self.config["mlp_ratio"] * self.n_embd
         eps = self.config["layer_norm_eps"]
 
         # Keep registration order as well as names for optimizer compatibility.
         self.norm1 = nn.LayerNorm(self.n_embd, eps=eps)
         self.norm2 = nn.LayerNorm(self.n_embd, eps=eps)
-        self.qkv = nn.Linear(self.n_embd, 3 * self.n_embd)
-        self.proj = nn.Linear(self.n_embd, self.n_embd)
+        self.qkv = nn.Linear(self.n_embd, 3 * self.attention_width)
+        self.proj = nn.Linear(self.attention_width, self.n_embd)
         self.fc1 = nn.Linear(self.n_embd, hidden)
         self.fc2 = nn.Linear(hidden, self.n_embd)
 
@@ -182,7 +183,7 @@ class TransformerBlock(nn.Module):
 
         # Token t can attend only to tokens <= t. The original model has no dropout.
         attended = F.scaled_dot_product_attention(q, k, v, dropout_p=0.0, is_causal=True)
-        attended = attended.transpose(1, 2).reshape(batch, time, self.n_embd)
+        attended = attended.transpose(1, 2).reshape(batch, time, self.attention_width)
         return self.proj(attended)
 
     def forward(self, x):

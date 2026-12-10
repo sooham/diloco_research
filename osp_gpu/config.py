@@ -33,12 +33,13 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   model=None, transport='socket', evaluation_device=None,
                   evaluation_segments=128, workers=4, assignment=None, dataset=None,
                   batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None,
-                  optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0):
+                  optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
+                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual'):
     """Defaults preserve the original architecture and four-worker experiment.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
-    can vary. Text corpora share the UTF-8 byte vocabulary; context is a model
-    property, never a dataset-preparation property.
+    can vary. Text corpora use bytes or an explicitly pinned tokenizer; context
+    is a model property, never a dataset-preparation property.
     """
     if type(seed) is not int or type(lr) not in (int, float) or not math.isfinite(lr) or lr <= 0:
         raise ValueError('integer seed and positive finite learning rate required')
@@ -50,8 +51,10 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     options.setdefault('model_size', model_size)
     architecture = model_config(**options)
     kind = architecture['kind']
-    if kind == 'lm' and architecture['vocab_size'] != 256:
-        raise ValueError('UTF-8 byte datasets require vocab_size=256')
+    data_options = dataset_config(dataset, kind)
+    vocabulary = data_options.get('tokenizer', {}).get('vocab_size', 256)
+    if kind == 'lm' and architecture['vocab_size'] != vocabulary:
+        raise ValueError('model vocabulary must equal dataset tokenizer vocabulary (256 for bytes)')
     if kind == 'residual' and architecture['output_dim'] < 2:
         raise ValueError('the synthetic classifier needs at least two classes')
     policy = experiment(arm, coverage)
@@ -79,15 +82,28 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     if transport == 'nccl' and (any(d == 'cpu' for d in devices) or
                                 len({int(d.split(':')[1]) for d in devices}) != workers):
         raise ValueError('NCCL requires one distinct CUDA device per worker')
+    if gradient_backend not in ('manual', 'ddp'):
+        raise ValueError('gradient_backend must be manual or ddp')
+    if gradient_backend == 'ddp' and (policy['family'] != 'R' or transport != 'nccl'):
+        raise ValueError('DDP requires full-model R with NCCL')
+    if precision not in ('float32', 'bfloat16') or attention_backend not in ('math', 'flash'):
+        raise ValueError('unsupported precision or attention backend')
+    if attention_backend == 'flash' and (precision != 'bfloat16' or any(d == 'cpu' for d in devices)):
+        raise ValueError('flash attention requires CUDA workers and bfloat16')
     evaluation_device = devices[0] if evaluation_device is None else evaluation_device
     if not valid_device(evaluation_device):
         raise ValueError('invalid evaluation device')
+    if attention_backend == 'flash' and evaluation_device == 'cpu':
+        raise ValueError('flash attention requires a CUDA evaluation device')
     batch_size = (2 if kind == 'lm' else 16) if batch_size is None else batch_size
+    microbatch_size = batch_size if microbatch_size is None else microbatch_size
     evaluation_batch_size = (16 if kind == 'lm' else 128) if evaluation_batch_size is None else evaluation_batch_size
-    for name, value in [('batch_size', batch_size), ('evaluation_batch_size', evaluation_batch_size),
+    for name, value in [('batch_size', batch_size), ('microbatch_size', microbatch_size), ('evaluation_batch_size', evaluation_batch_size),
                          ('evaluation_segments', evaluation_segments)]:
         if type(value) is not int or value <= 0:
             raise ValueError(name + ' must be a positive integer')
+    if microbatch_size > batch_size:
+        raise ValueError('microbatch_size cannot exceed effective batch_size')
     if shuffle_block_segments is not None and (type(shuffle_block_segments) is not int or shuffle_block_segments <= 0):
         raise ValueError('shuffle_block_segments must be a positive integer or null')
     if compute_schedule is not None:
@@ -96,7 +112,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
             raise ValueError('invalid compute schedule')
         compute_schedule = dict(compute_schedule)
     return {'format': 4, 'kind': kind, 'model': architecture, **policy, **ownership,
-            'dataset': dataset_config(dataset, kind), 'batch_size': batch_size,
+            'dataset': data_options, 'batch_size': batch_size, 'microbatch_size': microbatch_size,
+            'precision': precision, 'attention_backend': attention_backend, 'gradient_backend': gradient_backend,
             'evaluation_batch_size': evaluation_batch_size, 'shuffle_block_segments': shuffle_block_segments,
             'seed': seed, 'lr': lr, 'optimizer': inner, 'lr_schedule': schedule_options,
             'outer_optimizer': outer, 'grad_clip_norm': grad_clip_norm,

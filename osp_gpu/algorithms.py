@@ -1,8 +1,9 @@
 """Two training paths: averaged gradients (R/O), or local updates (D/C/A)."""
 import time
+from contextlib import nullcontext
 import torch
 from torch.nn import functional as F
-from .device import synchronize
+from .device import synchronize, autocast
 from .optim import schedule
 from .state import finite
 
@@ -22,16 +23,30 @@ def local_steps(worker, stream, step, count):
         summary['max'] = max(summary.get('max', value), value)
         summary['last'] = value
     for _ in range(count):
-        x, y = (tensor.to(worker.device) for tensor in stream.batch_for(step, worker.worker_id))
+        x, y = stream.batch_for(step, worker.worker_id)
         worker.opt.zero_grad(set_to_none=True)
         for group in worker.opt.param_groups:
             group['lr'] = schedule(cfg['lr'], step, cfg['compute_schedule'], cfg['lr_schedule'])
-        logits = worker.model(x)
-        loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
-        if not torch.isfinite(loss):
-            raise ValueError('nonfinite loss')
-        loss.backward()
-        record(losses, loss.item())
+        model = getattr(worker, 'training_model', worker.model)
+        microbatch = cfg['microbatch_size']
+        loss_sum = 0.0
+        for start_index in range(0, len(x), microbatch):
+            end_index = min(start_index + microbatch, len(x))
+            # no_sync must enclose BOTH forward and backward. Only the final
+            # microbatch averages accumulated gradients across DDP ranks.
+            context = model.no_sync() if cfg['gradient_backend'] == 'ddp' and end_index < len(x) else nullcontext()
+            with context, autocast(cfg, worker.device):
+                inputs = x[start_index:end_index].to(worker.device)
+                targets = y[start_index:end_index].to(worker.device)
+                logits = model(inputs)
+                loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+                weighted_loss = loss * ((end_index - start_index) / len(x))
+            if not torch.isfinite(loss):
+                raise ValueError('nonfinite loss')
+            weighted_loss.backward()
+            loss_sum += weighted_loss.item()
+            del logits, loss, weighted_loss, inputs, targets
+        record(losses, loss_sum)
         if cfg['local_updates']:
             threshold = cfg['grad_clip_norm']
             norm = torch.nn.utils.clip_grad_norm_(worker.model.parameters(),
@@ -68,7 +83,9 @@ def synchronize_round(worker, transport):
         value = worker.x[name] - parameter if cfg['local_updates'] else parameter.grad
         if value is None or not torch.isfinite(value).all():
             raise ValueError('missing or nonfinite synchronization input')
-        mean = transport.mean(name, value, 'DELTA' if cfg['local_updates'] else 'GRAD')
+        # Native DDP has already averaged accumulated gradients in backward.
+        mean = value if cfg['gradient_backend'] == 'ddp' else transport.mean(
+            name, value, 'DELTA' if cfg['local_updates'] else 'GRAD')
         if cfg['local_updates']:
             if cfg['outer_momentum']:
                 momentum = cfg['mu'] * worker.b[name] + mean

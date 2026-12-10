@@ -97,8 +97,9 @@ def parameter_shapes(config):
         if config['kind'] == 'lm':
             norm(prefix + 'norm1')
             norm(prefix + 'norm2')
-            linear(prefix + 'qkv', width, 3 * width)
-            linear(prefix + 'proj', width, width)
+            attention = config['n_head'] * (config.get('head_dim') or width // config['n_head'])
+            linear(prefix + 'qkv', width, 3 * attention)
+            linear(prefix + 'proj', attention, width)
         else:
             norm(prefix + 'norm')
         linear(prefix + 'fc1', width, config['mlp_ratio'] * width)

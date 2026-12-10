@@ -41,7 +41,9 @@ def training_flops_per_step(cfg):
         blocks = len({n.split('.')[1] for n, hs in cfg['holders'].items() if n.startswith('blocks.') and rank in hs})
         if cfg['kind'] == 'lm':
             batch, time = cfg['batch_size'], model['block_size']
-            forward = blocks * ((8 + 4 * expansion) * batch * time * d * d + 4 * batch * time * time * d)
+            attention = model['n_head'] * (model.get('head_dim') or d // model['n_head'])
+            forward = blocks * (batch * time * (8 * d * attention + 4 * expansion * d * d)
+                                + 4 * batch * time * time * attention)
             forward += 2 * batch * time * d * model['vocab_size']
         else:
             batch = cfg['batch_size']
@@ -59,5 +61,7 @@ def evaluation_flops(cfg, targets):
     model = cfg['model']
     d, expansion = model['n_embd'], model['mlp_ratio']
     if cfg['kind'] == 'lm':
-        return int(targets * (model['n_layer'] * ((8 + 4 * expansion) * d * d + 4 * model['block_size'] * d) + 2 * d * model['vocab_size']))
+        attention = model['n_head'] * (model.get('head_dim') or d // model['n_head'])
+        return int(targets * (model['n_layer'] * (8 * d * attention + 4 * expansion * d * d
+                             + 4 * model['block_size'] * attention) + 2 * d * model['vocab_size']))
     return int(targets * (4 * model['n_layer'] * expansion * d * d + 2 * (model['input_dim'] * d + d * model['output_dim'])))
