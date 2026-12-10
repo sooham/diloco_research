@@ -58,8 +58,12 @@ class Runtime(unittest.TestCase):
                     ProcessTraining('residual', arm, seed=99, checkpoint=path)
 
     def test_worker_failure_blocks_checkpoint_and_evaluation(self):
-        train = ProcessTraining('residual', 'C3', timeout=2)
+        # Fresh Python/Torch processes can take more than two seconds to start.
+        # The short deadline belongs to the deliberate failure, not startup.
+        train = ProcessTraining('residual', 'C3', timeout=120)
         try:
+            for peer in train.endpoint.peers.values():
+                peer.settimeout(2)
             train.processes[1].kill()
             train.processes[1].join()
             with self.assertRaises((OSError, EOFError, TimeoutError)):
