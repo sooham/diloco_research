@@ -18,7 +18,7 @@ from .transport import Endpoint
 from .utils import canonical, tensor_hash
 
 
-def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round):
+def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified_data=None):
     workers = cfg['workers']
     endpoint = None
     device = cfg['evaluation_device']
@@ -26,7 +26,7 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round):
         setup(device, cfg['attention_backend'])
         endpoint = Endpoint('evaluator', peers, run_id, sha256(canonical(cfg)).hexdigest(), timeout, device=device)
         endpoint.round = start_round
-        stream = Stream.from_config(cfg, data_root)
+        stream = Stream.from_config(cfg, data_root, verified_data=verified_data)
         if stream.manifest['hash'] != cfg['data_hash']:
             raise ValueError('evaluation data identity changed')
         while True:

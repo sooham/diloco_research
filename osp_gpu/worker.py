@@ -13,7 +13,7 @@ from .transport import Endpoint, make_transport, counted_ddp_allreduce
 from .utils import canonical, tensor_hash
 
 
-def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, rendezvous):
+def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, rendezvous, verified_data=None):
     workers = cfg['workers']
     endpoint = transport = None
     clean_stop = False
@@ -23,7 +23,7 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                             timeout, device=cfg['devices'][rank])
         endpoint.round = step // cfg['H']
         worker = Worker(cfg, rank)
-        stream = Stream.from_config(cfg, data_root)
+        stream = Stream.from_config(cfg, data_root, verified_data=verified_data)
         if stream.manifest['hash'] != cfg['data_hash']:
             raise ValueError('data identity changed')
         if checkpoint:

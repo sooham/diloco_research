@@ -15,6 +15,7 @@ import time
 from .checkpoint import read_record
 from .config import configuration
 from .data import data_identity, validate_capacity
+from .data_verification import verify_data
 from .evaluation import evaluator_main
 from .transport import Endpoint
 from .utils import canonical
@@ -29,7 +30,8 @@ class ProcessTraining:
                  evaluation_segments=128, workers=4, assignment=None, dataset=None, batch_size=None,
                  evaluation_batch_size=None, shuffle_block_segments=None, optimizer=None,
                  lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
-                 microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual'):
+                 microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
+                 verified_data=None):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError('timeout must be positive')
         if type(concurrent) is not bool:
@@ -45,8 +47,10 @@ class ProcessTraining:
                                  gradient_backend=gradient_backend)
         if gradient_backend == 'ddp' and not concurrent:
             raise ValueError('DDP backward requires concurrent workers')
-        self.cfg['data_hash'] = data_identity(self.cfg['kind'], data_root, model=self.cfg['model'], dataset=self.cfg['dataset'])
-        validate_capacity(self.cfg, data_root)
+        if self.cfg['kind'] == 'lm' and verified_data is None:
+            verified_data = verify_data(data_root, self.cfg['dataset'])
+        self.cfg['data_hash'] = data_identity(self.cfg['kind'], data_root, model=self.cfg['model'], dataset=self.cfg['dataset'], verified=verified_data)
+        validate_capacity(self.cfg, data_root, verified=verified_data)
         self.workers = self.cfg['workers']
         self.concurrent = concurrent
         self.step = self.round = self.snapshot_count = 0
@@ -70,7 +74,7 @@ class ProcessTraining:
         try:
             for rank, name in enumerate(self.workers):
                 process = context.Process(target=worker_main,
-                    args=(rank, endpoints[name], run_id, self.cfg, timeout, data_root, checkpoint, self.step, rendezvous))
+                    args=(rank, endpoints[name], run_id, self.cfg, timeout, data_root, checkpoint, self.step, rendezvous, verified_data))
                 process.start()
                 self.processes.append(process)
                 if on_spawn:
@@ -78,7 +82,7 @@ class ProcessTraining:
                 for sock in endpoints[name].values():
                     sock.close()
             process = context.Process(target=evaluator_main,
-                args=(endpoints['evaluator'], run_id, self.cfg, timeout, data_root, self.round))
+                args=(endpoints['evaluator'], run_id, self.cfg, timeout, data_root, self.round, verified_data))
             process.start()
             self.processes.append(process)
             self.children['evaluator'] = process.pid

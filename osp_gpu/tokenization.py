@@ -29,15 +29,17 @@ def tokenizer_config(options):
 def load_tokenizer(cfg, directory):
     import sentencepiece as spm
     path = Path(directory) / 'tokenizer.model'
-    with urllib.request.urlopen(cfg['url'], timeout=60) as response, path.open('wb') as output:
+    partial = path.with_suffix('.partial')
+    with urllib.request.urlopen(cfg['url'], timeout=60) as response, partial.open('wb') as output:
         shutil.copyfileobj(response, output, 1024 * 1024)
-    if file_hash(path) != cfg['sha256']:
+    if file_hash(partial) != cfg['sha256']:
         raise ValueError('tokenizer artifact hash mismatch')
-    tokenizer = spm.SentencePieceProcessor(model_file=str(path))
+    tokenizer = spm.SentencePieceProcessor(model_file=str(partial))
     if tokenizer.get_piece_size() != cfg['vocab_size']:
         raise ValueError('tokenizer vocabulary differs from configuration')
     if cfg['add_eos'] and tokenizer.eos_id() < 0:
         raise ValueError('requested EOS is absent from tokenizer')
+    partial.replace(path)
     return tokenizer
 
 

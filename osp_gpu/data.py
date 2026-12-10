@@ -14,6 +14,8 @@ import torch
 from .corpus import prepare, validate_data, dataset_config
 from .utils import canonical
 from .tokenization import storage_dtype
+from .token_stream import ShardedSegments
+from .data_verification import verify_data, check_verification
 
 
 def _seed(value):
@@ -26,18 +28,18 @@ def synthetic_identity(model, dataset):
             'input_dim': model['input_dim'], 'output_dim': model['output_dim']}
 
 
-def data_identity(kind, root, *, model=None, dataset=None):
+def data_identity(kind, root, *, model=None, dataset=None, verified=None):
     options = dataset_config(dataset, kind)
     if kind == 'lm':
-        return validate_data(root, options)['hash']
+        return validate_data(root, options, verified=verified)['hash']
     architecture = {'input_dim': 16, 'output_dim': 2, **(model or {})}
     return sha256(canonical(synthetic_identity(architecture, options))).hexdigest()
 
 
-def validate_capacity(cfg, root):
+def validate_capacity(cfg, root, *, verified=None, required_steps=None):
     """Check usable train/evaluation prefixes before launching any processes."""
     if cfg['kind'] == 'lm':
-        info = validate_data(root, cfg['dataset'])
+        info = validate_data(root, cfg['dataset'], verified=verified)
         counts = {name: value.get('tokens', value['bytes']) // (cfg['model']['block_size'] + 1)
                   for name, value in info['splits'].items()}
         if counts['monitor'] < cfg['evaluation_segments']:
@@ -46,11 +48,14 @@ def validate_capacity(cfg, root):
         counts = {'train': cfg['dataset']['train_examples']}
     if counts['train'] < cfg['num_workers'] * cfg['batch_size']:
         raise ValueError('training corpus cannot supply one complete global batch')
+    if required_steps is not None and required_steps > counts['train'] // (cfg['num_workers'] * cfg['batch_size']):
+        raise ValueError('planned steps would reuse training data; enlarge the corpus or explicitly allow reuse')
 
 
 class Stream:
     def __init__(self, kind, seed, root=None, fixed=False, *, model=None, dataset=None,
-                 num_workers=4, batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None):
+                 num_workers=4, batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None,
+                 verified_data=None):
         self.kind, self.seed, self.fixed = kind, seed, fixed
         self.model = {'block_size': 128, 'input_dim': 16, 'output_dim': 2, **(model or {})}
         self.dataset = dataset_config(dataset, kind)
@@ -68,10 +73,15 @@ class Stream:
         self.splits = {}
         if kind == 'lm':
             root = Path(root)
-            self.manifest = validate_data(root, self.dataset)
+            self.root = root
+            self.verified = verify_data(root, self.dataset) if verified_data is None else verified_data
+            self.manifest = validate_data(root, self.dataset, verified=self.verified)
             length = self.model['block_size'] + 1
             dtype = np.dtype(storage_dtype(self.dataset))
             for split, info in self.manifest['splits'].items():
+                if self.manifest.get('format') == 4:
+                    self.splits[split] = ShardedSegments(root, info['files'], dtype, length)
+                    continue
                 count = info.get('tokens', info['bytes']) // length
                 # Empty arrays are useful for an unused, short tune split.
                 self.splits[split] = (np.memmap(root / (split + '.bin'), mode='r', dtype=dtype,
@@ -100,10 +110,11 @@ class Stream:
             raise ValueError('training data cannot supply one complete global batch')
 
     @classmethod
-    def from_config(cls, cfg, root=None):
+    def from_config(cls, cfg, root=None, *, verified_data=None):
         return cls(cfg['kind'], cfg['seed'], root, model=cfg['model'], dataset=cfg['dataset'],
                    num_workers=cfg['num_workers'], batch_size=cfg['batch_size'],
-                   evaluation_batch_size=cfg['evaluation_batch_size'], shuffle_block_segments=cfg['shuffle_block_segments'])
+                   evaluation_batch_size=cfg['evaluation_batch_size'], shuffle_block_segments=cfg['shuffle_block_segments'],
+                   verified_data=verified_data)
 
     def _permuted(self, epoch, positions):
         """Full shuffle preserves historical ordering; block shuffle bounds memory."""
@@ -152,6 +163,7 @@ class Stream:
     def batch_for(self, step, worker):
         idx = self.ids(step, worker)
         if self.kind == 'lm':
+            check_verification(self.root, self.verified)
             b = torch.from_numpy(np.array(self.splits['train'][idx.numpy()], copy=True)).long()
             return b[:, :-1], b[:, 1:]
         x, y = self.splits['train']
@@ -175,13 +187,14 @@ class Stream:
 
     def evaluation_batches(self, split, segments=1024):
         if self.kind == 'lm':
-            if split not in ('tune', 'monitor') or split not in self.splits:
+            check_verification(self.root, self.verified)
+            if split not in ('tune', 'monitor', 'holdout') or split not in self.splits:
                 raise ValueError('requested evaluation split is not prepared')
-            data = self.splits[split][:segments]
-            if len(data) != segments:
+            data = self.splits[split]
+            if len(data) < segments:
                 raise ValueError('evaluation prefix is too short')
             for start in range(0, segments, self.eval_batch):
-                b = torch.from_numpy(np.array(data[start:start + self.eval_batch], copy=True)).long()
+                b = torch.from_numpy(np.array(data[start:min(start + self.eval_batch, segments)], copy=True)).long()
                 yield b[:, :-1], b[:, 1:]
         else:
             if split == 'fixed':

@@ -12,6 +12,8 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--data-root', type=Path)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--resume-data', action='store_true', help='reuse verified completed shards of an interrupted preparation')
+    parser.add_argument('--min-free-bytes', type=int, default=10 * 2**30, help='free disk reserve during sharded preparation')
     args = parser.parse_args()
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     if args.command in ('validate', 'run'):
@@ -43,7 +45,7 @@ def main():
             root = args.data_root
         if not root:
             parser.error('prepare-data requires --config or --data-root')
-        manifest, seconds = prepare(root, dataset)
+        manifest, seconds = prepare(root, dataset, resume=args.resume_data, min_free_bytes=args.min_free_bytes)
         print(json.dumps({'manifest': manifest, 'seconds': seconds}, indent=2))
     elif args.command == '_child':
         if not args.output:

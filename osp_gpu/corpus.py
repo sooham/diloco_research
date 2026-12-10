@@ -48,7 +48,9 @@ def dataset_config(options=None, kind='lm'):
         if set(cfg) != {'source'}:
             raise ValueError('wikitext uses the pinned historical recipe; use explicit shards for other selections')
         return cfg
-    allowed = {'source', 'format', 'text_column', 'separator', 'splits', 'tokenizer'}
+    allowed = {'source', 'format', 'text_column', 'separator', 'splits', 'tokenizer', 'cache_layout'}
+    if 'cache_layout' in cfg and cfg['cache_layout'] not in ('flat', 'sharded'):
+        raise ValueError('cache_layout must be flat or sharded')
     if 'tokenizer' in cfg:
         cfg['tokenizer'] = tokenizer_config(cfg['tokenizer'])
     if source == 'huggingface':
@@ -70,8 +72,8 @@ def dataset_config(options=None, kind='lm'):
         raise ValueError('text_column and separator must be strings')
     splits = cfg.get('splits')
     if (not isinstance(splits, dict) or not {'train', 'monitor'} <= splits.keys()
-            or set(splits) - {'train', 'tune', 'monitor'}):
-        raise ValueError('dataset splits require train and monitor; tune is optional')
+            or set(splits) - {'train', 'tune', 'monitor', 'holdout'}):
+        raise ValueError('dataset splits require train and monitor; tune and holdout are optional')
     for name, split in splits.items():
         if not isinstance(split, dict) or set(split) - {'files', 'offset', 'max_documents', 'max_bytes'}:
             raise ValueError('unknown split keys: ' + name)
@@ -195,8 +197,13 @@ def _write_split(destination, cfg, selection, revision, tokenizer=None):
     return result
 
 
-def prepare(root, dataset=None):
+def prepare(root, dataset=None, *, resume=False, min_free_bytes=10 * 2**30):
     cfg = dataset_config(dataset)
+    if cfg.get('cache_layout') == 'sharded':
+        from .sharded_corpus import prepare_sharded
+        return prepare_sharded(root, cfg, resume=resume, min_free_bytes=min_free_bytes)
+    if resume:
+        raise ValueError('--resume-data requires cache_layout=sharded')
     if cfg['source'] == 'wikitext':
         return _prepare_wikitext(root)
     start, root = time.monotonic(), Path(root).expanduser().resolve()
@@ -229,7 +236,7 @@ def prepare(root, dataset=None):
     return manifest, time.monotonic() - start
 
 
-def validate_data(root, dataset=None):
+def validate_data(root, dataset=None, *, verified=None):
     """Validate corpus identity and bytes without constructing tensors/models."""
     root = Path(root)
     manifest = json.loads((root / 'manifest.json').read_text())
@@ -242,16 +249,39 @@ def validate_data(root, dataset=None):
         if (manifest.get('revision') != REVISION or manifest.get('dataset') != 'Salesforce/wikitext'
                 or manifest.get('config') != 'wikitext-2-raw-v1' or set(manifest['splits']) != {'train', 'tune', 'monitor'}):
             raise ValueError('not the requested WikiText corpus')
-    elif (manifest.get('format') != (3 if 'tokenizer' in cfg else 2)
+    elif (manifest.get('format') != (4 if cfg.get('cache_layout') == 'sharded' else (3 if 'tokenizer' in cfg else 2))
           or manifest.get('encoding') != ('sentencepiece-ids' if 'tokenizer' in cfg else 'utf-8-bytes')
           or manifest.get('dataset_config') != cfg or set(manifest['splits']) != set(cfg['splits'])):
         raise ValueError('prepared corpus differs from dataset configuration')
+    if verified is not None:
+        from .data_verification import check_verification
+        check_verification(root, verified, manifest)
+    if manifest.get('format') == 4 and manifest.get('dtype') != storage_dtype(cfg):
+        raise ValueError('packed storage dtype mismatch')
     if 'tokenizer' in cfg:
-        if manifest.get('dtype') != storage_dtype(cfg) or file_hash(root / 'tokenizer.model') != cfg['tokenizer']['sha256']:
+        if manifest.get('dtype') != storage_dtype(cfg) or (verified is None and file_hash(root / 'tokenizer.model') != cfg['tokenizer']['sha256']):
             raise ValueError('prepared tokenizer identity mismatch')
     for split, info in manifest['splits'].items():
+        if manifest.get('format') == 4:
+            files = info.get('files')
+            if not isinstance(files, list) or not files:
+                raise ValueError('sharded split requires files')
+            if len({part['path'] for part in files}) != len(files):
+                raise ValueError('duplicate packed shard')
+            for part in files:
+                if not re.fullmatch(re.escape(split) + r'-[0-9]+\.bin', part['path']):
+                    raise ValueError('invalid packed shard path')
+                path = root / part['path']
+                if (type(part['tokens']) is not int or part['tokens'] < 0
+                        or part['tokens'] * int(storage_dtype(cfg)[-1]) != part['bytes']
+                        or path.stat().st_size != part['bytes'] or (verified is None and file_hash(path) != part['sha256'])):
+                    raise ValueError('packed shard mismatch: ' + part['path'])
+            for key in ('tokens', 'bytes', 'rows', 'source_utf8_bytes'):
+                if sum(part[key] for part in files) != info[key]:
+                    raise ValueError('sharded split totals mismatch')
+            continue
         path = root / (split + '.bin')
-        if path.stat().st_size != info['bytes'] or file_hash(path) != info['sha256']:
+        if path.stat().st_size != info['bytes'] or (verified is None and file_hash(path) != info['sha256']):
             raise ValueError('dataset bytes mismatch: ' + split)
         if 'tokenizer' in cfg and info.get('tokens', 0) * int(storage_dtype(cfg)[-1]) != info['bytes']:
             raise ValueError('token count differs from packed storage')

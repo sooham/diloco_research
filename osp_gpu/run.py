@@ -10,6 +10,7 @@ import time
 
 from .config import configuration
 from .data import data_identity, validate_capacity
+from .data_verification import verify_data
 from .guard import locked, reserve, finish, supervise
 from .metrics import communication, add_communication, training_flops_per_step, evaluation_flops
 from .runtime import ProcessTraining
@@ -31,7 +32,7 @@ def resolve(spec):
                      'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
                       'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend'},
-        'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target'},
+        'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target', 'allow_data_reuse'},
     }
     for section, keys in permitted.items():
         if set(spec[section]) - keys:
@@ -60,6 +61,9 @@ def resolve(spec):
     limits.setdefault('checkpoint_interval', limits['evaluation_interval'])
     limits.setdefault('max_sessions', 2)
     limits.setdefault('quality_target', None)
+    limits.setdefault('allow_data_reuse', True)
+    if type(limits['allow_data_reuse']) is not bool:
+        raise ValueError('allow_data_reuse must be boolean')
     for key in ('steps', 'evaluation_interval', 'checkpoint_interval', 'rss_bytes', 'max_sessions'):
         if type(limits.get(key)) is not int or limits[key] <= 0:
             raise ValueError(key + ' must be a positive integer')
@@ -82,8 +86,12 @@ def resolve(spec):
 
 def launch(spec, output, resume=False):
     spec, cfg, _ = resolve(spec)
-    cfg['data_hash'] = data_identity(cfg['kind'], spec['data_root'], model=cfg['model'], dataset=cfg['dataset'])
-    validate_capacity(cfg, spec['data_root'])
+    started = time.monotonic()
+    verified = verify_data(spec['data_root'], cfg['dataset']) if cfg['kind'] == 'lm' else None
+    cfg['data_hash'] = data_identity(cfg['kind'], spec['data_root'], model=cfg['model'], dataset=cfg['dataset'], verified=verified)
+    validate_capacity(cfg, spec['data_root'], verified=verified,
+                      required_steps=None if spec['run']['allow_data_reuse'] else spec['run']['steps'])
+    verification_seconds = time.monotonic() - started
     binding = sha256(canonical({'spec': spec, 'config': cfg})).hexdigest()
     root = Path(output).resolve()
     with locked(root):
@@ -92,6 +100,7 @@ def launch(spec, output, resume=False):
         if resume:
             command.append('--resume')
         try:
+            write(root / 'data-verification.json', {'receipt': verified, 'seconds': verification_seconds})
             result = supervise(command, root / f'session-{session}.log', remaining, spec['run']['rss_bytes'])
         except BaseException:
             finish(root, {'elapsed_seconds': remaining, 'reason': 'supervisor_exception'}, 'failed')
@@ -111,8 +120,13 @@ def run_child(root, resume=False):
     """Only the supervisor's reserved child may execute training."""
     root = Path(root).resolve()
     spec, cfg, arguments = resolve(json.loads((root / 'run.json').read_text()))
-    cfg['data_hash'] = data_identity(cfg['kind'], spec['data_root'], model=cfg['model'], dataset=cfg['dataset'])
-    validate_capacity(cfg, spec['data_root'])
+    verification = json.loads((root / 'data-verification.json').read_text())
+    verified = verification['receipt']
+    if cfg['kind'] == 'lm' and verified is None:
+        raise ValueError('LM child requires launch-time corpus verification')
+    cfg['data_hash'] = data_identity(cfg['kind'], spec['data_root'], model=cfg['model'], dataset=cfg['dataset'], verified=verified)
+    validate_capacity(cfg, spec['data_root'], verified=verified,
+                      required_steps=None if spec['run']['allow_data_reuse'] else spec['run']['steps'])
     ledger = json.loads((root / 'ledger.json').read_text())
     binding = sha256(canonical({'spec': spec, 'config': cfg})).hexdigest()
     if (ledger.get('format') != 4 or ledger['status'] != 'running' or ledger['binding'] != binding
@@ -138,6 +152,7 @@ def run_child(root, resume=False):
     limits = spec['run']
     report = {**previous, 'status': 'running', 'binding': binding, 'config': cfg,
               'evaluations': evaluations, 'communication_is_lower_bound': False,
+              'data_verification_seconds': previous.get('data_verification_seconds', 0) + verification['seconds'],
               'accounting_scope': 'cumulative through latest inspection; excludes process bootstrap and shutdown; NCCL operands are not wire bytes'}
     stop = False
     def request_stop(signum, frame):
@@ -185,7 +200,7 @@ def run_child(root, resume=False):
     try:
         train = ProcessTraining(**arguments, run_id=binding, data_root=spec['data_root'],
                                 concurrent=spec['execution']['concurrent'], timeout=spec['execution']['timeout'],
-                                checkpoint=checkpoint)
+                                checkpoint=checkpoint, verified_data=verified)
         if train.cfg != cfg:
             raise ValueError('runtime plan changed')
         if not evaluations:
