@@ -66,9 +66,9 @@ Current NCCL counters measure submitted tensor operand bytes, not actual PCIe or
 network wire bytes. Keep them separate from measured socket traffic and host
 staging. A bandwidth claim needs suitable transport measurement; a two-GPU,
 single-host result does not establish a decentralized WAN speedup. The present
-data schema has `train`, `monitor`, and optional `tune`; add and validate an
-explicit held-out evaluation workflow before making the once-only final-quality
-claim above.
+data schema has `train`, `monitor`, and optional `tune` and `holdout`. Preparation
+keeps their configured source ranges separate. Add and validate an explicit
+once-only held-out evaluation workflow before making the final-quality claim above.
 
 ## 4. Expand to the full English C4 dataset
 
@@ -85,13 +85,12 @@ actual allocated disk/quota, not only the container's filesystem view. Record
 the final cache size and token counts. Never download or tokenize C4 on the Mac.
 Stop if resource limits prevent the work.
 
-The current correctness-oriented reader hashes complete caches at validation,
-and several processes repeat validation during startup. Full-C4 startup needs
-measurement and likely a once-per-launch verified manifest passed to workers,
-with file-identity checks and preserved content provenance. The current
-monolithic preparation also restarts after an interrupted preparation. A
-validated shard-cache preparation path is appropriate before a multi-hour full
-download. These are scaling tasks, not already validated full-C4 capabilities.
+The sharded path now supports explicit preparation resume and bounded open
+mappings. A once-per-launch full content verification passes its manifest to
+workers, which check file identities while reading. Tiny fixture tests cover
+interruption, corruption, cross-shard contexts, and supervised execution; full-C4
+preparation/startup throughput has not been measured. See [FULL_C4.md](FULL_C4.md)
+for generated recipes and commands. A generated plan does not launch a job.
 
 Use block shuffling to bound permutation memory, and record that sampler change.
 Test its epoch coverage and worker disjointness before the study. Ensure the

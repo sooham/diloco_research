@@ -7,8 +7,8 @@ operand bytes than D50 and used less compute/memory, while its early full-model
 monitor loss was worse by **0.080495 nats/token**.
 
 Runtime source: `fb20430ab5b8e04bbd1868f3c33bfd872157f4d6`, pushed to
-`sooham/main` before the C4 runs. Later documentation/report changes do not alter
-the frozen runtime Python files. Every code change is confined to `osp_gpu`.
+`sooham/main` before the C4 runs. Subsequent development on main changes runtime
+files; use this frozen revision for these checkpoints. Every code change is confined to `osp_gpu`.
 No C4 corpus or model execution took place on the Mac. Checkpoints remain on
 the server; only source, configuration, logs, and metadata are recorded here.
 
@@ -103,7 +103,7 @@ counts, and exact expected collective operand counts. See
 [verification.json](verification.json). It loads no model or checkpoint tensors:
 
 ```sh
-python -m osp_gpu.scripts.verify_preliminary --root /workspace/osp-runs --output /workspace/osp-verification.json
+python -m osp_gpu.scripts.verify_preliminary --root /workspace/osp-runs --output /workspace/osp-verification.json --source-revision fb20430ab5b8e04bbd1868f3c33bfd872157f4d6
 ```
 
 Raw run records: [R](r/report.json), [D50](d50/report.json),

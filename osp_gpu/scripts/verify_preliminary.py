@@ -8,6 +8,8 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+import re
+import subprocess
 
 
 def digest(path):
@@ -18,8 +20,14 @@ def digest(path):
     return value.hexdigest()
 
 
-def verify(root):
+def verify(root, source_revision=None):
     source = Path(__file__).resolve().parents[1]
+    if source_revision is not None:
+        if not re.fullmatch(r'[0-9a-f]{7,40}', source_revision):
+            raise ValueError('source revision must be a Git commit hash')
+        source_revision = subprocess.check_output(
+            ['git', 'rev-parse', '--verify', source_revision + '^{commit}'], cwd=source, text=True).strip()
+    source_hashes = {}
     reports, results = {}, {}
     for arm in ('r', 'd50', 'c50'):
         folder = root / arm
@@ -49,7 +57,12 @@ def verify(root):
             if path.stat().st_size != info['bytes'] or digest(path) != info['hash']:
                 raise ValueError(f'{arm}: checkpoint file mismatch: {name}')
         for name, expected in cfg['runtime_source']['sources'].items():
-            if digest(source / name) != expected:
+            if not re.fullmatch(r'[a-z_]+\.py', name):
+                raise ValueError('invalid recorded runtime source name')
+            if name not in source_hashes:
+                source_hashes[name] = (digest(source / name) if source_revision is None else sha256(
+                    subprocess.check_output(['git', 'show', f'{source_revision}:osp_gpu/{name}'], cwd=source)).hexdigest())
+            if source_hashes[name] != expected:
                 raise ValueError(f'{arm}: runtime source changed: {name}')
         if cfg['transport'] != 'nccl' or cfg['gradient_backend'] != ('ddp' if arm == 'r' else 'manual'):
             raise ValueError(f'{arm}: unexpected execution backend')
@@ -79,7 +92,8 @@ def verify(root):
     initial = [report['evaluations'][0]['loss'] for report in reports.values()]
     if len(set(initial)) != 1:
         raise ValueError('initial full-model evaluations disagree')
-    return {'status': 'passed', 'common_fields_verified': list(common), 'runs': results,
+    return {'status': 'passed', 'source_revision': source_revision or 'working tree',
+            'common_fields_verified': list(common), 'runs': results,
             'initial_full_model_loss': initial[0],
             'scope': 'Artifact integrity and accounting; not a quality or physical-bandwidth pass.'}
 
@@ -88,7 +102,8 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--source-revision', help='verify historical source bytes from this Git commit; execute no historical code')
     args = parser.parse_args()
-    result = verify(args.root)
+    result = verify(args.root, args.source_revision)
     args.output.write_text(json.dumps(result, indent=2) + '\n')
     print(json.dumps(result, indent=2))

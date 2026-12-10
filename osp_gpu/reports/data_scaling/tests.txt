@@ -1,0 +1,76 @@
+test_data_reuse_can_be_rejected_before_launch (test_comparison.Comparison.test_data_reuse_can_be_rejected_before_launch) ... ok
+test_full_c4_matrix_is_common_and_has_separate_validation_shards (test_comparison.Comparison.test_full_c4_matrix_is_common_and_has_separate_validation_shards) ... ok
+test_generation_is_metadata_only_and_does_not_overwrite_freeze (test_comparison.Comparison.test_generation_is_metadata_only_and_does_not_overwrite_freeze) ... ok
+test_larger_architecture_counts_and_balanced_fixed_assignment (test_comparison.Comparison.test_larger_architecture_counts_and_balanced_fixed_assignment) ... ok
+test_supervised_sharded_lm_passes_verified_manifest_to_workers (test_comparison.ShardedRun.test_supervised_sharded_lm_passes_verified_manifest_to_workers) ... ok
+test_context_worker_and_batch_aware_accounting (test_config.Config.test_context_worker_and_batch_aware_accounting) ... ok
+test_devices_data_shape_and_round_boundaries (test_config.Config.test_devices_data_shape_and_round_boundaries) ... ok
+test_every_family_and_general_intervals (test_config.Config.test_every_family_and_general_intervals) ... ok
+test_fixed_counts_and_positive_coverage (test_config.Config.test_fixed_counts_and_positive_coverage) ... ok
+test_historical_ledger_and_changed_report_fail_closed (test_config.Config.test_historical_ledger_and_changed_report_fail_closed) ... ok
+test_invalid_layouts_fail_before_launch (test_config.Config.test_invalid_layouts_fail_before_launch) ... ok
+test_ledger_no_retry_and_remaining_budget_on_clean_pause (test_config.Config.test_ledger_no_retry_and_remaining_budget_on_clean_pause) ... ok
+test_shipped_examples_resolve_without_data_or_models (test_config.Config.test_shipped_examples_resolve_without_data_or_models) ... ok
+test_variable_models_workers_and_assignment (test_config.Config.test_variable_models_workers_and_assignment) ... ok
+test_nccl_exact_same_backend_restart (test_cuda.CUDA.test_nccl_exact_same_backend_restart) ... skipped 'four GPUs required'
+test_nccl_matches_socket_with_tolerance (test_cuda.CUDA.test_nccl_matches_socket_with_tolerance) ... skipped 'four GPUs required'
+test_single_gpu_all_families_and_exact_restart (test_cuda.CUDA.test_single_gpu_all_families_and_exact_restart) ... ok
+test_two_rank_irregular_nccl_restart (test_cuda.CUDA.test_two_rank_irregular_nccl_restart) ... ok
+test_custom_residual_shapes_and_capacity (test_data.Data.test_custom_residual_shapes_and_capacity) ... ok
+test_full_and_block_sampler_cover_epoch_without_worker_duplicates (test_data.Data.test_full_and_block_sampler_cover_epoch_without_worker_duplicates) ... ok
+test_hub_streams_pinned_shards_and_stops_at_document_limit (test_data.Data.test_hub_streams_pinned_shards_and_stops_at_document_limit) ... ok
+test_invalid_and_overlapping_splits_rejected (test_data.Data.test_invalid_and_overlapping_splits_rejected) ... ok
+test_one_corpus_serves_different_contexts_and_worker_counts (test_data.Data.test_one_corpus_serves_different_contexts_and_worker_counts) ... ok
+test_parquet_source (test_data.Data.test_parquet_source) ... ok
+test_source_selection_limits_and_cache_identity (test_data.Data.test_source_selection_limits_and_cache_identity) ... ok
+test_configuration_and_rng_are_not_mutated (test_models.Models.test_configuration_and_rng_are_not_mutated) ... ok
+test_custom_depth_width_context_and_irregular_assignment (test_models.Models.test_custom_depth_width_context_and_irregular_assignment) ... ok
+test_manifest_matches_allocated_parameters_for_both_presets (test_models.Models.test_manifest_matches_allocated_parameters_for_both_presets) ... ok
+test_original_initialization_outputs_gradients_and_names (test_models.Models.test_original_initialization_outputs_gradients_and_names) ... ok
+test_osp_clips_unique_averaged_gradient_before_adam (test_models.Models.test_osp_clips_unique_averaged_gradient_before_adam) ... ok
+test_adamw_factory_passes_settings_to_parameter_groups (test_optim.Optimization.test_adamw_factory_passes_settings_to_parameter_groups) ... ok
+test_clipping_threshold_and_disable (test_optim.Optimization.test_clipping_threshold_and_disable) ... ok
+test_compute_progress_uses_configured_schedule_duration (test_optim.Optimization.test_compute_progress_uses_configured_schedule_duration) ... ok
+test_custom_schedule_boundaries_and_floor (test_optim.Optimization.test_custom_schedule_boundaries_and_floor) ... ok
+test_default_schedule_exactly_preserves_previous_arithmetic (test_optim.Optimization.test_default_schedule_exactly_preserves_previous_arithmetic) ... ok
+test_every_shipped_configuration_exposes_training_options (test_optim.Optimization.test_every_shipped_configuration_exposes_training_options) ... ok
+test_invalid_hyperparameters_are_rejected (test_optim.Optimization.test_invalid_hyperparameters_are_rejected) ... ok
+test_outer_settings_preserve_family_semantics (test_optim.Optimization.test_outer_settings_preserve_family_semantics) ... ok
+test_resume_validation_uses_configured_schedule (test_optim.Optimization.test_resume_validation_uses_configured_schedule) ... ok
+test_training_options_round_trip_without_mutating_input (test_optim.Optimization.test_training_options_round_trip_without_mutating_input) ... ok
+test_bfloat16_flash_all_three_paths (test_pilot.PilotCUDA.test_bfloat16_flash_all_three_paths) ... ok
+test_ddp_matches_manual_average_and_resumes (test_pilot.PilotCUDA.test_ddp_matches_manual_average_and_resumes) ... ok
+test_independent_attention_width (test_pilot.PilotConfig.test_independent_attention_width) ... ok
+test_invalid_execution_choices (test_pilot.PilotConfig.test_invalid_execution_choices) ... ok
+test_sentencepiece_packing_context_and_identity (test_pilot.PilotConfig.test_sentencepiece_packing_context_and_identity) ... <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+ok
+test_accumulation_matches_full_batch_including_uneven_tail (test_pilot.PilotNumerics.test_accumulation_matches_full_batch_including_uneven_tail) ... ok
+test_independent_heads_forward_backward (test_pilot.PilotNumerics.test_independent_heads_forward_backward) ... ok
+test_supervisor_exception_consumes_reserved_time (test_runner.Runner.test_supervisor_exception_consumes_reserved_time) ... ok
+test_supervisor_failure_overrides_stale_complete_report (test_runner.Runner.test_supervisor_failure_overrides_stale_complete_report) ... ok
+test_all_families_match_independent_sequential_reference (test_runtime.Runtime.test_all_families_match_independent_sequential_reference) ... ok
+test_checkpoint_continuation_and_source_rejection_all_families (test_runtime.Runtime.test_checkpoint_continuation_and_source_rejection_all_families) ... ok
+test_custom_optimizer_schedule_and_outer_settings_resume (test_runtime.Runtime.test_custom_optimizer_schedule_and_outer_settings_resume) ... ok
+test_full_coverage_equivalences_and_c1_distinction (test_runtime.Runtime.test_full_coverage_equivalences_and_c1_distinction) ... ok
+test_irregular_assignment_and_local_lm_context_restart (test_runtime.Runtime.test_irregular_assignment_and_local_lm_context_restart) ... ok
+test_variable_worker_counts_match_reference_and_resume (test_runtime.Runtime.test_variable_worker_counts_match_reference_and_resume) ... ok
+test_worker_failure_blocks_checkpoint_and_evaluation (test_runtime.Runtime.test_worker_failure_blocks_checkpoint_and_evaluation) ... ok
+test_identical_ids_across_layouts_limits_and_contexts (test_sharded_data.ShardedData.test_identical_ids_across_layouts_limits_and_contexts) ... ok
+test_low_disk_and_changed_recipe_stop_preparation (test_sharded_data.ShardedData.test_low_disk_and_changed_recipe_stop_preparation) ... ok
+test_one_hash_pass_and_changed_file_detection (test_sharded_data.ShardedData.test_one_hash_pass_and_changed_file_detection) ... ok
+test_receipt_corruption_rejected (test_sharded_data.ShardedData.test_receipt_corruption_rejected) ... ok
+test_resume_reuses_finished_shard_and_preserves_revision (test_sharded_data.ShardedData.test_resume_reuses_finished_shard_and_preserves_revision) ... ok
+test_sentencepiece_shards_match_flat_ids_and_eos (test_sharded_data.ShardedData.test_sentencepiece_shards_match_flat_ids_and_eos) ... ok
+test_uint32_cross_shard_reader_has_bounded_mappings (test_sharded_data.ShardedData.test_uint32_cross_shard_reader_has_bounded_mappings) ... ok
+test_all_python_files_parse (test_static.StaticChecks.test_all_python_files_parse) ... ok
+test_package_has_no_legacy_imports_and_local_imports_resolve (test_static.StaticChecks.test_package_has_no_legacy_imports_and_local_imports_resolve) ... ok
+test_runtime_source_has_no_dependency_on_research_artifacts (test_static.StaticChecks.test_runtime_source_has_no_dependency_on_research_artifacts) ... ok
+test_holder_averages_and_unique_norm_for_variable_membership (test_transport.Transport.test_holder_averages_and_unique_norm_for_variable_membership) ... ok
+test_nccl_world_size_and_groups_are_configuration_driven (test_transport.Transport.test_nccl_world_size_and_groups_are_configuration_driven) ... ok
+
+----------------------------------------------------------------------
+Ran 68 tests in 337.791s
+
+OK (skipped=2)
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

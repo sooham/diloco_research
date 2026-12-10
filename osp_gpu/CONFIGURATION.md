@@ -197,8 +197,8 @@ For your own files, use:
 
 Supported formats are `text` (one document per line), `jsonl` (one JSON object per
 line), and `parquet` (string column). Text/JSONL can end in `.gz`. File lists are
-ordered and explicit, without globs. Train and monitor are required; tune is
-optional. The official test split is never selected automatically.
+ordered and explicit, without globs. Train and monitor are required; tune and
+holdout are optional. The official test split is never selected automatically.
 
 Every split accepts `offset` (document rows to skip), `max_documents`, and
 `max_bytes`. Defaults are offset zero and unlimited document/byte counts. Limits
@@ -212,6 +212,30 @@ hashes are checked for changes during preparation. The runtime verifies cached
 bytes, then memory-maps them. A cache with a different recipe must use a different
 `data_root`. Prepared files are independent of model width, depth, context, and
 worker count.
+
+`dataset.cache_layout` defaults to `flat`. Set it to `sharded` for a large
+explicit local/Hub recipe: each source file produces a separately hashed packed
+file, and `manifest.json` is published only after every selected split finishes.
+Interrupted preparation requires `prepare-data --resume-data`; completed shards
+are verified and reused, and the interrupted source shard is rebuilt. The
+recipe and resolved source revision cannot change on resume. The default free
+disk reserve is 10 GiB, adjustable with `--min-free-bytes` for preparation.
+This checks visible filesystem space, not a provider quota hidden from the container.
+
+Shards form one logical token sequence. Contexts may cross shard boundaries;
+only the tail of the complete split is discarded. Each stream keeps at most
+eight shard mappings open. Every launch, including resume, hashes the whole
+cache once before reserving its training allocation. Workers use that verified
+manifest and reject subsequent file-identity changes. Verification time is
+reported separately as `data_verification_seconds`; it is outside the supervised
+seconds/RSS ledger. See [FULL_C4.md](FULL_C4.md) for the larger-data workflow.
+
+`run.allow_data_reuse` defaults to `true` for existing configurations. Set it to
+`false` to reject a planned run whose total updates exceed one complete epoch
+of global batches. This validates the full planned step count on resume too.
+It does not change the sampler or dynamically shorten a run. Preparing an
+optional `holdout` does not evaluate it: training evaluates `monitor` only.
+A separately gated once-only final evaluation workflow remains to be added.
 
 ## Batching and evaluation
 
@@ -258,8 +282,9 @@ These fixtures are for correctness, not corpus-quality claims.
 
 All runnable example files expose these controls in `training`. The `diloco.json`
 preset catalog exposes the same settings in `common.training`, shared by its three
-variants. Its tokenizer, head-dimension, and run-specification blockers still
-apply; adding these hyperparameters does not make that catalog runnable.
+variants. The catalog is metadata, not a runnable run specification. The
+preliminary JSON files and `python -m osp_gpu.comparison` turn those dimensions
+into runnable specifications with an explicit tokenizer, data recipe, and limits.
 
 ```json
 "training": {

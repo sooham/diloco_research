@@ -19,6 +19,8 @@ worker-assignment, and batching guide, [SCALING_PLAN.md](SCALING_PLAN.md) for th
 research gates from short checks to full C4, and `configs/` for R/WikiText, R/C4, and
 C8/local-data examples. Existing defaults remain compatible at the architecture
 and algorithm level; new checkpoint and ledger records use format 4.
+For resumable preparation and generated R/D50/C50 comparison configurations,
+see [FULL_C4.md](FULL_C4.md). Full-C4 execution remains a proposed later stage.
 
 ## Read the code in this order
 
@@ -28,6 +30,8 @@ and algorithm level; new checkpoint and ledger records use format 4.
 | `models.py` | Dictionary-configured model, residual/Transformer blocks, name-seeded initialization |
 | `ownership.py` | Configurable fixed worker/block assignments, tensor shapes and counts |
 | `corpus.py`, `data.py` | Configurable corpus preparation, memory-mapped bytes/token IDs, context-aware worker batches |
+| `sharded_corpus.py`, `token_stream.py` | Resumable packed shards and bounded mappings across shard boundaries |
+| `data_verification.py`, `comparison.py` | Once-per-launch corpus verification and matched comparison configuration generation |
 | `optim.py`, `state.py` | Native AdamW, schedule, owned reference/momentum state and validation |
 | `algorithms.py` | The two numerical paths: gradient synchronization or local updates |
 | `messages.py`, `transport.py` | Measured socket frames and optional NCCL holder reductions |

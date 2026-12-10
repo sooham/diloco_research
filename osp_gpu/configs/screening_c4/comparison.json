@@ -1,0 +1,22 @@
+{
+  "files": {
+    "c50.json": "c9a93d3945f39170ae483c194090fff0ceb3beee57b88d5440212b18fc50f498",
+    "d50.json": "7d2faddcc3689d1e62d9159071534ce2833fb1a0fffdd7d8c62383870ebb89be",
+    "r.json": "47f77fed5fd8d3df683215d1ffe92d457141559f19681ff23cca307339c7bd55"
+  },
+  "global_target_tokens_per_arm": 419430400,
+  "hardware_scope": "Two-worker adaptation. Larger model sizes require a separate memory/throughput check.",
+  "holdout_policy": "Prepared separately; training automatically evaluates monitor only. Final once-only evaluation requires a separate gate.",
+  "model": {
+    "block_size": 1024,
+    "head_dim": 64,
+    "kind": "lm",
+    "mlp_ratio": 4,
+    "n_embd": 896,
+    "n_head": 16,
+    "n_layer": 3,
+    "vocab_size": 32000
+  },
+  "purpose": "proposed equal-data comparison; not run authorization",
+  "stage": "screening"
+}

@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-10",
+  "host": "vastai",
+  "full_suite": {
+    "tests": 68,
+    "passed": 66,
+    "skipped": 2,
+    "seconds": 337.791,
+    "log": "tests.txt",
+    "skip_reason": "Four GPUs required; host has two."
+  },
+  "followup": {
+    "tests": 4,
+    "passed": 4,
+    "log": "osp-comparison-tests.log",
+    "reason": "Human-readable config serialization changed after the full suite; comparison-generation tests rerun."
+  },
+  "runtime_source_sha256": {
+    "__init__.py": "6d2611b39eddb9dde7ad92252123d316e969050fffd0146b50e825ef48a3644b",
+    "__main__.py": "fd726e752f8ed98664f1e72f03b85450a936ea1a8a3746e13e26f2a5aec5f92e",
+    "algorithms.py": "11f36c1712e72bb9f789d357c79402342df7a7239e10a9b35937337aaa70e61d",
+    "checkpoint.py": "8b2745ef447ba25c30aa404b8bfc5287e741d2b650434b4b9d1a0a7c4afc05cd",
+    "comparison.py": "ba31bc40f4cffb534f3bf32e58d70e99f7ad6e44ab2c4b0a2f2a8d98e6b25c82",
+    "config.py": "4bacd74de08a8d4b366b224e8e33570c71fb6c659f4154816b8eab7a863a42b8",
+    "corpus.py": "9d222c63d274240f28b52c555d039b6b0c73f9fae70207e9fffca32c68c2cfd1",
+    "data.py": "ecde6c1edfb71f1dfb960b5e98a098eec41890653c8bb8ae765aad58827dc3a1",
+    "data_verification.py": "3cf00d5aae2b81a1719871ac359c83527687baedb023e859be99ce930310dfa4",
+    "device.py": "d2477e04f2e5e8f010077de798dd79ba17d4b5fd9a9a78aea2d54c147e07ca6b",
+    "evaluation.py": "0a29729b36e9f2ff1fbb039585f3d52ee544ad68a1f1c3f9c07de2879c56aadf",
+    "guard.py": "0e946318ddd0848e0db5af6ed3e8139c2ac55f7eb75eaa2aba63f96459e00378",
+    "messages.py": "2f823a1cc614081ebe9a423787b91cf6d930c761af4d14e8155a0c4412801c86",
+    "metrics.py": "3ca16afd043b55631586886002517e52b77b55bb193fa6fd5da9357aa3a530ab",
+    "models.py": "15968a3eef944163b8861c3d9ce970a7b7613c9933063748eacd1e44ea15a2cf",
+    "optim.py": "8416a51bf74dce6985fbfe506b367d9d175c357b243e6ab15d014a999469238d",
+    "ownership.py": "6bc219a41f8793e4faf9d6c52253c702daff8eadee3675c8a5edd2ce21884118",
+    "run.py": "4c050d9edaf1c0db0eeab6f2d3ce7a5efe595c43c2f18dda2443d8bc4153e4f0",
+    "runtime.py": "7727531ab22a9f96fa45a5d5da8a6a4a5a8263a31e456a3940d8c680504151a2",
+    "sharded_corpus.py": "9bcf7c66df2f5659bc2ebe4c30029926e6fae1f758eb6e18498e456b83aacc35",
+    "state.py": "b6818cfaddb4a468bb2d8e30a4414c18216c63b90488d479f33384c26f927427",
+    "token_stream.py": "d9a81d7658b209e4ce9828ace009db09bef46ad03947abfc03ad22998a868fea",
+    "tokenization.py": "d363af5ad9be7c79859d5c2ce448544baae1a3c6a7c780a37bce667fce29615f",
+    "transport.py": "5cdbb9e611c32a04752fc18933a5ee749e85d246df0bf88c6587f444a134d145",
+    "utils.py": "9877d37ec619ee3e647a21845c8223c7f3ed3c9b8213d39a620161563631b227",
+    "worker.py": "88f40cda51c74a1b89dcdef7e5abfbe1a682024fa65f3afef15613fdeb7b96e5"
+  },
+  "test_source_sha256": {
+    "reference.py": "71090f442cd950e5a9384e6118375f9b7e22dd7df92ef620481ca2a35651cf6b",
+    "test_comparison.py": "0f9147448c187272eebc3259aa35d18675aad510469ab43506a007218e38c588",
+    "test_config.py": "0a1f01b9770b1d03c3e00d40875e5ec12f2c1bbdbc7b10a2b43674c2d60c090f",
+    "test_cuda.py": "5e66a140c2c548b94f2077b05c719b386717fb3959a1c741e2e09dfc6c4420db",
+    "test_data.py": "73101b681490e2ce8cc7d5bde89b74768dd5aafd1db44779ac97efd615131bf3",
+    "test_models.py": "0fee870b21492e3af8bb5ae8f0415604351e977cd023cb02db4d9389a4b96c9f",
+    "test_optim.py": "99dc2dc075a793d9ede15639a71b3b05cc8c0566ce87dce53d411259b534be3b",
+    "test_pilot.py": "2252dc4c5269f5ec6dcc710e86525d844db2b9ede6e6fd773a6e1dffc6eacdca",
+    "test_runner.py": "5df54d0789ce9f9e21495203e7208d6377e977683d4a00d9f8868550c1102ca9",
+    "test_runtime.py": "19c8e99a6decf2388750ba20e016acc82b428afacdc48f16a9498ee9d2c4bc51",
+    "test_sharded_data.py": "4c2cecbd14814729c8f75dda83fdd81ba14132fc76e3cc5cae81b08c59c52998",
+    "test_static.py": "ef73832f2c965755456abc2a7a50f7549f94d4f172100c760dfa3ce58413308c",
+    "test_transport.py": "87e7fa7badf6d271ad484c101ec227576386d4e72f88b600f2634e68cd98929d"
+  },
+  "logs_sha256": {
+    "tests.txt": "ca4af5414fe271e4ac6b9595d152bfe017764d55d269f52da859a9a5e145e0e6",
+    "osp-comparison-tests.log": "28df2136e56aa1d1491a5e5480985e0ac0053f03a24c2f1b0d09e402e407c3a9"
+  },
+  "post_test_resources": {
+    "free_bytes": 853747200000,
+    "memory_failcnt": "0",
+    "gpu_state": "0, 1 MiB, 0 %\n1, 1 MiB, 0 %\n"
+  },
+  "c4_file_metadata": {
+    "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+    "training_files_found": 1024,
+    "validation_files_found": 3,
+    "corpus_downloaded_for_this_check": false
+  },
+  "scope": "Tiny fixtures on the server; no additional C4 research runs or full-C4 preparation. Mac checks parsed source only."
+}

@@ -1,0 +1,9 @@
+test_data_reuse_can_be_rejected_before_launch (osp_gpu.tests.test_comparison.Comparison.test_data_reuse_can_be_rejected_before_launch) ... ok
+test_full_c4_matrix_is_common_and_has_separate_validation_shards (osp_gpu.tests.test_comparison.Comparison.test_full_c4_matrix_is_common_and_has_separate_validation_shards) ... ok
+test_generation_is_metadata_only_and_does_not_overwrite_freeze (osp_gpu.tests.test_comparison.Comparison.test_generation_is_metadata_only_and_does_not_overwrite_freeze) ... ok
+test_larger_architecture_counts_and_balanced_fixed_assignment (osp_gpu.tests.test_comparison.Comparison.test_larger_architecture_counts_and_balanced_fixed_assignment) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.050s
+
+OK
