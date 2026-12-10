@@ -11,6 +11,7 @@ import torch
 import torch.distributed as dist
 
 from .messages import Endpoint as FrameEndpoint, CHUNK
+from .optim import clipping_info
 
 
 class Endpoint(FrameEndpoint):
@@ -75,13 +76,13 @@ class SocketTransport:
                     raise ValueError('invalid unique-norm contributors')
                 squares.update(data['squares'])
             norm = math.sqrt(sum(squares[n] for n in self.cfg['holders']))
-            info = {'norm': norm, 'factor': min(1.0, 1.0 / (norm + 1e-6))}
+            info = clipping_info(norm, self.cfg.get('grad_clip_norm', 1.0))
             for peer in self.workers[1:]:
                 self.endpoint.send(peer, 'FACTOR', info)
         else:
             self.endpoint.send(self.workers[0], 'NORM', {'squares': squares})
             info, _ = self.endpoint.receive(self.workers[0], 'FACTOR')
-        if not math.isfinite(info['norm']) or info['factor'] != min(1.0, 1.0 / (info['norm'] + 1e-6)):
+        if info != clipping_info(info['norm'], self.cfg.get('grad_clip_norm', 1.0)):
             raise ValueError('invalid clipping factor')
         return info
 
@@ -129,7 +130,7 @@ class NCCLTransport:
         norm = math.sqrt(total.item())
         if not math.isfinite(norm):
             raise ValueError('nonfinite gradient norm')
-        return {'norm': norm, 'factor': min(1.0, 1.0 / (norm + 1e-6))}
+        return clipping_info(norm, self.cfg.get('grad_clip_norm', 1.0))
 
     def stats(self):
         # Operand volume is NOT an estimate of the NCCL algorithm's wire traffic.

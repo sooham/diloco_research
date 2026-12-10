@@ -55,12 +55,15 @@ or per-block assignments are also supported. Input/output components remain
 shared. Coverage is not a fraction of total parameters. C1 remains different
 from O. Worker count is configurable and defaults to four.
 
-For D/C, delta is `reference - local`, never divided by the interval. The outer
-update is `b_next = .9*b + mean_delta` and
+For D/C, delta is `reference - local`, never divided by the interval. The default
+outer update is `b_next = .9*b + mean_delta` and
 `x_next = reference - .7*(mean_delta + .9*b_next)`. A installs
 `reference - mean_delta`, retaining the subtraction order of the reference
 algorithm. Local Adam states are never averaged or reset at a boundary. R/O
 count every unique gradient once when computing their shared clipping norm.
+`training.optimizer`, `training.lr_schedule`, `training.grad_clip_norm`, and
+`training.outer_optimizer` expose the numerical settings in every example JSON.
+See CONFIGURATION.md for their fields, validation, and schedule semantics.
 
 The tiny LM retains width 128/four heads; small retains width 512/eight heads.
 Both default to six pre-norm blocks, 4x GELU MLPs, learned positions, no dropout,
@@ -155,7 +158,7 @@ tests use only local fixtures/mocked HTTP and CPU tensors; Parquet is skipped
 when PyArrow is unavailable:
 
 ```sh
-python -m unittest osp_gpu.tests.test_config osp_gpu.tests.test_data osp_gpu.tests.test_transport osp_gpu.tests.test_runner -v
+python -m unittest osp_gpu.tests.test_config osp_gpu.tests.test_optim osp_gpu.tests.test_data osp_gpu.tests.test_transport osp_gpu.tests.test_runner -v
 ```
 
 Model/runtime tests require explicit opt-in. They use synthetic residual data or

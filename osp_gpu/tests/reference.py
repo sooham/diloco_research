@@ -35,9 +35,9 @@ class Reference:
                      make_model(cfg['model'], rank, cfg['coverage'], cfg['seed'],
                                 num_workers=cfg['num_workers'], block_holders=cfg['block_holders']))
             params = dict(sorted(model.named_parameters()))
-            groups = [{'params': [p for p in params.values() if p.ndim >= 2], 'weight_decay': .1},
-                      {'params': [p for p in params.values() if p.ndim < 2], 'weight_decay': 0.0}]
-            opt = torch.optim.AdamW(groups, lr=cfg['lr'], betas=(.9, .95), eps=1e-8, foreach=False, fused=False)
+            groups = [{'params': [p for p in params.values() if p.ndim >= 2], 'weight_decay': cfg['optimizer']['weight_decay']},
+                      {'params': [p for p in params.values() if p.ndim < 2], 'weight_decay': cfg['optimizer']['vector_weight_decay']}]
+            opt = torch.optim.AdamW(groups, lr=cfg['lr'], betas=tuple(cfg['optimizer']['betas']), eps=cfg['optimizer']['eps'], foreach=False, fused=False)
             self.workers.append(SimpleNamespace(model=model, params=params, opt=opt,
                 x={n: p.detach().clone() for n, p in params.items()} if cfg['local_updates'] else {},
                 b={n: torch.zeros_like(p) for n, p in params.items()} if cfg['outer_momentum'] else {}))
@@ -49,10 +49,11 @@ class Reference:
                 x, y = self.stream.batch_for(self.step, rank)
                 worker.opt.zero_grad(set_to_none=True)
                 for group in worker.opt.param_groups:
-                    group['lr'] = schedule(cfg['lr'], self.step, cfg['compute_schedule'])
+                    group['lr'] = schedule(cfg['lr'], self.step, cfg['compute_schedule'], cfg['lr_schedule'])
                 F.cross_entropy(worker.model(x), y).backward()
                 if cfg['local_updates']:
-                    torch.nn.utils.clip_grad_norm_(worker.model.parameters(), 1, foreach=False)
+                    torch.nn.utils.clip_grad_norm_(worker.model.parameters(),
+                        float('inf') if cfg['grad_clip_norm'] is None else cfg['grad_clip_norm'], foreach=False)
                     worker.opt.step()
             if not cfg['local_updates']:
                 means = {}
@@ -64,7 +65,8 @@ class Reference:
                 norm = math.sqrt(sum(value.double().square().sum().item() for value in means.values()))
                 for worker in self.workers:
                     for name, parameter in worker.params.items():
-                        parameter.grad.copy_(means[name] * min(1., 1. / (norm + 1e-6)))
+                        factor = 1. if cfg['grad_clip_norm'] is None else min(1., cfg['grad_clip_norm'] / (norm + 1e-6))
+                        parameter.grad.copy_(means[name] * factor)
                     worker.opt.step()
             self.step += 1
         if cfg['local_updates']:
@@ -79,8 +81,8 @@ class Reference:
                     for rank in holders:
                         worker = self.workers[rank]
                         if cfg['outer_momentum']:
-                            momentum = .9 * worker.b[name] + delta
-                            candidate = worker.x[name] - .7 * (delta + .9 * momentum)
+                            momentum = cfg['mu'] * worker.b[name] + delta
+                            candidate = worker.x[name] - cfg['eta'] * (delta + cfg['mu'] * momentum)
                             worker.b[name].copy_(momentum)
                         else:
                             candidate = worker.x[name] - delta

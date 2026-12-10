@@ -27,7 +27,8 @@ class ProcessTraining:
                  checkpoint=None, on_spawn=None, compute_schedule=None, model_size='tiny',
                  devices=None, model=None, transport='socket', evaluation_device=None,
                  evaluation_segments=128, workers=4, assignment=None, dataset=None, batch_size=None,
-                 evaluation_batch_size=None, shuffle_block_segments=None):
+                 evaluation_batch_size=None, shuffle_block_segments=None, optimizer=None,
+                 lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError('timeout must be positive')
         if type(concurrent) is not bool:
@@ -37,7 +38,8 @@ class ProcessTraining:
                                  model=model, transport=transport, evaluation_device=evaluation_device,
                                  evaluation_segments=evaluation_segments, workers=workers, assignment=assignment,
                                  dataset=dataset, batch_size=batch_size, evaluation_batch_size=evaluation_batch_size,
-                                 shuffle_block_segments=shuffle_block_segments)
+                                 shuffle_block_segments=shuffle_block_segments, optimizer=optimizer,
+                                 lr_schedule=lr_schedule, outer_optimizer=outer_optimizer, grad_clip_norm=grad_clip_norm)
         self.cfg['data_hash'] = data_identity(self.cfg['kind'], data_root, model=self.cfg['model'], dataset=self.cfg['dataset'])
         validate_capacity(self.cfg, data_root)
         self.workers = self.cfg['workers']

@@ -25,7 +25,7 @@ def local_steps(worker, stream, step, count):
         x, y = (tensor.to(worker.device) for tensor in stream.batch_for(step, worker.worker_id))
         worker.opt.zero_grad(set_to_none=True)
         for group in worker.opt.param_groups:
-            group['lr'] = schedule(cfg['lr'], step, cfg['compute_schedule'])
+            group['lr'] = schedule(cfg['lr'], step, cfg['compute_schedule'], cfg['lr_schedule'])
         logits = worker.model(x)
         loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1))
         if not torch.isfinite(loss):
@@ -33,9 +33,11 @@ def local_steps(worker, stream, step, count):
         loss.backward()
         record(losses, loss.item())
         if cfg['local_updates']:
-            norm = torch.nn.utils.clip_grad_norm_(worker.model.parameters(), 1, foreach=False, error_if_nonfinite=True)
+            threshold = cfg['grad_clip_norm']
+            norm = torch.nn.utils.clip_grad_norm_(worker.model.parameters(),
+                float('inf') if threshold is None else threshold, foreach=False, error_if_nonfinite=True)
             record(norms, norm.item())
-            worker.clipped += int(norm > 1)
+            worker.clipped += int(threshold is not None and norm > threshold)
             worker.opt.step()
             worker.opt.zero_grad(set_to_none=True)
             finite(worker)
@@ -80,7 +82,7 @@ def synchronize_round(worker, transport):
         clipping = transport.clipping_factor(squares)
         for parameter in worker.params.values():
             parameter.grad.mul_(clipping['factor'])
-        worker.clipped += int(clipping['norm'] > 1)
+        worker.clipped += int(cfg['grad_clip_norm'] is not None and clipping['norm'] > cfg['grad_clip_norm'])
         worker.opt.step()
         worker.opt.zero_grad(set_to_none=True)
     finite(worker)

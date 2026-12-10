@@ -116,3 +116,31 @@ class Runtime(unittest.TestCase):
             with ProcessTraining(**options, checkpoint=root / 'checkpoint') as resumed:
                 resumed.advance()
                 self.assertEqual(resumed.state_hash(), expected)
+
+    def test_custom_optimizer_schedule_and_outer_settings_resume(self):
+        setup('cpu')
+        for arm in ('R', 'O', 'D2', 'C2', 'A2'):
+            with self.subTest(arm=arm), tempfile.TemporaryDirectory() as directory:
+                options = dict(kind='residual', arm=arm, workers=2, batch_size=3,
+                    model={'n_layer': 3, 'n_embd': 12},
+                    optimizer={'betas': [.8, .97], 'eps': 1e-6, 'weight_decay': .2, 'vector_weight_decay': .03},
+                    lr=.004, lr_schedule={'type': 'linear', 'warmup_steps': 0, 'decay_steps': 12, 'min_lr_ratio': .25},
+                    grad_clip_norm=.25)
+                if arm[0] in 'DC':
+                    options['outer_optimizer'] = {'lr': .4, 'momentum': .8}
+                reference = Reference(configuration(**options))
+                checkpoint = Path(directory) / 'checkpoint'
+                with ProcessTraining(**options) as train:
+                    train.advance()
+                    reference.advance()
+                    self.assertEqual(train.state_hash(), reference.state_hash())
+                    train.save(checkpoint, {})
+                    train.advance()
+                    reference.advance()
+                    expected = reference.state_hash()
+                    self.assertEqual(train.state_hash(), expected)
+                with ProcessTraining(**options, checkpoint=checkpoint) as resumed:
+                    resumed.advance()
+                    self.assertEqual(resumed.state_hash(), expected)
+                with self.assertRaises(ValueError):
+                    ProcessTraining(**{**options, 'lr_schedule': {'type': 'constant'}}, checkpoint=checkpoint)

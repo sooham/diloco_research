@@ -19,8 +19,8 @@ The R examples use a batch of eight sequences on one worker. The historical
 four-worker setup uses two sequences each. This preserves total sequences per
 step, but changing context changes targets/compute per step. A one-worker R has
 no peer training-reduction traffic, so it is a local reference, not a four-worker
-communication baseline. The 64-step examples are short runs: without a custom
-compute schedule, learning-rate warmup itself lasts 128 steps.
+communication baseline. The 64-step examples are short runs: their explicit default learning-rate
+warmup lasts 128 steps. The schedule duration is independent of run.steps.
 
 ## Model architecture
 
@@ -253,6 +253,91 @@ Residual fixtures support `dataset: {"source": "synthetic", "train_examples":
 retain the original rule, while more classes use a fixed seeded linear teacher.
 These fixtures are for correctness, not corpus-quality claims.
 
+## Learning rate, optimizer, and clipping
+
+All runnable example files expose these controls in `training`. The `diloco.json`
+preset catalog exposes the same settings in `common.training`, shared by its three
+variants. Its tokenizer, head-dimension, and run-specification blockers still
+apply; adding these hyperparameters does not make that catalog runnable.
+
+```json
+"training": {
+  "seed": 7,
+  "lr": 0.001,
+  "batch_size": 8,
+  "optimizer": {
+    "type": "adamw",
+    "betas": [0.9, 0.95],
+    "eps": 1e-8,
+    "weight_decay": 0.1,
+    "vector_weight_decay": 0.0
+  },
+  "lr_schedule": {
+    "type": "cosine",
+    "warmup_steps": 128,
+    "decay_steps": 2048,
+    "min_lr_ratio": 0.1
+  },
+  "grad_clip_norm": 1.0,
+  "outer_optimizer": null,
+  "compute_schedule": null
+}
+```
+
+`lr` is the peak inner learning rate. `optimizer` currently supports AdamW only.
+Betas must be in [0, 1), epsilon must be positive, and decay values nonnegative.
+`weight_decay` applies to tensors with two or more dimensions; vector/bias/norm
+parameters use `vector_weight_decay`. Optimizer moments stay local to each worker.
+FP32, non-fused, non-foreach execution remains fixed for the existing state checks.
+
+`lr_schedule.type` supports `cosine`, `linear`, and `constant`. All support linear
+warmup, which can be disabled with `warmup_steps: 0`. `decay_steps` is the completed
+update at which cosine/linear reaches its floor, including the warmup period;
+it is not the number of steps after warmup. It must exceed `warmup_steps`.
+The floor is `training.lr * min_lr_ratio`, with ratio in [0, 1], and remains
+constant after the decay endpoint. The constant schedule holds the peak after
+warmup and does not use the decay shape or floor ratio.
+
+With the defaults, update 1 uses lr/128, update 128 reaches lr, and update 2048
+reaches lr/10. Learning rates are calculated for every inner update, including
+inside D/C/A synchronization intervals. `run.steps` only limits execution;
+it does not resize the schedule.
+
+For compute-normalized scheduling, `compute_schedule` can instead be a dictionary
+with positive integer `budget` and `per_step`. A completed update count `s` maps
+to `s * per_step * decay_steps / budget` schedule units. Warmup therefore occupies
+`warmup_steps / decay_steps` of the compute budget. Constant schedules use this
+same mapping for their warmup. The caller supplies consistent compute estimates.
+
+`grad_clip_norm` is a positive finite global-norm threshold, or null to disable
+clipping. R/O apply it to the unique holder-averaged gradient before AdamW; D/C/A
+apply it locally before each inner AdamW step. Disabling clipping does not disable
+nonfinite-gradient checks.
+
+For D/C, configure the outer optimizer alongside the inner settings:
+
+```json
+"outer_optimizer": {
+  "type": "nesterov",
+  "lr": 0.7,
+  "momentum": 0.9
+}
+```
+
+With averaged reference-minus-local delta `delta`, the update is
+`b_next = momentum * b + delta`, then
+`x_next = reference - lr * (delta + momentum * b_next)`.
+The outer learning rate is constant; the inner LR schedule does not apply to it.
+Its lr must be positive and momentum in [0, 1). R/O require outer_optimizer=null.
+A permits only `{"type": "average", "lr": 1.0, "momentum": 0.0}`, preserving
+endpoint averaging. Omitted settings expand to these original defaults.
+
+Unknown hyperparameter keys fail validation. The resolved run.json/report/checkpoint
+configuration records effective defaults and overrides. Restart validation uses
+the configured LR schedule and optimizer groups; changing these settings rejects
+an exact resume. The DiLoCo catalog values are copied from current osp_gpu defaults,
+not asserted to reproduce the paper's training hyperparameters.
+
 ## Prepare, inspect, and launch
 
 From the repository root, with the package dependencies installed:
@@ -274,7 +359,8 @@ and set `concurrent=false`. For NCCL, provide a distinct CUDA index per worker.
 The number of devices must equal `experiment.workers`. Evaluation may share a
 worker GPU at a paused boundary but needs temporary full-model memory.
 
-All R/O/D/C/A recurrences and optimizer defaults are unchanged. Run step and
+R/O/D/C/A recurrences are unchanged; the original optimizer and schedule values
+remain defaults and are now configurable under training. Run step and
 observation limits must end on synchronization boundaries. Checkpoints and ledgers
 now use format 4 and bind architecture, assignment, data recipe/bytes, batch and
 sampling settings, source, and environment. Earlier checkpoints are not silently

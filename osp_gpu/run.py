@@ -27,7 +27,8 @@ def resolve(spec):
             raise ValueError('missing dictionary section: ' + section)
     permitted = {
         'experiment': {'arm', 'coverage', 'workers', 'assignment'},
-        'training': {'seed', 'lr', 'compute_schedule', 'batch_size', 'shuffle_block_segments'},
+        'training': {'seed', 'lr', 'compute_schedule', 'batch_size', 'shuffle_block_segments',
+                     'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size', 'concurrent', 'timeout'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target'},
     }
@@ -47,6 +48,10 @@ def resolve(spec):
     cfg = configuration(**arguments)
     spec['dataset'] = cfg['dataset']
     arguments['dataset'] = cfg['dataset']
+    # Store the effective optimizer/schedule values even when the input omitted defaults.
+    for key in ('lr', 'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm'):
+        spec['training'][key] = cfg[key]
+        arguments[key] = cfg[key]
     limits = spec['run']
     limits.setdefault('evaluation_interval', cfg['H'])
     limits.setdefault('checkpoint_interval', limits['evaluation_interval'])

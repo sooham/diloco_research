@@ -1,0 +1,122 @@
+{
+  "format": "osp_gpu.diloco_presets.v1",
+  "description": "User-specified C4-only DiLoCo architecture and batching presets. Names are nominal parameter scales, not measured exact parameter counts.",
+  "main_baseline": "diloco_150M",
+  "runtime_status": {
+    "launch_ready": false,
+    "configuration_type": "preset_catalog",
+    "notes": [
+      "This catalog is not a complete run specification for python -m osp_gpu --config. Merge common settings with one variant when adding runtime support.",
+      "The 60M and 150M variants require attention projection width 1024 (16 heads times 64), independently of residual width 896. The current model derives head width as residual width / head count and would produce 56 instead.",
+      "All variants require a specified 32000-token tokenizer and token-ID data pipeline. The current C4 reader emits UTF-8 byte IDs with vocabulary 256; 1024 bytes must not be substituted for 1024 tokenizer tokens.",
+      "batch_size is 512 sequences per worker per inner step. Microbatch size and gradient accumulation, if used, must preserve this effective batch.",
+      "Synchronization interval, seed, source/tokenizer revisions, data selection, hardware placement, and bounded run limits have not been supplied by this specification.",
+      "Optimizer and learning-rate settings are explicit copies of current osp_gpu defaults, not verified DiLoCo-paper hyperparameters. All three variants share common.training unless explicitly overridden in a future catalog loader."
+    ]
+  },
+  "common": {
+    "dataset": {
+      "source": "huggingface",
+      "path": "allenai/c4",
+      "format": "jsonl",
+      "text_column": "text"
+    },
+    "tokenizer": {
+      "vocab_size": 32000,
+      "artifact": null,
+      "revision": null
+    },
+    "model": {
+      "kind": "lm",
+      "vocab_size": 32000,
+      "block_size": 1024,
+      "mlp_ratio": 4
+    },
+    "experiment": {
+      "family": "D",
+      "workers": 8,
+      "assignment": {
+        "strategy": "full"
+      }
+    },
+    "training": {
+      "batch_size": 512,
+      "lr": 0.001,
+      "optimizer": {
+        "type": "adamw",
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.1,
+        "vector_weight_decay": 0.0
+      },
+      "lr_schedule": {
+        "type": "cosine",
+        "warmup_steps": 128,
+        "decay_steps": 2048,
+        "min_lr_ratio": 0.1
+      },
+      "grad_clip_norm": 1.0,
+      "compute_schedule": null,
+      "outer_optimizer": {
+        "type": "nesterov",
+        "lr": 0.7,
+        "momentum": 0.9
+      }
+    }
+  },
+  "batch_accounting": {
+    "tokens_per_sequence": 1024,
+    "sequences_per_worker_inner_step": 512,
+    "tokens_per_worker_inner_step": 524288,
+    "workers": 8,
+    "global_sequences_per_inner_step": 4096,
+    "global_tokens_per_inner_step": 4194304
+  },
+  "variants": {
+    "diloco_60M": {
+      "model": {
+        "n_layer": 3,
+        "n_embd": 896,
+        "n_head": 16,
+        "head_dim": 64
+      },
+      "derived_dimensions": {
+        "attention_width": 1024,
+        "key_head_dim": 64,
+        "value_head_dim": 64,
+        "feedforward_intermediate_dim": 3584
+      }
+    },
+    "diloco_150M": {
+      "model": {
+        "n_layer": 12,
+        "n_embd": 896,
+        "n_head": 16,
+        "head_dim": 64
+      },
+      "derived_dimensions": {
+        "attention_width": 1024,
+        "key_head_dim": 64,
+        "value_head_dim": 64,
+        "feedforward_intermediate_dim": 3584
+      }
+    },
+    "diloco_400M": {
+      "model": {
+        "n_layer": 12,
+        "n_embd": 1536,
+        "n_head": 12,
+        "head_dim": 128
+      },
+      "derived_dimensions": {
+        "attention_width": 1536,
+        "key_head_dim": 128,
+        "value_head_dim": 128,
+        "feedforward_intermediate_dim": 6144
+      }
+    }
+  }
+}

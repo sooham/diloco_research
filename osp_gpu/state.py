@@ -13,7 +13,7 @@ class Worker:
         self.model = make_model(cfg['model'], worker_id, cfg['coverage'], cfg['seed'], device=self.device,
                                 num_workers=cfg['num_workers'], block_holders=cfg['block_holders'])
         self.params = parameter_map(self.model)
-        self.opt = optimizer(self.model, cfg['lr'])
+        self.opt = optimizer(self.model, cfg['lr'], cfg['optimizer'])
         self.expected_groups = copy.deepcopy(self.opt.state_dict()['param_groups'])
         self.x = {n: p.detach().clone() for n, p in self.params.items()} if cfg['local_updates'] else {}
         self.b = {n: torch.zeros_like(p) for n, p in self.params.items()} if cfg['outer_momentum'] else {}

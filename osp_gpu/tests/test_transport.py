@@ -14,7 +14,8 @@ class Transport(unittest.TestCase):
             with self.subTest(workers=count):
                 names = [f'worker-{rank}' for rank in range(count)]
                 holders = {'a': list(range(count)), 'b': [count - 1], 'c': sorted({0, count - 1})}
-                cfg = {'workers': names, 'num_workers': count, 'holders': holders}
+                max_norm = {1: None, 2: .25, 3: 1.0, 5: 2.0}[count]
+                cfg = {'workers': names, 'num_workers': count, 'holders': holders, 'grad_clip_norm': max_norm}
                 peers = {name: {} for name in names}
                 for i, name in enumerate(names):
                     for peer in names[i + 1:]:
@@ -42,7 +43,7 @@ class Transport(unittest.TestCase):
                         for name, value in means.items():
                             torch.testing.assert_close(value, torch.full((2,), expected[name]), rtol=0, atol=0)
                         self.assertEqual(clipping['norm'], norm)
-                        self.assertEqual(clipping['factor'], min(1., 1. / (norm + 1e-6)))
+                        self.assertEqual(clipping['factor'], 1. if max_norm is None else min(1., max_norm / (norm + 1e-6)))
                 finally:
                     for endpoint in endpoints:
                         endpoint.close()

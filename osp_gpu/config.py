@@ -4,6 +4,7 @@ import re
 from .models import model_config
 from .ownership import manifest, worker_names
 from .corpus import dataset_config
+from .optim import optimizer_config, lr_schedule_config, outer_optimizer_config
 from .utils import provenance
 
 
@@ -31,7 +32,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   compute_schedule=None, model_size='tiny', devices=None, *,
                   model=None, transport='socket', evaluation_device=None,
                   evaluation_segments=128, workers=4, assignment=None, dataset=None,
-                  batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None):
+                  batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None,
+                  optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0):
     """Defaults preserve the original architecture and four-worker experiment.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
@@ -53,6 +55,14 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     if kind == 'residual' and architecture['output_dim'] < 2:
         raise ValueError('the synthetic classifier needs at least two classes')
     policy = experiment(arm, coverage)
+    inner = optimizer_config(optimizer)
+    schedule_options = lr_schedule_config(lr_schedule)
+    outer = outer_optimizer_config(outer_optimizer, policy['family'])
+    if outer is not None:
+        policy.update(eta=outer['lr'], mu=outer['momentum'])
+    if grad_clip_norm is not None and (type(grad_clip_norm) not in (int, float)
+                                     or not math.isfinite(grad_clip_norm) or grad_clip_norm <= 0):
+        raise ValueError('grad_clip_norm must be positive and finite or null')
     if assignment is not None and coverage is not None:
         raise ValueError('choose assignment or coverage, not both')
     ownership = manifest(architecture, policy['coverage'], workers, assignment)
@@ -88,6 +98,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     return {'format': 4, 'kind': kind, 'model': architecture, **policy, **ownership,
             'dataset': dataset_config(dataset, kind), 'batch_size': batch_size,
             'evaluation_batch_size': evaluation_batch_size, 'shuffle_block_segments': shuffle_block_segments,
-            'seed': seed, 'lr': lr, 'compute_schedule': compute_schedule, 'devices': devices,
+            'seed': seed, 'lr': lr, 'optimizer': inner, 'lr_schedule': schedule_options,
+            'outer_optimizer': outer, 'grad_clip_norm': grad_clip_norm,
+            'compute_schedule': compute_schedule, 'devices': devices,
             'transport': transport, 'evaluation_device': evaluation_device,
             'evaluation_segments': evaluation_segments, 'dtype': 'float32', 'runtime_source': provenance()}
