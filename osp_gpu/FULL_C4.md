@@ -4,8 +4,8 @@ The R/D50/C50 preliminary checks completed; see their
 [measured results](reports/preliminary_c4/README.md). The next configurations
 are proposals for a bounded comparison, followed by a separately gated full-C4
 study. Generating a configuration does not download data or launch training.
-Longer runs await a runtime allocation. The central quality/communication
-question is still open.
+The user has requested verification only; do not execute these longer runs.
+The central quality/communication question is still open.
 
 All commands below are for the existing **Linux GPU server**, from
 `/workspace/diloco_research`, using `/workspace/osp-env/bin/python`. Do not
@@ -138,9 +138,10 @@ physical link bandwidth. Full-data access also does not mean the run consumed
 every training token.
 
 Preparation supports a distinct `holdout`, but the training loop only evaluates
-`monitor`. A gated once-only final evaluation and prospective Q study must be
-implemented and reviewed before making final-quality or equal-quality savings
-claims. Follow [SCALING_PLAN.md](SCALING_PLAN.md) for those research gates.
+`monitor`. Use the separate [final-evaluation workflow](FINAL_EVALUATION.md) only
+after the prospective study protocol selects its checkpoint. A reviewed Q study
+is still required before making equal-quality savings claims. Follow
+[SCALING_PLAN.md](SCALING_PLAN.md) for those research gates.
 
 Checkpoint provenance includes runtime source bytes. The data-path additions
 change those bytes, so use the frozen preliminary revision for preliminary

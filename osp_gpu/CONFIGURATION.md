@@ -235,7 +235,8 @@ seconds/RSS ledger. See [FULL_C4.md](FULL_C4.md) for the larger-data workflow.
 of global batches. This validates the full planned step count on resume too.
 It does not change the sampler or dynamically shorten a run. Preparing an
 optional `holdout` does not evaluate it: training evaluates `monitor` only.
-A separately gated once-only final evaluation workflow remains to be added.
+A separately gated final evaluation is available through
+`python -m osp_gpu.final_evaluation`; see [FINAL_EVALUATION.md](FINAL_EVALUATION.md).
 
 ## Batching and evaluation
 

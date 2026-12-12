@@ -1,0 +1,46 @@
+test_full_union_checkpoint_evaluation_preserves_training_state (osp_gpu.tests.test_final_evaluation.FinalEvaluationCPU.test_full_union_checkpoint_evaluation_preserves_training_state) ... ok
+test_ddp_diloco_and_combined_checkpoint_evaluation (osp_gpu.tests.test_final_evaluation.FinalEvaluationCUDA.test_ddp_diloco_and_combined_checkpoint_evaluation) ... ok
+test_failed_attempt_cannot_retry_or_reuse_a_stale_complete_report (osp_gpu.tests.test_final_evaluation.Selection.test_failed_attempt_cannot_retry_or_reuse_a_stale_complete_report) ... ok
+test_incomplete_changed_and_corrupt_runs_are_rejected (osp_gpu.tests.test_final_evaluation.Selection.test_incomplete_changed_and_corrupt_runs_are_rejected) ... ok
+test_protocol_and_selection_changes_are_rejected (osp_gpu.tests.test_final_evaluation.Selection.test_protocol_and_selection_changes_are_rejected) ... ok
+test_run_before_selection_and_unreserved_child_do_not_create_results (osp_gpu.tests.test_final_evaluation.Selection.test_run_before_selection_and_unreserved_child_do_not_create_results) ... ok
+test_selection_is_metadata_only_and_cannot_be_replaced (osp_gpu.tests.test_final_evaluation.Selection.test_selection_is_metadata_only_and_cannot_be_replaced) ... ok
+test_supervisor_exception_consumes_the_reserved_attempt (osp_gpu.tests.test_final_evaluation.Selection.test_supervisor_exception_consumes_the_reserved_attempt) ... ok
+test_bfloat16_flash_all_three_paths (osp_gpu.tests.test_pilot.PilotCUDA.test_bfloat16_flash_all_three_paths) ... ok
+test_ddp_matches_manual_average_and_resumes (osp_gpu.tests.test_pilot.PilotCUDA.test_ddp_matches_manual_average_and_resumes) ... ok
+test_independent_attention_width (osp_gpu.tests.test_pilot.PilotConfig.test_independent_attention_width) ... ok
+test_invalid_execution_choices (osp_gpu.tests.test_pilot.PilotConfig.test_invalid_execution_choices) ... ok
+test_sentencepiece_packing_context_and_identity (osp_gpu.tests.test_pilot.PilotConfig.test_sentencepiece_packing_context_and_identity) ... <frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyPacked has no __module__ attribute
+<frozen importlib._bootstrap>:488: DeprecationWarning: builtin type SwigPyObject has no __module__ attribute
+ok
+test_accumulation_matches_full_batch_including_uneven_tail (osp_gpu.tests.test_pilot.PilotNumerics.test_accumulation_matches_full_batch_including_uneven_tail) ... ok
+test_independent_heads_forward_backward (osp_gpu.tests.test_pilot.PilotNumerics.test_independent_heads_forward_backward) ... ok
+test_identical_ids_across_layouts_limits_and_contexts (osp_gpu.tests.test_sharded_data.ShardedData.test_identical_ids_across_layouts_limits_and_contexts) ... ok
+test_low_disk_and_changed_recipe_stop_preparation (osp_gpu.tests.test_sharded_data.ShardedData.test_low_disk_and_changed_recipe_stop_preparation) ... ok
+test_one_hash_pass_and_changed_file_detection (osp_gpu.tests.test_sharded_data.ShardedData.test_one_hash_pass_and_changed_file_detection) ... ok
+test_receipt_corruption_rejected (osp_gpu.tests.test_sharded_data.ShardedData.test_receipt_corruption_rejected) ... ok
+test_resume_reuses_finished_shard_and_preserves_revision (osp_gpu.tests.test_sharded_data.ShardedData.test_resume_reuses_finished_shard_and_preserves_revision) ... ok
+test_sentencepiece_shards_match_flat_ids_and_eos (osp_gpu.tests.test_sharded_data.ShardedData.test_sentencepiece_shards_match_flat_ids_and_eos) ... ok
+test_uint32_cross_shard_reader_has_bounded_mappings (osp_gpu.tests.test_sharded_data.ShardedData.test_uint32_cross_shard_reader_has_bounded_mappings) ... ok
+test_data_reuse_can_be_rejected_before_launch (osp_gpu.tests.test_comparison.Comparison.test_data_reuse_can_be_rejected_before_launch) ... ok
+test_full_c4_matrix_is_common_and_has_separate_validation_shards (osp_gpu.tests.test_comparison.Comparison.test_full_c4_matrix_is_common_and_has_separate_validation_shards) ... ok
+test_generation_is_metadata_only_and_does_not_overwrite_freeze (osp_gpu.tests.test_comparison.Comparison.test_generation_is_metadata_only_and_does_not_overwrite_freeze) ... ok
+test_larger_architecture_counts_and_balanced_fixed_assignment (osp_gpu.tests.test_comparison.Comparison.test_larger_architecture_counts_and_balanced_fixed_assignment) ... ok
+test_context_worker_and_batch_aware_accounting (osp_gpu.tests.test_config.Config.test_context_worker_and_batch_aware_accounting) ... ok
+test_devices_data_shape_and_round_boundaries (osp_gpu.tests.test_config.Config.test_devices_data_shape_and_round_boundaries) ... ok
+test_every_family_and_general_intervals (osp_gpu.tests.test_config.Config.test_every_family_and_general_intervals) ... ok
+test_fixed_counts_and_positive_coverage (osp_gpu.tests.test_config.Config.test_fixed_counts_and_positive_coverage) ... ok
+test_historical_ledger_and_changed_report_fail_closed (osp_gpu.tests.test_config.Config.test_historical_ledger_and_changed_report_fail_closed) ... ok
+test_invalid_layouts_fail_before_launch (osp_gpu.tests.test_config.Config.test_invalid_layouts_fail_before_launch) ... ok
+test_ledger_no_retry_and_remaining_budget_on_clean_pause (osp_gpu.tests.test_config.Config.test_ledger_no_retry_and_remaining_budget_on_clean_pause) ... ok
+test_shipped_examples_resolve_without_data_or_models (osp_gpu.tests.test_config.Config.test_shipped_examples_resolve_without_data_or_models) ... ok
+test_variable_models_workers_and_assignment (osp_gpu.tests.test_config.Config.test_variable_models_workers_and_assignment) ... ok
+test_all_python_files_parse (osp_gpu.tests.test_static.StaticChecks.test_all_python_files_parse) ... ok
+test_package_has_no_legacy_imports_and_local_imports_resolve (osp_gpu.tests.test_static.StaticChecks.test_package_has_no_legacy_imports_and_local_imports_resolve) ... ok
+test_runtime_source_has_no_dependency_on_research_artifacts (osp_gpu.tests.test_static.StaticChecks.test_runtime_source_has_no_dependency_on_research_artifacts) ... ok
+
+----------------------------------------------------------------------
+Ran 38 tests in 134.547s
+
+OK
+sys:1: DeprecationWarning: builtin type swigvarlink has no __module__ attribute

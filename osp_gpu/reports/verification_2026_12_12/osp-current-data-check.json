@@ -1,0 +1,26 @@
+{
+  "status": "passed",
+  "scope": "Existing prepared C4 cache and configuration verification only; no download or model execution.",
+  "manifest_hash": "e7285d76a609945516b05702d2131dbc645612a66fa2c1923b5748ac1b35b221",
+  "splits": {
+    "monitor": {
+      "bytes": 489982,
+      "tokens": 244991,
+      "rows": 482
+    },
+    "train": {
+      "bytes": 250331128,
+      "tokens": 125165564,
+      "rows": 247301
+    }
+  },
+  "full_parameters": 59905024,
+  "workers": 2,
+  "per_worker_batch": 512,
+  "context": 1024,
+  "arms": [
+    "R",
+    "D50",
+    "C50"
+  ]
+}

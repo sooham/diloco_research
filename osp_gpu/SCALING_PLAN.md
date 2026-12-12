@@ -6,6 +6,9 @@ The combination is a hypothesis. A working run or a smaller update does not
 establish it. This plan extends the [preliminary protocol](PRELIMINARY.md) without
 changing any archived study, result, or resource ledger.
 
+The user's latest instruction limits execution to verification. The longer
+stages below remain proposals; see [VERIFY.md](VERIFY.md) for the current scope.
+
 ## 1. Establish execution correctness
 
 Run the tiny numerical fixtures and the three supplied preliminary C4 configs.
@@ -67,8 +70,10 @@ network wire bytes. Keep them separate from measured socket traffic and host
 staging. A bandwidth claim needs suitable transport measurement; a two-GPU,
 single-host result does not establish a decentralized WAN speedup. The present
 data schema has `train`, `monitor`, and optional `tune` and `holdout`. Preparation
-keeps their configured source ranges separate. Add and validate an explicit
-once-only held-out evaluation workflow before making the final-quality claim above.
+keeps their configured source ranges separate. The explicit bounded
+[final-evaluation workflow](FINAL_EVALUATION.md) selects the completed run's
+checkpoint and retains a separate one-attempt ledger. It does not replace the
+prospective protocol or establish the final-quality claim by itself.
 
 ## 4. Expand to the full English C4 dataset
 

@@ -37,6 +37,7 @@ see [FULL_C4.md](FULL_C4.md). Full-C4 execution remains a proposed later stage.
 | `messages.py`, `transport.py` | Measured socket frames and optional NCCL holder reductions |
 | `worker.py`, `runtime.py` | Worker commands and the complete-round release barrier |
 | `evaluation.py`, `checkpoint.py` | Full-model GPU evaluation and complete-state restart |
+| `final_evaluation.py` | Explicit checkpoint selection and one bounded holdout evaluation |
 | `metrics.py` | Communication, data and structural compute accounting |
 | `run.py`, `guard.py` | Bounded execution, clean pause/resume, durable reports and ledger |
 | `device.py`, `utils.py` | Precision/device setup and canonical source/artifact identity |
@@ -147,6 +148,10 @@ per-process memory, communication observations, and checkpoint identity. Optiona
 caller must supply a justified target; the historical tiny-model Q is not silently
 reused for other models or evaluation prefixes.
 
+An optional prepared `holdout` can be evaluated separately, once, using the
+completed run's selected full-model checkpoint. This never advances training;
+see [FINAL_EVALUATION.md](FINAL_EVALUATION.md) for selection, limits, and records.
+
 Socket counters count actual successful framed writes through the last inspection,
 including control, evaluation and checkpoint messages. They exclude Python
 bootstrap and final shutdown. NCCL counters record collective operand volume,
@@ -157,6 +162,11 @@ restore traffic. Neither tensor volume nor a single-host timing result establish
 WAN savings or equal-quality communication savings by itself.
 
 ## Validation
+
+For the current verification-only scope and a short two-GPU test command, see
+[VERIFY.md](VERIFY.md). It uses tiny fixtures and launches no C4 research run.
+The [2026-12-12 verification record](reports/verification_2026_12_12/README.md)
+contains the latest server results and their scope.
 
 The source-only suite does not import PyTorch:
 
