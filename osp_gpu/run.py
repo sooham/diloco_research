@@ -14,6 +14,7 @@ from .data_verification import verify_data
 from .guard import locked, reserve, finish, supervise
 from .metrics import communication, add_communication, training_flops_per_step, evaluation_flops
 from .runtime import ProcessTraining
+from .tensorboard_logging import TensorBoard, event_directory, writer_type
 from .utils import canonical, file_hash, write
 
 
@@ -84,8 +85,12 @@ def resolve(spec):
     return spec, cfg, arguments
 
 
-def launch(spec, output, resume=False):
+def launch(spec, output, resume=False, *, tensorboard=False, tensorboard_dir=None):
     spec, cfg, _ = resolve(spec)
+    if tensorboard_dir is not None and not tensorboard:
+        raise ValueError('tensorboard_dir requires tensorboard=True')
+    if tensorboard:
+        writer_type()  # Fail before data verification or a ledger reservation.
     started = time.monotonic()
     verified = verify_data(spec['data_root'], cfg['dataset']) if cfg['kind'] == 'lm' else None
     cfg['data_hash'] = data_identity(cfg['kind'], spec['data_root'], model=cfg['model'], dataset=cfg['dataset'], verified=verified)
@@ -94,8 +99,15 @@ def launch(spec, output, resume=False):
     verification_seconds = time.monotonic() - started
     binding = sha256(canonical({'spec': spec, 'config': cfg})).hexdigest()
     root = Path(output).resolve()
+
+    def prepare_logging(sessions):
+        path = event_directory(root, cfg, binding, tensorboard_dir, sessions)
+        print(f'TensorBoard event directory: {path}', file=sys.stderr, flush=True)
+        return {'tensorboard_dir': str(path)}
+
     with locked(root):
-        remaining, session = reserve(root, spec, binding, resume)
+        remaining, session = reserve(root, spec, binding, resume,
+                                     prepare_session=prepare_logging if tensorboard else None)
         command = [sys.executable, '-m', 'osp_gpu', '_child', '--output', str(root)]
         if resume:
             command.append('--resume')
@@ -161,6 +173,8 @@ def run_child(root, resume=False):
     old_signals = {s: signal.signal(s, request_stop) for s in (signal.SIGTERM, signal.SIGINT)}
     started = time.monotonic()
     train = None
+    events = TensorBoard(ledger['sessions'][-1].get('tensorboard_dir'), cfg, binding,
+                         previous.get('steps', 0), limits=limits)
 
     def observe():
         inspected = train.inspect()
@@ -186,6 +200,7 @@ def run_child(root, resume=False):
         observe()
         value['communication'] = report['communication']
         write(report_path, report)
+        events.evaluation(value)
 
     def save():
         name = f'checkpoint-{train.step}'
@@ -205,18 +220,21 @@ def run_child(root, resume=False):
             raise ValueError('runtime plan changed')
         if not evaluations:
             evaluate()
+            events.observation(report)
         attained = False
         while train.step < limits['steps'] and not stop:
             round_start = time.monotonic()
             result = train.advance()
             report['last_round'] = result
-            report['training_round_wall_seconds'] = report.get('training_round_wall_seconds', 0) + time.monotonic() - round_start
+            round_seconds = time.monotonic() - round_start
+            report['training_round_wall_seconds'] = report.get('training_round_wall_seconds', 0) + round_seconds
             report['local_compute_seconds_sum'] = report.get('local_compute_seconds_sum', 0) + sum(
                 value['seconds'] for value in result['workers'].values())
             report['synchronization_seconds'] = report.get('synchronization_seconds', 0) + result['synchronization_seconds']
             with (root / 'rounds.jsonl').open('ab') as log:
                 log.write(canonical({'step': train.step, 'round': train.round, **result}) + b'\n')
                 log.flush()
+            events.round(train.step, train.round, result, round_seconds)
             if train.step % limits['evaluation_interval'] == 0 or train.step == limits['steps']:
                 evaluate()
                 q = limits['quality_target']
@@ -225,7 +243,11 @@ def run_child(root, resume=False):
                 save()
             if attained:
                 break
+            # A checkpoint may inspect again at the same step. Emit the latest counters once.
+            if report['steps'] == train.step and train.step < limits['steps'] and not stop:
+                events.observation(report)
         save()
+        events.observation(report)
         report.update(status='paused' if stop and train.step < limits['steps'] and not attained else 'complete',
                       quality_target_attained=attained)
         write(report_path, report)
@@ -236,6 +258,7 @@ def run_child(root, resume=False):
         write(report_path, report)
         raise
     finally:
+        events.close()
         if train:
             train.close(abort=True)
         for signum, handler in old_signals.items():

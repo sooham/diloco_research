@@ -399,6 +399,11 @@ sources and writes corpus files; it does not execute a model. `run` validates th
 prepared bytes and capacity, then begins the bounded allocation. Dataset
 preparation is separate from the run's seconds/RSS ledger.
 
+The [TensorBoard options](README.md#tensorboard) are per-session CLI flags.
+Logging is off by default. Use `run --tensorboard` with an optional
+`--tensorboard-dir ROOT` to group runs by the output parent and resolved method.
+Keep these options out of the JSON specification.
+
 For multiple logical workers on one GPU, repeat `cuda:0`, choose socket transport,
 and set `concurrent=false`. For NCCL, provide a distinct CUDA index per worker.
 The number of devices must equal `experiment.workers`. Evaluation may share a

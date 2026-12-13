@@ -194,6 +194,12 @@ supervised training time.
 
 ## Launch one authorized arm at a time
 
+For [optional TensorBoard tracking](README.md#tensorboard), append `--tensorboard`
+to each desired `run` command. The examples below share the event group
+`/workspace/osp-tensorboard/screening-400/` with a separate directory for each
+method. Include the flag again for any clean resume. No configuration edits
+are needed.
+
 These are independent commands for the screening bundle. Choose one arm at a time.
 
 ```sh

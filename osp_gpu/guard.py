@@ -24,7 +24,7 @@ def locked(root):
         yield
 
 
-def reserve(root, spec, binding, resume=False):
+def reserve(root, spec, binding, resume=False, *, prepare_session=None):
     root = Path(root)
     path = root / 'ledger.json'
     if path.exists():
@@ -49,6 +49,9 @@ def reserve(root, spec, binding, resume=False):
         raise ValueError('time budget exhausted')
     session = {'supervisor_pid': os.getpid(), 'started_unix': time.time(),
                'reserved_seconds': remaining, 'status': 'running'}
+    # Optional logging setup can fail before any time or session is reserved.
+    if prepare_session is not None:
+        session = {**prepare_session(ledger['sessions']), **session}
     ledger['sessions'].append(session)
     ledger['status'] = 'running'
     write(root / 'run.json', spec)

@@ -3,7 +3,8 @@
 All executable project code for this runner lives in `osp_gpu`. Copying this
 folder to another checkout is sufficient; it imports neither of the earlier
 simulation/training packages. Third-party dependencies remain PyTorch, NumPy,
-PyArrow for optional Parquet preparation, and SentencePiece for tokenized corpora. Linux is the CUDA execution target.
+PyArrow for optional Parquet preparation, and SentencePiece for tokenized corpora.
+[TensorBoard logging](#tensorboard) is optional and off by default. Linux is the CUDA execution target.
 
 This is new source, not the source frozen for historical Stage A or B/C. See
 [PRELIMINARY.md](PRELIMINARY.md) for the separately authorized two-GPU C4 check
@@ -56,6 +57,7 @@ are short execution checks with different step counts across methods.
 | `evaluation.py`, `checkpoint.py` | Full-model GPU evaluation and complete-state restart |
 | `final_evaluation.py` | Explicit checkpoint selection and one bounded holdout evaluation |
 | `metrics.py` | Communication, data and structural compute accounting |
+| `tensorboard_logging.py` | Optional coordinator writer for per-worker and global metrics |
 | `run.py`, `guard.py` | Bounded execution, clean pause/resume, durable reports and ledger |
 | `device.py`, `utils.py` | Precision/device setup and canonical source/artifact identity |
 
@@ -155,6 +157,97 @@ session slots. Failures have no fresh retry. `reconcile --output ...` charges an
 unclean lost supervisor's entire remaining reservation and marks it failed.
 Supervision stops the job process group; it does not stop provider billing.
 
+## TensorBoard
+
+Add `--tensorboard` to `python -m osp_gpu run` to mirror metrics to local event
+files. Existing reports, session logs, JSONL files and checkpoints remain in
+`--output`. Only the coordinator writes events. Workers perform no extra
+collectives or inspections for logging. The writer runs inside the supervised
+job, so its overhead counts toward the time and memory limits.
+
+Install the optional package in the GPU server's training environment before
+freezing the environment. The existing CUDA dependency locks are unchanged.
+This example assumes a prepared corpus, an approved plan and a fresh run output.
+
+```sh
+python -m pip install tensorboard
+plan=/workspace/osp-plans/screening-60m-seed7
+runs=/workspace/osp-runs/screening-60m-seed7
+python -m osp_gpu run --config "$plan/r.json" --output "$runs/r" --tensorboard
+```
+
+For a separate DiLoCo run use `"$plan/d50.json"` and `"$runs/d50"`. Start
+the dashboard in another shell on the server. One dashboard can watch all arms.
+
+```sh
+tensorboard --logdir /workspace/osp-tensorboard --host 127.0.0.1 --port 6006
+```
+
+On your Mac, keep `ssh -N -L 6006:127.0.0.1:6006 vastai` open and visit
+[localhost:6006](http://localhost:6006). The dashboard stays on the server's
+loopback interface.
+
+### Experiment directories and resumes
+
+Use one output parent per experiment, including model, seed and any other
+settings that distinguish comparisons. With `.../osp-runs/<experiment>/<arm>`,
+the default event root is the sibling `.../osp-tensorboard`. Elsewhere the
+default is `./osp-tensorboard` in the launch directory. Set
+`--tensorboard --tensorboard-dir /path/to/events` to override the root.
+
+```text
+/workspace/osp-tensorboard/
+  screening-60m-seed7/
+    DDP/
+    DiLoCo-H50/
+    SDP/
+    DiLoCo-SDP-H50/
+  screening-150m-seed7/
+    DDP/
+```
+
+The output's parent directory supplies the experiment name. The resolved
+method and synchronization interval supply the leaf name. Manual full-gradient
+runs use `R-manual`, and endpoint averaging uses `Average-SDP-H<num>`.
+Fresh runs claim distinct directories even if launched concurrently. A name
+collision adds a short binding hash and counter. Each event directory has a
+`run.json` pointer to its original output and binding. The launcher prints
+the path and records it in that session's `ledger.json` entry.
+
+Use `--resume --tensorboard` to append at the next global step in the same
+directory, including when the original root was custom. Keep the event directory
+and its pointer intact. Omitting the flag disables logging for that session.
+Enabling it later does not backfill earlier steps. A missing TensorBoard package
+fails before reservation. Writer errors during training disable the mirror and
+appear in `session-<n>.log`. The original run records remain authoritative.
+This source change affects checkpoint identity. Resume older runs from their
+frozen revision.
+
+### Reading the dashboard
+
+The horizontal axis counts completed local optimizer updates per worker.
+Round summaries appear after each synchronization, every step for R/O and
+every H steps for D/C/A. The writer flushes about every ten seconds and closes
+on exit. Evaluation and checkpoint counters follow the existing observation
+schedule. No additional validation or holdout pass runs.
+
+| Group | Metrics |
+|---|---|
+| Run | Text summary with configuration, devices, model size, seed, data hash and binding |
+| Loss | Round mean across equal-sized worker batches, per-worker loss summaries and full-model monitor or validation loss |
+| Optimizer | LR of the last update in the round, available local gradient norms, cumulative clipping counts per worker |
+| Performance | Round wall time, training targets per round second, worker durations and cumulative timers |
+| Communication | Round synchronization time, cumulative socket and payload categories, NCCL calls and operand bytes, host staging bytes |
+| Compute | Cumulative training targets, estimated training FLOPs and checkpoint bytes written |
+| Evaluation | Target count, assembly and evaluation times, estimated FLOPs, perplexity and bits per byte where available |
+| Memory | Peak RSS and CUDA allocated/reserved bytes for each worker and the evaluator |
+
+Throughput excludes evaluation and checkpoint time. DDP gradient communication
+occurs during backward, so the synchronization timer alone cannot measure all
+communication time. NCCL operand bytes, socket traffic and staging bytes have
+different meanings. Keep their curves separate. Use JSON records for exact
+integer counts and final comparisons.
+
 ## Results and accounting
 
 Each output directory contains `run.json`, `ledger.json`, `report.json`, session
@@ -189,6 +282,13 @@ The source-only suite does not import PyTorch:
 
 ```sh
 python -m unittest osp_gpu.tests.test_static -v
+```
+
+Logging tests use mocked workers. The event-file readback test runs when
+TensorBoard is installed.
+
+```sh
+python -m unittest osp_gpu.tests.test_tensorboard -v
 ```
 
 Configuration, data, transport, and mocked-supervisor tests do not construct models. Data

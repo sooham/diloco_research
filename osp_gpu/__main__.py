@@ -12,9 +12,17 @@ def main():
     parser.add_argument('--output', type=Path)
     parser.add_argument('--data-root', type=Path)
     parser.add_argument('--resume', action='store_true')
+    parser.add_argument('--tensorboard', action='store_true',
+                        help='mirror run metrics to TensorBoard (off by default)')
+    parser.add_argument('--tensorboard-dir', type=Path, metavar='ROOT',
+                        help='event root for --tensorboard, above experiment and method')
     parser.add_argument('--resume-data', action='store_true', help='reuse verified completed shards of an interrupted preparation')
     parser.add_argument('--min-free-bytes', type=int, default=10 * 2**30, help='free disk reserve during sharded preparation')
     args = parser.parse_args()
+    if args.tensorboard_dir is not None and not args.tensorboard:
+        parser.error('--tensorboard-dir requires --tensorboard')
+    if args.tensorboard and args.command != 'run':
+        parser.error('--tensorboard is only available for run')
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     if args.command in ('validate', 'run'):
         if not args.config:
@@ -27,7 +35,8 @@ def main():
         else:
             if not args.output:
                 parser.error('--output is required')
-            result = launch(spec, args.output, args.resume)
+            result = launch(spec, args.output, args.resume, tensorboard=args.tensorboard,
+                            tensorboard_dir=args.tensorboard_dir)
             print(json.dumps(result, indent=2))
             if result['status'] == 'failed':
                 raise SystemExit(1)
