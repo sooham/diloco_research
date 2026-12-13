@@ -47,7 +47,7 @@ class Endpoint(FrameEndpoint):
         start = time.monotonic()
         result = host.to(self.device)
         if self.device != 'cpu':
-            torch.cuda.synchronize(self.device)
+            # The blocking copy already completed on this stream.
             self.staging['h2d_tensor_bytes'] += host.numel() * host.element_size()
             self.staging['seconds'] += time.monotonic() - start
         return result
@@ -81,6 +81,9 @@ class SocketTransport:
 
     def clipping_factor(self, squares):
         """Each unique tensor contributes once, from its first holder."""
+        if squares and isinstance(next(iter(squares.values())), torch.Tensor):
+            # Only socket transport needs JSON numbers. Transfer them in one batch.
+            squares = dict(zip(squares, torch.stack(list(squares.values())).tolist()))
         if self.rank == 0:
             for rank in range(1, self.cfg['num_workers']):
                 data, _ = self.endpoint.receive(self.workers[rank], 'NORM')
@@ -124,8 +127,8 @@ class NCCLTransport:
         self.operand_bytes += tensor.numel() * tensor.element_size()
         self.calls += 1
         work = dist.all_reduce(tensor, op=dist.ReduceOp.SUM, group=group, async_op=True)
+        # Order consumers and the next group on this stream without a device-wide barrier.
         work.wait()
-        torch.cuda.synchronize(self.device)
 
     def mean(self, name, value, phase):
         holders = tuple(self.cfg['holders'][name])
@@ -138,7 +141,10 @@ class NCCLTransport:
         return value
 
     def clipping_factor(self, squares):
-        total = torch.tensor(sum(squares.values()), dtype=torch.float64, device=self.device)
+        # Preserve the per-rank summation order, including ranks with no unique tensors.
+        total = torch.zeros((), dtype=torch.float64, device=self.device)
+        for square in squares.values():
+            total.add_(square)
         self._sum(total, dist.group.WORLD)
         norm = math.sqrt(total.item())
         if not math.isfinite(norm):

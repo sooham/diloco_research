@@ -134,8 +134,8 @@ Use `transport="nccl"` for one exclusive CUDA device per worker. R can select
 `execution.gradient_backend="ddp"` for native PyTorch DDP. It requires concurrent
 workers; D/C/A continue to use holder reductions. `training.microbatch_size`
 controls activation memory without changing the effective `training.batch_size`. Groups and
-collectives follow global component order, with bounded chunks and no overlap
-between groups. Use `transport="socket"` for the CPU-staged reference transport;
+collectives follow global component order. Each NCCL chunk uses a stream wait
+before its consumer or the next process group. Use `transport="socket"` for the CPU-staged reference transport;
 it can run multiple sequential logical workers on one GPU (`concurrent=false`)
 or a single worker. Provide one device entry per configured worker.
 CPU device settings remain available for opted-in correctness fixtures, using
@@ -146,6 +146,26 @@ Evaluation uses a separate process on `evaluation_device`, defaulting to worker
 NCCL groups; snapshots use measured socket frames. Budget VRAM for the temporary
 full model in addition to any resident worker state and process contexts. Peaks
 are reported per process; their sum is not a measured joint physical peak.
+
+### CPU and GPU synchronization
+
+All arms transfer the effective input and target batch once per local update,
+then slice microbatches on the device. This keeps the full batch of inputs and
+targets resident during the update. For C4 at 512 × 1,024 with two int64 tensors,
+this takes about 8 MiB per worker. Activations still use the microbatch size.
+
+Workers accumulate detached weighted losses in order in FP64. The CPU checks
+the total after the last backward pass, before applying an optimizer update
+or reporting local completion. A nonfinite loss can therefore reach backward
+before the update fails. D/C/A read the gradient norm and clipping decision
+with the loss. Parameter and optimizer checks batch their flags by device.
+Evaluation reads its loss sum once per split. DDP still averages gradients
+during the last backward pass.
+
+The worker hashes each candidate at preparation and independently at release.
+The intervening metadata exchange reuses the prepared digest. These checks,
+socket staging, and checkpoints still transfer data to the host. Round timings
+include the verification work, so compare timings using the same source revision.
 
 Ctrl-C requests a clean pause at the next complete round. Resume explicitly:
 

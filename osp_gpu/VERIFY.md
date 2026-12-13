@@ -12,6 +12,8 @@ CUBLAS_WORKSPACE_CONFIG=:4096:8 OSP_RUN_MODEL_TESTS=1 OSP_RUN_CUDA_TESTS=1 \
   /workspace/osp-env/bin/python -m unittest \
   osp_gpu.tests.test_final_evaluation \
   osp_gpu.tests.test_pilot \
+  osp_gpu.tests.test_synchronization \
+  osp_gpu.tests.test_transport \
   osp_gpu.tests.test_sharded_data \
   osp_gpu.tests.test_comparison.Comparison \
   osp_gpu.tests.test_config \
@@ -26,8 +28,12 @@ verify the numerical paths; they are not convergence experiments.
 The checks cover:
 
 - Native two-GPU DDP versus manual gradient averaging and exact DDP restart.
-- BF16/FlashAttention execution for R, D2, and C2, including the preliminary
-  combined arm's explicit block assignment.
+- BF16/FlashAttention execution for R, O, D2, C2 and A2, including the preliminary
+  combined arm's explicit block assignment for subnetwork methods.
+- Explicit scalar read counts across microbatch sizes, nonfinite loss and
+  gradient rejection, NCCL stream ordering with a mock collective, and an
+  independent candidate integrity check at release. These unit checks do
+  not measure CUDA timing or implicit synchronization inside kernels.
 - Accumulation versus a full batch, including an uneven final microbatch.
 - Flat/sharded data equivalence, SentencePiece packing, interruption/resume,
   changed-file detection, cross-shard contexts, and bounded open mappings.

@@ -10,7 +10,7 @@ from .device import setup, memory
 from .messages import CHUNK
 from .state import Worker, hashes, state_hash, inventory, validate
 from .transport import Endpoint, make_transport, counted_ddp_allreduce
-from .utils import canonical, tensor_hash
+from .utils import canonical
 
 
 def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, rendezvous, verified_data=None):
@@ -36,7 +36,7 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             worker.training_model.register_comm_hook(transport, counted_ddp_allreduce)
         endpoint.send('coordinator', 'INIT', {'hashes': hashes(worker),
                       'shapes': {n: list(p.shape) for n, p in worker.params.items()}, 'pid': os.getpid()})
-        phase, candidate = 'RELEASED', None
+        phase, candidate, prepared = 'RELEASED', None, None
         while True:
             command, _ = endpoint.receive('coordinator', None)
             action = endpoint.last_phase
@@ -51,19 +51,23 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                 if phase != 'LOCAL':
                     raise ValueError('reduction before local work')
                 candidate = synchronize_round(worker, transport)
+                # PREPARED through INSTALLED exchange only metadata. Hash this
+                # immutable candidate once, then independently verify at RELEASE.
+                prepared = hashes(worker, candidate)
                 phase = 'PREPARED'
-                endpoint.send('coordinator', 'PREPARED', {'hashes': hashes(worker, candidate)})
+                endpoint.send('coordinator', 'PREPARED', {'hashes': prepared})
             elif action == 'COMMIT':
-                if phase != 'PREPARED' or command['hashes'] != hashes(worker, candidate):
+                if phase != 'PREPARED' or command['hashes'] != prepared:
                     raise ValueError('candidate disagreement')
                 phase = 'COMMIT'
-                endpoint.send('coordinator', 'INSTALLED', {'hashes': hashes(worker, candidate)})
+                endpoint.send('coordinator', 'INSTALLED', {'hashes': prepared})
             elif action == 'RELEASE':
                 if (phase != 'COMMIT' or command['workers'] != workers or
-                        any(command['hashes'].get(n) != h for n, h in hashes(worker, candidate).items())):
+                        hashes(worker, candidate) != prepared or
+                        any(command['hashes'].get(n) != h for n, h in prepared.items())):
                     raise ValueError('incomplete release')
                 worker.release(candidate)
-                candidate, phase = None, 'RELEASED'
+                candidate, prepared, phase = None, None, 'RELEASED'
                 endpoint.send('coordinator', 'RELEASED', {'step': step})
                 endpoint.round += 1
                 endpoint.accepted.clear()
@@ -76,7 +80,9 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                         continue
                     request, _ = endpoint.receive('evaluator', 'SNAPSHOT_REQUEST')
                     source = worker.x[name] if worker.x else worker.params[name]
-                    if request != {'component': name, 'hash': tensor_hash(source)}:
+                    # The released snapshot was checked above and is checked again
+                    # by the evaluator after assembly.
+                    if request != {'component': name, 'hash': command['hashes'][name]['x']}:
                         raise ValueError('snapshot request mismatch')
                     flat = source.view(-1)
                     for chunk, start in enumerate(range(0, flat.numel(), CHUNK // 4)):

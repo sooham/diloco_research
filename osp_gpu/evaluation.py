@@ -18,6 +18,25 @@ from .transport import Endpoint
 from .utils import canonical, tensor_hash
 
 
+@torch.no_grad()
+def evaluation_loss(model, batches, cfg, device):
+    """Accumulate batch sums in order, reading the device only at the split boundary."""
+    loss_sum = torch.zeros((), dtype=torch.float64, device=device)
+    targets = 0
+    for x, y in batches:
+        x = x.to(device, non_blocking=True)
+        y = y.to(device, non_blocking=True)
+        with autocast(cfg, device):
+            logits = model(x)
+            loss_sum.add_(F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction='sum'))
+        targets += y.numel()
+        del logits
+    loss = loss_sum.item() / targets
+    if not math.isfinite(loss):
+        raise ValueError('nonfinite evaluation')
+    return loss, targets
+
+
 def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified_data=None):
     workers = cfg['workers']
     endpoint = None
@@ -62,19 +81,10 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified
                         raise ValueError('snapshot hash mismatch')
                 synchronize(device)
                 assembly_seconds = time.monotonic() - start
-                loss_sum, targets = 0.0, 0
-                for x, y in stream.evaluation_batches(command['split'], segments=cfg['evaluation_segments']):
-                    x, y = x.to(device), y.to(device)
-                    with autocast(cfg, device):
-                        logits = full(x)
-                        loss_sum += F.cross_entropy(logits.reshape(-1, logits.shape[-1]), y.reshape(-1), reduction='sum').item()
-                    targets += y.numel()
-                loss = loss_sum / targets
-                if not math.isfinite(loss):
-                    raise ValueError('nonfinite evaluation')
-            synchronize(device)
+                batches = stream.evaluation_batches(command['split'], segments=cfg['evaluation_segments'])
+                loss, targets = evaluation_loss(full, batches, cfg, device)
             seconds = time.monotonic() - start
-            del full, parameter, flat, target, x, y, logits
+            del full, parameter, flat, target
             if device != 'cpu':
                 torch.cuda.empty_cache()
             for peer in workers:

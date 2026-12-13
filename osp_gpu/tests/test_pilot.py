@@ -78,7 +78,7 @@ class PilotConfig(unittest.TestCase):
 class PilotNumerics(unittest.TestCase):
     def test_accumulation_matches_full_batch_including_uneven_tail(self):
         torch.set_num_threads(2)
-        for arm in ('R', 'D2', 'C2', 'A2'):
+        for arm in ('R', 'O', 'D2', 'C2', 'A2'):
             with self.subTest(arm=arm):
                 whole = configuration('residual', arm, workers=2, batch_size=7, microbatch_size=7)
                 micro = {**whole, 'microbatch_size': 3}
@@ -130,7 +130,7 @@ class PilotCUDA(unittest.TestCase):
                 resumed.advance()
                 self.assertEqual(expected, resumed.state_hash())
 
-    def test_bfloat16_flash_all_three_paths(self):
+    def test_bfloat16_flash_all_families(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             for split in ('train', 'monitor'):
@@ -138,13 +138,13 @@ class PilotCUDA(unittest.TestCase):
             data = {'source': 'local', 'format': 'text', 'splits': {
                 split: {'files': [str(root / (split + '.txt'))]} for split in ('train', 'monitor')}}
             prepare(root / 'cache', data)
-            for arm in ('R', 'D2', 'C2'):
+            for arm in ('R', 'O', 'D2', 'C2', 'A2'):
                 options = dict(kind='lm', arm=arm, workers=2, batch_size=3, microbatch_size=2,
                     model={'n_layer': 3, 'n_embd': 48, 'n_head': 2, 'head_dim': 64, 'block_size': 32},
                     dataset=data, data_root=root / 'cache', evaluation_segments=2, evaluation_batch_size=1,
                     precision='bfloat16', attention_backend='flash', devices=['cuda:0', 'cuda:1'],
                     transport='nccl', gradient_backend='ddp' if arm == 'R' else 'manual', timeout=120)
-                if arm == 'C2':
+                if arm in ('O', 'C2', 'A2'):
                     options['assignment'] = {'strategy': 'explicit', 'block_holders': [[0, 1], [0], [1]]}
                 with self.subTest(arm=arm), ProcessTraining(**options) as train:
                     train.advance()

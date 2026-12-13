@@ -27,12 +27,22 @@ class Worker:
             momentum.copy_(next_momentum[name])
 
 
+def check_finite(values, message):
+    """Read one flag per device, including Adam's separate CPU step counters."""
+    flags = {}
+    for value in values:
+        if value is None:
+            raise ValueError(message)
+        flags.setdefault(value.device, []).append(torch.isfinite(value).all())
+    for group in flags.values():
+        if not torch.stack(group).all():
+            raise ValueError(message)
+
+
 def finite(worker):
-    for parameter in worker.params.values():
-        if not torch.isfinite(parameter).all():
-            raise ValueError('nonfinite parameter')
-        if any(not torch.isfinite(value).all() for value in worker.opt.state.get(parameter, {}).values()):
-            raise ValueError('nonfinite optimizer state')
+    check_finite(worker.params.values(), 'nonfinite parameter')
+    check_finite((value for parameter in worker.params.values()
+                  for value in worker.opt.state.get(parameter, {}).values()), 'nonfinite optimizer state')
 
 
 def hashes(worker, candidate=None):
@@ -74,18 +84,23 @@ def validate(worker, step):
     if set(worker.opt.state) != (set(worker.params.values()) if step else set()):
         raise ValueError('optimizer state ownership mismatch')
     finite(worker)
+    check_finite(worker.b.values(), 'nonfinite outer momentum')
+    reference_checks = []
     for name, parameter in worker.params.items():
         if list(parameter.shape) != cfg['shapes'][name] or parameter.dtype != torch.float32:
             raise ValueError('parameter shape or dtype mismatch')
         if parameter.device != torch.device(worker.device):
             raise ValueError('parameter on wrong device')
-        if worker.x and (parameter.data_ptr() == worker.x[name].data_ptr() or not torch.equal(parameter, worker.x[name])):
-            raise ValueError('reference alias or unreleased parameter')
-        if worker.b and not torch.isfinite(worker.b[name]).all():
-            raise ValueError('nonfinite outer momentum')
+        if worker.x:
+            reference = worker.x[name]
+            if parameter.data_ptr() == reference.data_ptr() or parameter.shape != reference.shape:
+                raise ValueError('reference alias or unreleased parameter')
+            reference_checks.append((parameter == reference).all())
         if step:
             state = worker.opt.state[parameter]
             if state['step'].device.type != 'cpu':
                 raise ValueError('native Adam step counter must remain on CPU')
             if any(state[k].device != parameter.device for k in ('exp_avg', 'exp_avg_sq')):
                 raise ValueError('Adam moment on wrong device')
+    if reference_checks and not torch.stack(reference_checks).all():
+        raise ValueError('reference alias or unreleased parameter')

@@ -30,7 +30,7 @@ class Transport(unittest.TestCase):
                         value = torch.full((2,), float(rank + 1))
                         means[name] = transport.mean(name, value, 'GRAD')
                         if rank == ranks[0]:
-                            squares[name] = means[name].double().square().sum().item()
+                            squares[name] = means[name].double().square().sum()
                     return means, transport.clipping_factor(squares)
                 try:
                     with ThreadPoolExecutor(max_workers=count) as executor:
