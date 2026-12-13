@@ -12,8 +12,9 @@ The four configurations in `configs/preliminary_*_c4.json` share seed 7, model,
 tokenizer, packed corpus, worker sampling, effective batch, precision, inner
 optimizer, learning-rate schedule, and monitoring prefix.
 
-The [recorded preliminary runs](reports/preliminary_c4/README.md) cover R,
-D50, and C50. The additional [O configuration](configs/preliminary_o_c4.json)
+The [recorded preliminary runs](reports/preliminary_c4/README.md) used microbatches
+of 2 for R, D50, and C50. The current templates use 8, keeping the same
+effective batch. The additional [O configuration](configs/preliminary_o_c4.json)
 provides a separate SDP-only check with R's four-update, 300-second limits and
 C50's fixed assignment. O averages gradients among holders every update and has
 no outer optimizer. For equal training exposure across all four methods, use
@@ -26,7 +27,7 @@ the [matched comparison configurations](FULL_C4.md).
 | Context | 1,024 tokenizer tokens | DiLoCo Table 5; these are not UTF-8 bytes |
 | Inner optimizer | AdamW, peak LR 0.0004, matrix weight decay 0.1 | DiLoCo Table 5 |
 | Warmup | 1,000 updates | DiLoCo Table 5; deliberately not compressed into the short check |
-| Batch | 512 sequences **per worker**, microbatches of 2 | Paper batch retained by 256 accumulation passes; two-worker global batch 1,024 |
+| Batch | 512 sequences **per worker**, microbatches of 8 | 64 accumulation passes per update, two-worker global batch 1,024 |
 | DiLoCo | H=50; outer Nesterov LR 0.7, momentum 0.9 | Published H ablation and selected outer optimizer; private Adam moments persist |
 | Initialization/data regime | From scratch, shuffled IID segments | Published ablation choices |
 | Workers | Two, one RTX 5070 per worker | Explicit user-approved reduction from the paper's 4+ replicas |
@@ -66,7 +67,8 @@ is allowed by a run ledger. Resource failure or an unavailable host stops the
 pilot. The user remains responsible for rental lifecycle and billing.
 
 `R` uses `torch.nn.parallel.DistributedDataParallel`; `no_sync()` encloses the
-first 255 microbatch forward/backward passes. The last backward averages the
+first 63 microbatch forward/backward passes in the current template (255 in
+the recorded runs). The last backward averages the
 accumulated full-batch gradient. Clipping and AdamW then occur once. `D50` is
 pure DiLoCo in this repository's naming. **O means synchronous overlapping
 subnetworks**, not DiLoCo.

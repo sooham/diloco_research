@@ -105,7 +105,7 @@
       "type": "cosine",
       "warmup_steps": 1000
     },
-    "microbatch_size": 2,
+    "microbatch_size": 8,
     "optimizer": {
       "betas": [
         0.9,

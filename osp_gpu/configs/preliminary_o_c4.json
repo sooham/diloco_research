@@ -62,7 +62,7 @@
     "seed": 7,
     "lr": 0.0004,
     "batch_size": 512,
-    "microbatch_size": 2,
+    "microbatch_size": 8,
     "shuffle_block_segments": null,
     "optimizer": {
       "type": "adamw",

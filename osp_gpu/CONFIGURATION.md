@@ -448,7 +448,7 @@ and perplexity for tokenized data, without mislabeling them bits/byte.
 `training.batch_size` is the effective sequences per worker per optimizer step.
 `training.microbatch_size` defaults to that value. Smaller microbatches accumulate
 sample-weighted mean gradients; a smaller last microbatch receives proportionally
-less weight. For batch 512 and microbatch 2 there are 256 forward/backward passes,
+less weight. For batch 512 and microbatch 8 there are 64 forward/backward passes,
 then one clipping operation and one AdamW update. Warmup and H count optimizer
 steps, not microbatches. R/DDP synchronizes only the final accumulated backward.
 O reduces accumulated gradients among holders once per update. D/C/A do all

@@ -1,9 +1,9 @@
 {
   "files": {
-    "c50.json": "c9a93d3945f39170ae483c194090fff0ceb3beee57b88d5440212b18fc50f498",
-    "d50.json": "7d2faddcc3689d1e62d9159071534ce2833fb1a0fffdd7d8c62383870ebb89be",
-    "o.json": "6d3c22bb1a12c11cd5f74eeb502581004ebafe39cf61bbb0e4f4da971b2f758b",
-    "r.json": "47f77fed5fd8d3df683215d1ffe92d457141559f19681ff23cca307339c7bd55"
+    "c50.json": "51dbd6e2ad68ad1593fe1f8dc95d61b7d21638c5b130c2c2bd3673f0e91a8c34",
+    "d50.json": "2143a825c25a8e9a1281f267aa10a5bf152374da1db1df75c2c1d62732b82044",
+    "o.json": "3d6b8f1a7fe5e51fed67221c0779bd7591d89a6635aa8ddf0f46482411724c18",
+    "r.json": "1d347d8de6d128daaaa7348a5d81e733fac6d9b56e438720c8a09cba3f8f5601"
   },
   "global_target_tokens_per_arm": 419430400,
   "hardware_scope": "Two-worker adaptation. Larger model sizes require a separate memory/throughput check.",

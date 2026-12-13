@@ -21,6 +21,8 @@ class Comparison(unittest.TestCase):
             with self.subTest(arm=arm):
                 self.assertEqual(plan['arm'], arm)
                 self.assertEqual(plan['num_workers'], 2)
+                self.assertEqual(plan['batch_size'], 512)
+                self.assertEqual(plan['microbatch_size'], 8)
                 self.assertEqual(plan['devices'], ['cuda:0', 'cuda:1'])
                 self.assertEqual(plan['transport'], 'nccl')
                 self.assertEqual(plan['gradient_backend'], 'ddp' if arm == 'R' else 'manual')
@@ -74,7 +76,6 @@ class Comparison(unittest.TestCase):
         first = specs['R']
         for spec in specs.values():
             self.assertEqual(spec['run'], first['run'])
-            self.assertEqual(spec['training']['batch_size'], 512)
             self.assertEqual(spec['training']['lr_schedule']['warmup_steps'], 1000)
             self.assertFalse(spec['run']['allow_data_reuse'])
         splits = first['dataset']['splits']

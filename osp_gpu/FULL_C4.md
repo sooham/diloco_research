@@ -61,7 +61,7 @@ of width 64, and MLP width 3,584. R and D50 replicate all 59,905,024 parameters.
 O and C50 share block 0 and the input/output components. GPU 0 additionally
 owns block 1 and GPU 1 owns block 2, giving 49,800,448 parameters per worker.
 
-Each worker accumulates 256 microbatches of two sequences and applies AdamW
+Each worker accumulates 64 microbatches of eight sequences and applies AdamW
 once per update. The peak learning rate is 0.0004, with 1,000 warmup updates and
 cosine decay to 0.00004 at update 88,000. Matrix weight decay is 0.1 and the
 gradient clipping threshold is 1. D50 and C50 apply outer Nesterov with learning
