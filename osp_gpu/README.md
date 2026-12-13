@@ -109,8 +109,10 @@ other intervals make step, evaluation and checkpoint limits multiples of that
 interval. Keep hardware, data, precision and accounting comparable across arms.
 
 On the intended Linux x86-64/Python 3.12 GPU host, `requirements.cuda.lock`
-retains the historical exact CUDA 12.6/PyTorch 2.9.1 dependency set. RTX 50-series
-requires newer CUDA wheels; use the CUDA 12.8 instructions in PRELIMINARY.md. Installing
+pins CUDA 12.6/PyTorch 2.9.1. For RTX 50-series GPUs use
+`requirements.blackwell.lock` with CUDA 12.8 as shown in PRELIMINARY.md.
+Both locks include TensorBoard. Use the original revision's lock to reproduce
+an archived environment. Installing
 packages or preparing data is separate from executing models.
 
 ```sh
@@ -165,12 +167,19 @@ files. Existing reports, session logs, JSONL files and checkpoints remain in
 collectives or inspections for logging. The writer runs inside the supervised
 job, so its overhead counts toward the time and memory limits.
 
-Install the optional package in the GPU server's training environment before
-freezing the environment. The existing CUDA dependency locks are unchanged.
+For an existing RTX 50-series server environment, install the updated lock
+from the repository root. This also installs the TensorBoard dashboard.
+
+```sh
+uv pip install --python /workspace/osp-env/bin/python -r osp_gpu/requirements.blackwell.lock
+uv pip check --python /workspace/osp-env/bin/python
+source /workspace/osp-env/bin/activate
+tensorboard --version
+```
+
 This example assumes a prepared corpus, an approved plan and a fresh run output.
 
 ```sh
-python -m pip install tensorboard
 plan=/workspace/osp-plans/screening-60m-seed7
 runs=/workspace/osp-runs/screening-60m-seed7
 python -m osp_gpu run --config "$plan/r.json" --output "$runs/r" --tensorboard

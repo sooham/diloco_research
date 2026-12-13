@@ -81,8 +81,9 @@ It is the project's hypothesis, not a result established by either paper.
 ## Commands on the GPU server
 
 Use CUDA 12.8 wheels on RTX 50-series GPUs; the older CUDA 12.6 lock is historical.
-The exact installed versions are pinned in `requirements.blackwell.lock` and
-captured with the preliminary results. `scripts/preliminary.sh` offers server-only
+The current `requirements.blackwell.lock` includes TensorBoard. For the original
+environment use the lock at the preliminary run's frozen revision and the
+versions captured with its results. `scripts/preliminary.sh` offers server-only
 `setup`, `test`, `prepare`, `r`, `d50`, `o`, and `c50` commands. Its D50 and C50
 checks require the preceding original arm to have completed. The independent
 SDP check uses `bash osp_gpu/scripts/preliminary.sh o` after data preparation.
@@ -91,11 +92,11 @@ For a separately scoped fresh comparison, `OSP_RUN_ROOT` can select a new output
 root; it defaults to `/workspace/osp-runs`. Preserve already consumed ledgers.
 
 ```sh
-uv venv /workspace/osp-env --python /venv/main/bin/python
-uv pip install --python /workspace/osp-env/bin/python torch==2.9.1 --index-url https://download.pytorch.org/whl/cu128
-uv pip install --python /workspace/osp-env/bin/python numpy==2.3.5 pyarrow==22.0.0 sentencepiece==0.2.1
-source /workspace/osp-env/bin/activate
 cd /workspace/diloco_research
+# Only create the virtual environment for a fresh setup.
+uv venv /workspace/osp-env --python /venv/main/bin/python
+uv pip install --python /workspace/osp-env/bin/python -r osp_gpu/requirements.blackwell.lock
+source /workspace/osp-env/bin/activate
 python -m osp_gpu prepare-data --config osp_gpu/configs/preliminary_r_c4.json
 python -m osp_gpu run --config osp_gpu/configs/preliminary_r_c4.json --output /workspace/osp-runs/r
 # Inspect completion and correctness before each subsequent arm.

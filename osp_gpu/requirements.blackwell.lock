@@ -1,4 +1,4 @@
-# Observed Python 3.12 Linux environment for RTX 50-series.
+# Python 3.12 Linux environment for RTX 50-series, including TensorBoard.
 --extra-index-url https://download.pytorch.org/whl/cu128
 filelock==4.2.4
 fsspec==2026.9.0
@@ -29,3 +29,14 @@ sympy==1.14.0
 torch==2.9.1+cu128
 triton==3.5.1
 typing-extensions==4.16.0
+
+# TensorBoard logging (enabled at runtime with --tensorboard).
+absl-py==2.4.0
+grpcio==1.83.0
+markdown==3.10.3
+packaging==26.3
+pillow==13.0.0
+protobuf==7.36.2
+tensorboard==2.22.0
+tensorboard-data-server==0.7.2
+werkzeug==3.1.8

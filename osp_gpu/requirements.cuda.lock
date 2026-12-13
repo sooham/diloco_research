@@ -27,3 +27,14 @@ nvidia-nvtx-cu12==12.6.77
 nvidia-nvjitlink-cu12==12.6.85
 nvidia-cufile-cu12==1.11.1.6
 triton==3.5.1
+
+# TensorBoard logging (enabled at runtime with --tensorboard).
+absl-py==2.4.0
+grpcio==1.83.0
+markdown==3.10.3
+packaging==26.3
+pillow==13.0.0
+protobuf==7.36.2
+tensorboard==2.22.0
+tensorboard-data-server==0.7.2
+werkzeug==3.1.8
