@@ -1,5 +1,6 @@
 """Logging-only checks. No models, worker processes, GPU calls or corpus access."""
 from contextlib import redirect_stderr, redirect_stdout
+from datetime import datetime, timezone
 from importlib.util import find_spec
 import io
 import json
@@ -43,10 +44,42 @@ class Logging(unittest.TestCase):
             self.assertFalse(start.call_args.kwargs['tensorboard'])
             with patch('sys.argv', args + ['--tensorboard', '--tensorboard-dir', 'events']):
                 main()
-            self.assertEqual(start.call_args.kwargs, {'tensorboard': True, 'tensorboard_dir': Path('events')})
+            self.assertEqual(start.call_args.kwargs, {'tensorboard': True, 'tensorboard_dir': Path('events'),
+                                                      'experiment_dir': None})
         with patch('osp_gpu.tensorboard_logging.writer_type') as writer:
             TensorBoard(None, {}, 'id', 0).close()
             writer.assert_not_called()
+
+    def test_timestamped_cli_runs_and_resume(self):
+        def paused(command, log, *args):
+            write(log.parent / 'report.json', {'status': 'paused'})
+            return {'elapsed_seconds': 1, 'exit_code': 0, 'reason': None}
+
+        spec = self.base / 'spec.json'
+        write(spec, specification())
+        args = ['osp_gpu', 'run', '--config', str(spec), '--experiment-dir', str(self.output.parent)]
+        with patch('osp_gpu.run.datetime') as clock, patch('osp_gpu.run.writer_type'), \
+                patch('osp_gpu.run.supervise', side_effect=paused) as supervisor, redirect_stderr(io.StringIO()):
+            clock.now.return_value = datetime(2026, 12, 13, 5, 39, 14, tzinfo=timezone.utc)
+            for flags, suffix in [([], ''), (['--tensorboard'], '-2')]:
+                with patch('sys.argv', args + flags), redirect_stdout(io.StringIO()) as result:
+                    main()
+                root = Path(json.loads(result.getvalue())['output'])
+                self.assertEqual(root, self.output.parent / ('DiLoCo-SDP-H3-20261213-053914Z' + suffix))
+                self.assertEqual(supervisor.call_args.args[1].parent, root)
+                first = json.loads((root / 'ledger.json').read_text())['sessions'][0]
+                self.assertEqual('tensorboard_dir' in first, bool(flags))
+                launch(specification(), root, resume=True, tensorboard=True)
+                sessions = json.loads((root / 'ledger.json').read_text())['sessions']
+                expected = self.base / 'osp-tensorboard' / root.parent.name / root.name
+                self.assertEqual(Path(sessions[-1]['tensorboard_dir']), expected)
+                if flags:
+                    self.assertEqual(first['tensorboard_dir'], str(expected))
+            clock.now.assert_called_with(timezone.utc)
+            for invalid in [['--resume'], ['--output', str(self.output)]]:
+                with patch('sys.argv', args + invalid), self.assertRaises(SystemExit):
+                    main()
+            self.assertEqual(supervisor.call_count, 4)
 
     def test_missing_dependency_does_not_reserve(self):
         with patch.dict('sys.modules', {'torch.utils.tensorboard': None}):

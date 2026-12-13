@@ -1,4 +1,5 @@
 """Resolve a study specification, supervise one bounded run, and record results."""
+from datetime import datetime, timezone
 from hashlib import sha256
 import json
 import math
@@ -14,7 +15,7 @@ from .data_verification import verify_data
 from .guard import locked, reserve, finish, supervise
 from .metrics import communication, add_communication, training_flops_per_step, evaluation_flops
 from .runtime import ProcessTraining
-from .tensorboard_logging import TensorBoard, event_directory, writer_type
+from .tensorboard_logging import TensorBoard, event_directory, method_name, writer_type
 from .utils import canonical, file_hash, write
 
 
@@ -85,7 +86,27 @@ def resolve(spec):
     return spec, cfg, arguments
 
 
-def launch(spec, output, resume=False, *, tensorboard=False, tensorboard_dir=None):
+def new_run_directory(parent, cfg):
+    """Use an exclusive mkdir so simultaneous launches never share a ledger."""
+    parent = Path(parent).expanduser().resolve()
+    parent.mkdir(parents=True, exist_ok=True)
+    name = f"{method_name(cfg)}-{datetime.now(timezone.utc):%Y%m%d-%H%M%SZ}"
+    path = parent / name
+    index = 1
+    while True:
+        try:
+            path.mkdir()
+            return path
+        except FileExistsError:
+            index += 1
+            path = parent / f'{name}-{index}'
+
+
+def launch(spec, output=None, resume=False, *, tensorboard=False, tensorboard_dir=None, experiment_dir=None):
+    if (output is None) == (experiment_dir is None):
+        raise ValueError('choose exactly one of output or experiment_dir')
+    if resume and experiment_dir is not None:
+        raise ValueError('resume requires the exact output directory')
     spec, cfg, _ = resolve(spec)
     if tensorboard_dir is not None and not tensorboard:
         raise ValueError('tensorboard_dir requires tensorboard=True')
@@ -98,16 +119,25 @@ def launch(spec, output, resume=False, *, tensorboard=False, tensorboard_dir=Non
                       required_steps=None if spec['run']['allow_data_reuse'] else spec['run']['steps'])
     verification_seconds = time.monotonic() - started
     binding = sha256(canonical({'spec': spec, 'config': cfg})).hexdigest()
-    root = Path(output).resolve()
+    if experiment_dir is not None:
+        root = new_run_directory(experiment_dir, cfg)
+        print(f'Run directory: {root}', file=sys.stderr, flush=True)
+    else:
+        root = Path(output).resolve()
 
     def prepare_logging(sessions):
-        path = event_directory(root, cfg, binding, tensorboard_dir, sessions)
-        print(f'TensorBoard event directory: {path}', file=sys.stderr, flush=True)
-        return {'tensorboard_dir': str(path)}
+        metadata = {}
+        if experiment_dir is not None or (sessions and sessions[0].get('timestamped')):
+            metadata['timestamped'] = True
+        if tensorboard:
+            path = event_directory(root, cfg, binding, tensorboard_dir, sessions,
+                                   name=root.name if metadata.get('timestamped') else None)
+            print(f'TensorBoard event directory: {path}', file=sys.stderr, flush=True)
+            metadata['tensorboard_dir'] = str(path)
+        return metadata
 
     with locked(root):
-        remaining, session = reserve(root, spec, binding, resume,
-                                     prepare_session=prepare_logging if tensorboard else None)
+        remaining, session = reserve(root, spec, binding, resume, prepare_session=prepare_logging)
         command = [sys.executable, '-m', 'osp_gpu', '_child', '--output', str(root)]
         if resume:
             command.append('--resume')

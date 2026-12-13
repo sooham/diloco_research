@@ -399,6 +399,11 @@ sources and writes corpus files; it does not execute a model. `run` validates th
 prepared bytes and capacity, then begins the bounded allocation. Dataset
 preparation is separate from the run's seconds/RSS ledger.
 
+Use either `--output PATH` for an exact run path or
+[`--experiment-dir DIR`](README.md#timestamped-run-directories) for a fresh
+subdirectory named by method and UTC timestamp. Resume using the exact path
+with `--output`. This does not change the configured session limit.
+
 The [TensorBoard options](README.md#tensorboard) are per-session CLI flags.
 Logging is off by default. Use `run --tensorboard` with an optional
 `--tensorboard-dir ROOT` to group runs by the output parent and resolved method.

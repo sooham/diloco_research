@@ -159,11 +159,41 @@ session slots. Failures have no fresh retry. `reconcile --output ...` charges an
 unclean lost supervisor's entire remaining reservation and marks it failed.
 Supervision stops the job process group; it does not stop provider billing.
 
+## Timestamped run directories
+
+For repeated experiments, pass `--experiment-dir` with a group name that
+identifies the study, model and seed. The launcher adds the method and current
+UTC time after data verification. It prints the resulting path before training
+and includes it in the final JSON as `output`. Each invocation starts a **fresh
+run with its own ledger**. TensorBoard is optional.
+
+```sh
+python -m osp_gpu run \
+  --config /workspace/osp-plans/screening-60m-seed7/r.json \
+  --experiment-dir /workspace/osp-runs/screening-60m-seed7 \
+  --tensorboard
+```
+
+For example, a DDP launch at 05:39:14 UTC on December 13, 2026 creates
+these directories when logging is enabled.
+
+```text
+/workspace/osp-runs/screening-60m-seed7/DDP-20261213-053914Z/
+/workspace/osp-tensorboard/screening-60m-seed7/DDP-20261213-053914Z/
+```
+
+DiLoCo with H=50 uses the prefix `DiLoCo-H50`. If runs of the same method
+start in the same second, subsequent directories get `-2`, `-3`, and so on.
+Use `--output PATH` for an exact destination. For a clean pause with sessions
+remaining, use `--resume --output PATH` with the full timestamped path and
+unchanged config. Add `--tensorboard` to continue logging. Existing directories
+are never renamed.
+
 ## TensorBoard
 
 Add `--tensorboard` to `python -m osp_gpu run` to mirror metrics to local event
 files. Existing reports, session logs, JSONL files and checkpoints remain in
-`--output`. Only the coordinator writes events. Workers perform no extra
+the run directory. Only the coordinator writes events. Workers perform no extra
 collectives or inspections for logging. The writer runs inside the supervised
 job, so its overhead counts toward the time and memory limits.
 
@@ -215,8 +245,10 @@ default is `./osp-tensorboard` in the launch directory. Set
     DDP/
 ```
 
-The output's parent directory supplies the experiment name. The resolved
-method and synchronization interval supply the leaf name. Manual full-gradient
+The output's parent directory supplies the experiment name. For exact
+`--output` paths the resolved method and synchronization interval supply the
+event directory name. With [timestamped runs](#timestamped-run-directories),
+the event directory uses the generated run name. Manual full-gradient
 runs use `R-manual`, and endpoint averaging uses `Average-SDP-H<num>`.
 Fresh runs claim distinct directories even if launched concurrently. A name
 collision adds a short binding hash and counter. Each event directory has a

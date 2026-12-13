@@ -26,7 +26,7 @@ def method_name(cfg):
     return f"{method}-H{cfg['H']}"
 
 
-def event_directory(root, cfg, binding, base, sessions):
+def event_directory(root, cfg, binding, base, sessions, *, name=None):
     """Claim one run directory atomically, even for parallel sweeps with identical arms."""
     if base is not None:
         base = Path(base).expanduser().resolve()
@@ -47,7 +47,7 @@ def event_directory(root, cfg, binding, base, sessions):
     if group == root or root in group.parents:
         raise ValueError('keep the TensorBoard root outside the run output')
     group.mkdir(parents=True, exist_ok=True)
-    name = method_name(cfg)
+    name = name or method_name(cfg)
     path = group / name
     index = 1
     while True:
