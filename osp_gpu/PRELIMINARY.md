@@ -8,9 +8,16 @@ configuration, tests, and new research records live in `osp_gpu`.
 
 ## What is held constant
 
-The three configurations in `configs/preliminary_*_c4.json` share seed 7, model,
+The four configurations in `configs/preliminary_*_c4.json` share seed 7, model,
 tokenizer, packed corpus, worker sampling, effective batch, precision, inner
 optimizer, learning-rate schedule, and monitoring prefix.
+
+The [recorded preliminary runs](reports/preliminary_c4/README.md) cover R,
+D50, and C50. The additional [O configuration](configs/preliminary_o_c4.json)
+provides a separate SDP-only check with R's four-update, 300-second limits and
+C50's fixed assignment. O averages gradients among holders every update and has
+no outer optimizer. For equal training exposure across all four methods, use
+the [matched comparison configurations](FULL_C4.md).
 
 | Setting | Preliminary choice | Evidence or limitation |
 |---|---|---|
@@ -42,7 +49,7 @@ any final partial document. It does not stage all of C4. Segments of T+1 tokens
 provide T next-token targets; a boundary between segments discards one possible
 prediction. Data can cycle if a run consumes more than the selected corpus.
 
-## Execution order and limits
+## Original three-run execution order and limits
 
 1. Source/configuration and small numerical tests on the server, including
    accumulated versus full-batch updates, native DDP versus manual averaging,
@@ -76,8 +83,9 @@ It is the project's hypothesis, not a result established by either paper.
 Use CUDA 12.8 wheels on RTX 50-series GPUs; the older CUDA 12.6 lock is historical.
 The exact installed versions are pinned in `requirements.blackwell.lock` and
 captured with the preliminary results. `scripts/preliminary.sh` offers server-only
-`setup`, `test`, `prepare`, `r`, `d50`, and `c50` commands. Its later-arm checks
-require the previous arm to have completed; inspect that report before continuing.
+`setup`, `test`, `prepare`, `r`, `d50`, `o`, and `c50` commands. Its D50 and C50
+checks require the preceding original arm to have completed. The independent
+SDP check uses `bash osp_gpu/scripts/preliminary.sh o` after data preparation.
 The script does not automatically advance to another arm or recreate a failed run.
 For a separately scoped fresh comparison, `OSP_RUN_ROOT` can select a new output
 root; it defaults to `/workspace/osp-runs`. Preserve already consumed ledgers.

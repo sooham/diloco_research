@@ -1,11 +1,9 @@
-# Preparing matched comparisons on larger C4 selections
+# Four matched GPU configurations for English C4
 
-The R/D50/C50 preliminary checks completed; see their
-[measured results](reports/preliminary_c4/README.md). The next configurations
-are proposals for a bounded comparison, followed by a separately gated full-C4
-study. Generating a configuration does not download data or launch training.
-The user has requested verification only; do not execute these longer runs.
-The central quality/communication question is still open.
+The generator builds four configurations for one host with two GPUs. Generating
+a configuration does not download data or launch training. The historical
+[preliminary results](reports/preliminary_c4/README.md) cover only R, D50, and
+C50 on a small prefix. The longer runs below are examples.
 
 All commands below are for the existing **Linux GPU server**, from
 `/workspace/diloco_research`, using `/workspace/osp-env/bin/python`. Do not
@@ -13,7 +11,94 @@ prepare C4 or execute models on the Mac. Use the Blackwell environment described
 in [PRELIMINARY.md](PRELIMINARY.md). Preserve the preliminary output ledgers and
 checkpoints; new studies use new data/output directories.
 
-## Generate configurations for review
+## Full English C4 on two GPUs
+
+Connect using `ssh vastai`. In a persistent shell on the server, generate a
+fresh bundle with the following commands. If the bundle already exists, reuse
+it or choose a new output directory.
+
+```sh
+cd /workspace/diloco_research
+source /workspace/osp-env/bin/activate
+plan=/workspace/osp-plans/full-c4-60m-seed7
+python -m osp_gpu.comparison --stage full --model-scale 60M --seed 7 \
+  --steps 88000 --seconds 864000 \
+  --data-root /workspace/osp-data/c4-full --output "$plan"
+python -m osp_gpu validate --config "$plan/c50.json" > "$plan/c50-resolved.json"
+df -h /workspace
+```
+
+The example gives each arm a ten-day supervised time cap. Choose a cap for your
+allocation before training. Preparation and data verification are timed separately.
+A timeout marks an attempt failed. A clean pause at a synchronization boundary
+can resume with the same config, output directory, and `--resume`.
+
+After checking quota and allowing space for the packed cache and checkpoints,
+prepare the corpus once. Then launch only the desired arm. This example starts
+DiLoCo + SDP.
+
+```sh
+python -m osp_gpu prepare-data --config "$plan/c50.json"
+python -m osp_gpu run --config "$plan/c50.json" \
+  --output /workspace/osp-runs/full-c4-60m-seed7/c50
+```
+
+The runner starts both GPU workers itself. For another arm, change both the
+config filename and output directory suffix using this table. Keep the same
+prepared cache.
+
+| Method | File | Output suffix | Synchronization |
+|---|---|---|---|
+| Baseline DDP | `r.json` | `r` | Native DDP averages full gradients each update |
+| DiLoCo only | `d50.json` | `d50` | Full-model deltas every 50 updates |
+| SDP only | `o.json` | `o` | Gradients among holders each update |
+| DiLoCo + SDP | `c50.json` | `c50` | Deltas among holders every 50 updates |
+
+All four share seed 7, the T5-small SentencePiece vocabulary of 32,000 pieces,
+an EOS after each document, and BF16 FlashAttention with FP32 parameters and
+optimizer state. The three-block Transformer uses residual width 896, 16 heads
+of width 64, and MLP width 3,584. R and D50 replicate all 59,905,024 parameters.
+O and C50 share block 0 and the input/output components. GPU 0 additionally
+owns block 1 and GPU 1 owns block 2, giving 49,800,448 parameters per worker.
+
+Each worker accumulates 256 microbatches of two sequences and applies AdamW
+once per update. The peak learning rate is 0.0004, with 1,000 warmup updates and
+cosine decay to 0.00004 at update 88,000. Matrix weight decay is 0.1 and the
+gradient clipping threshold is 1. D50 and C50 apply outer Nesterov with learning
+rate 0.7 and momentum 0.9. O and R have no outer optimizer.
+
+### How much data does a run consume?
+
+`--stage full` selects **all 1,024 English training shards**. The step count
+controls how much training actually reads. Each update predicts
+2 × 512 × 1,024 = 1,048,576 target tokens across both workers. At 88,000 updates,
+that is 92,274,688,000 targets and 1,760 D50/C50 synchronizations. This example
+follows the configured LR horizon. The number of updates in one pass depends
+on the token count after preparation.
+
+For the largest matched run within one pass, calculate the number of complete
+50-update rounds from the manifest. Each sequence uses 1,025 stored IDs to
+predict 1,024 targets. The sampler discards incomplete batches, and the matched
+comparison rounds down to the last common synchronization boundary.
+
+```sh
+python - <<'PY'
+import json
+from pathlib import Path
+manifest = json.loads(Path('/workspace/osp-data/c4-full/manifest.json').read_text())
+tokens = manifest['splits']['train']['tokens']
+steps = tokens // (1025 * 512 * 2 * 50) * 50
+print(f'{tokens:,} stored training IDs, {steps} usable updates, {steps // 50} outer rounds')
+PY
+```
+
+Use that number for `--steps` in a fresh bundle and adjust the time cap before
+launch. This reuses the full cache. Changing the step limit leaves the LR
+schedule unchanged, so later updates beyond 88,000 hold the LR floor. The
+generator disables training data reuse. A plan exceeding one epoch fails the
+capacity check before a run is reserved.
+
+## Bounded screening comparison
 
 The checked-in `configs/screening_c4/` bundle proposes 400 updates and at most
 one supervised hour per arm. Recreate it in a new directory with:
@@ -24,19 +109,16 @@ python -m osp_gpu.comparison --stage screening --steps 400 --seconds 3600 \
   --output /workspace/osp-plans/screening-400
 ```
 
-The generator writes `r.json`, `d50.json`, `c50.json`, and `comparison.json` with
+The generator writes the four arm files and a `comparison.json` manifest with
 their hashes. It refuses to overwrite a nonempty directory. Validate a file
-without constructing a model:
+without constructing a model using the following command.
 
 ```sh
 python -m osp_gpu validate --config /workspace/osp-plans/screening-400/r.json
 ```
 
 Every arm has the same full model, tokenizer, dataset, seed, per-worker batch,
-inner optimizer, LR horizon, precision, context, and evaluation prefix. R uses
-native DDP; D50 synchronizes full-model deltas every 50 updates; C50 synchronizes
-holder deltas with fixed whole-block subnetworks. This repository's O mode is
-synchronous subnetwork training, not DiLoCo.
+inner optimizer, LR horizon, precision, context, and evaluation prefix.
 
 | Setting | Screening | Full-data recipe |
 |---|---|---|
@@ -45,7 +127,7 @@ synchronous subnetwork training, not DiLoCo.
 | Monitor/tune/holdout | Separate validation shards 0/1/2; 8 MiB selected text each | Same separate selections |
 | Monitoring | 1,024 segments = 1,048,576 target tokens; every 50 updates | Same prefix; every 1,000 updates |
 | Checkpoints | At the planned endpoint | Every 10,000 updates, plus endpoint/clean pause |
-| Session limit | One | Four explicitly resumed sessions within the total time cap |
+| Session limit | One | Four sessions total including any explicit resumes |
 | Data cycling | Rejected if the planned step count exceeds one global-batch epoch | Same |
 
 The screening byte limit applies across the ordered files: reaching it may stop
@@ -54,36 +136,25 @@ a packed-file size or token count. Final counts come from the prepared manifest.
 The no-reuse check fails before allocating a run if the selection is too small;
 expand the recipe in a new cache instead of silently recycling it.
 
-Defaults retain the nominal 60M model (59,905,024 actual parameters), 1,024-token
-context, two workers, 512 sequences per worker, microbatches of two, and H=50.
+The screening bundle uses the same model, batch sizes, and synchronization
+intervals as the full-data bundle.
 The existing 1,000-update warmup and 88,000-update LR horizon are unchanged.
 A 400-update comparison remains inside warmup and cannot establish final quality.
 Block shuffling uses blocks of 65,536 segments to bound permutation memory;
 all arms share this setting. It differs from the preliminary full permutation.
 
-To generate a full-data recipe with an explicit budget, first set the chosen
-`FULL_STEPS` and `FULL_SECONDS` in the server shell, then run:
-
-```sh
-python -m osp_gpu.comparison --stage full --steps "$FULL_STEPS" --seconds "$FULL_SECONDS" \
-  --data-root /workspace/osp-data/c4-full \
-  --output /workspace/osp-plans/full-c4
-```
-
 Choose step counts divisible by 50. The optional `--seed` defaults to 7.
 `--model-scale 150M` or `400M` selects the other paper-listed dimensions for
-**all three arms**. Those larger models have not passed a memory/throughput gate
-on this host. Their fixed C assignment shares the first/last blocks and
+**all four arms**. Those larger models have not passed a memory/throughput gate
+on this host. Their fixed O/C assignment shares the first/last blocks and
 alternates the ten interior blocks, giving seven blocks per worker. This mask
 is a declared experimental choice, not a result established by the papers.
 
 ## Prepare a resumable cache
 
 Check actual allocated quota and available space before a large preparation.
-The container currently exposes about 796 GiB free; this alone does not prove
-full-C4 tokens, checkpoints, and working space will fit. Measure representative
-shards and retain uncertainty in the estimate before selecting the full-data
-stage. No full-C4 preparation has been performed by this change.
+The packed cache needs two bytes per token ID plus metadata and space for
+checkpoints. Full-C4 storage and preparation time have not been measured here.
 
 After selecting the preparation scope:
 
@@ -97,10 +168,12 @@ source gets a content hash and receipt. Only the final `manifest.json` makes
 the entire cache usable for training. Source revision, tokenizer hash, file
 order, limits, and counts are recorded.
 
-If preparation is interrupted, preserve its directory, resolve the interruption,
-and resume explicitly:
+If preparation is interrupted, keep its directory and resume using the same
+configuration. For the full-data example above, use the first command. The
+second is the equivalent for screening.
 
 ```sh
+python -m osp_gpu prepare-data --config "$plan/c50.json" --resume-data
 python -m osp_gpu prepare-data --config /workspace/osp-plans/screening-400/r.json --resume-data
 ```
 
@@ -121,13 +194,13 @@ supervised training time.
 
 ## Launch one authorized arm at a time
 
-These commands show the intended workflow after the next budget is selected;
-they have not been executed for the screening bundle:
+These are independent commands for the screening bundle. Choose one arm at a time.
 
 ```sh
 python -m osp_gpu run --config /workspace/osp-plans/screening-400/r.json --output /workspace/osp-runs/screening-400/r
 # Inspect completion, losses, memory, and accounting before proceeding.
 python -m osp_gpu run --config /workspace/osp-plans/screening-400/d50.json --output /workspace/osp-runs/screening-400/d50
+python -m osp_gpu run --config /workspace/osp-plans/screening-400/o.json --output /workspace/osp-runs/screening-400/o
 python -m osp_gpu run --config /workspace/osp-plans/screening-400/c50.json --output /workspace/osp-runs/screening-400/c50
 ```
 

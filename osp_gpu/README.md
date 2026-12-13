@@ -19,8 +19,25 @@ worker-assignment, and batching guide, [SCALING_PLAN.md](SCALING_PLAN.md) for th
 research gates from short checks to full C4, and `configs/` for R/WikiText, R/C4, and
 C8/local-data examples. Existing defaults remain compatible at the architecture
 and algorithm level; new checkpoint and ledger records use format 4.
-For resumable preparation and generated R/D50/C50 comparison configurations,
-see [FULL_C4.md](FULL_C4.md). Full-C4 execution remains a proposed later stage.
+
+## Choosing a two-GPU C4 configuration
+
+For a matched comparison, use the four files below or generate the same four
+arms for [all English C4 training shards](FULL_C4.md). The checked-in screening
+files use 400 updates and a bounded text selection. All four share the same
+full model, tokenizer, data order, seed, inner optimizer, and evaluation grid.
+
+| Method | Screening configuration | What the two GPUs share |
+|---|---|---|
+| Baseline DDP | [r.json](configs/screening_c4/r.json) | Full-model gradients every update through PyTorch DDP |
+| DiLoCo only | [d50.json](configs/screening_c4/d50.json) | Full-model parameter changes every 50 updates |
+| SDP only | [o.json](configs/screening_c4/o.json) | Gradients for shared parameters every update |
+| DiLoCo + SDP | [c50.json](configs/screening_c4/c50.json) | Changes to shared parameters every 50 updates |
+
+The letter O denotes overlapping subnetworks. O and C50 have identical block
+assignments. The separate [r_c4.json](configs/r_c4.json) example uses a single
+GPU and a byte vocabulary. The [preliminary configurations](PRELIMINARY.md)
+are short execution checks with different step counts across methods.
 
 ## Read the code in this order
 

@@ -20,9 +20,9 @@ case "${1:-}" in
     prepare)
         "$osp_python" -m osp_gpu prepare-data --config osp_gpu/configs/preliminary_r_c4.json
         ;;
-    r|d50|c50)
+    r|d50|o|c50)
         osp_arm=$1
-        if [[ "$osp_arm" != r ]]; then
+        if [[ "$osp_arm" == d50 || "$osp_arm" == c50 ]]; then
             osp_previous=r
             [[ "$osp_arm" == c50 ]] && osp_previous=d50
             "$osp_python" - "$osp_output/$osp_previous/report.json" <<'PY'
@@ -35,5 +35,5 @@ PY
         fi
         "$osp_python" -m osp_gpu run --config "osp_gpu/configs/preliminary_${osp_arm}_c4.json" --output "$osp_output/$osp_arm"
         ;;
-    *) echo 'Usage: bash osp_gpu/scripts/preliminary.sh {setup|test|prepare|r|d50|c50}' >&2; exit 2 ;;
+    *) echo 'Usage: bash osp_gpu/scripts/preliminary.sh {setup|test|prepare|r|d50|o|c50}' >&2; exit 2 ;;
 esac

@@ -22,8 +22,14 @@ implementation and measure throughput/memory before allocating longer runs.
 
 ## 2. Run a bounded paired comparison
 
-Keep the 59.9M implementation, two workers, fixed C assignment, H=50, tokenizer,
-precision, seed, inner optimizer, and sampling identical across arms. Expand the
+Use R (DDP), D50 (DiLoCo), O (SDP), and C50 (DiLoCo + SDP). Keep the 59.9M
+implementation, two workers, tokenizer, precision, seed, inner optimizer, and
+sampling identical. O and C50 share one fixed block assignment. D50 and C50
+share H=50 and the same outer optimizer. O versus R isolates the effect of
+subnetworks with per-step gradient averaging. C50 versus D50 measures it under
+infrequent synchronization. C50 versus O tests adding DiLoCo to the same
+subnetworks. Account for different transport implementations when comparing
+elapsed time, since R uses native DDP and O uses per-holder reductions. Expand the
 prepared training selection before increasing the number of updates so the
 same short prefix is not repeatedly reused without being reported.
 
@@ -102,7 +108,7 @@ Test its epoch coverage and worker disjointness before the study. Ensure the
 prepared corpus supplies the intended token budget without unreported repetition.
 Full-dataset access and consuming every token exactly once are different things.
 
-Start with the same 59.9M implementation across R/D/C. Only after that comparison
+Start with the same 59.9M implementation across R/D/O/C. Only after that comparison
 passes its gates consider the paper's 150M dimensions (12 layers, width 896,
 16 heads of size 64), with a newly frozen C mask and fresh memory/throughput
 checks. Keep every arm in an individual comparison on the same full model.

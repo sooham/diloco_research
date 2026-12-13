@@ -1,4 +1,6 @@
-"""Generate a reviewable R/D50/C50 comparison; never download data or launch jobs.
+"""Generate matched C4 configurations for DDP, DiLoCo, SDP, and DiLoCo + SDP.
+
+This only writes configuration files. Data preparation and training are separate.
 
 Example: python -m osp_gpu.comparison --stage screening --steps 400 --seconds 3600
     --data-root /workspace/osp-data/c4-screening --output /workspace/osp-plans/screening
@@ -17,6 +19,16 @@ def write_config(path, value):
     payload = (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + '\n').encode()
     path.write_bytes(payload)
     return sha256(payload).hexdigest()
+
+
+def subnetwork_assignment(layers):
+    """Use the same fixed, balanced two-worker mask in both SDP arms."""
+    if layers == 3:
+        holders = [[0, 1], [0], [1]]
+    else:
+        holders = [[0, 1] if index in (0, layers - 1) else [(index - 1) % 2]
+                   for index in range(layers)]
+    return {'strategy': 'explicit', 'block_holders': holders}
 
 
 def specifications(stage, steps, seconds, data_root, *, seed=7, model_scale='60M'):
@@ -40,17 +52,16 @@ def specifications(stage, steps, seconds, data_root, *, seed=7, model_scale='60M
                        checkpoint_interval=steps if stage == 'screening' else 10000,
                        max_sessions=1 if stage == 'screening' else 4, allow_data_reuse=False)
     results = {}
-    for arm in ('R', 'D50', 'C50'):
+    for arm in ('R', 'D50', 'O', 'C50'):
         spec = copy.deepcopy(base)
         spec['experiment']['arm'] = arm
-        if arm != 'R':
-            spec['execution']['gradient_backend'] = 'manual'
-            spec['training']['outer_optimizer'] = {'type': 'nesterov', 'lr': .7, 'momentum': .9}
-        if arm == 'C50':
-            layers = spec['model']['n_layer']
-            holders = [[0, 1], [0], [1]] if layers == 3 else [
-                [0, 1] if index in (0, layers - 1) else [(index - 1) % 2] for index in range(layers)]
-            spec['experiment']['assignment'] = {'strategy': 'explicit', 'block_holders': holders}
+        # SDP changes which blocks a worker has. DiLoCo independently changes
+        # when workers synchronize and introduces the outer optimizer.
+        if arm in ('O', 'C50'):
+            spec['experiment']['assignment'] = subnetwork_assignment(spec['model']['n_layer'])
+        if arm in ('D50', 'C50'):
+            spec['training']['outer_optimizer'] = copy.deepcopy(catalog['common']['training']['outer_optimizer'])
+        spec['execution']['gradient_backend'] = 'ddp' if arm == 'R' else 'manual'
         # Validation resolves all defaults but constructs no models or CUDA contexts.
         results[arm] = resolve(spec)[0]
     return results
@@ -66,9 +77,11 @@ def generate(output, **options):
     for arm, spec in specs.items():
         name = arm.lower() + '.json'
         files[name] = write_config(root / name, spec)
+    reference = specs['R']
+    global_batch = reference['experiment']['workers'] * reference['training']['batch_size']
     write_config(root / 'comparison.json', {'purpose': 'proposed equal-data comparison; not run authorization',
-        'stage': options['stage'], 'files': files, 'model': specs['R']['model'],
-        'global_target_tokens_per_arm': specs['R']['run']['steps'] * 2 * 512 * specs['R']['model']['block_size'],
+        'stage': options['stage'], 'files': files, 'model': reference['model'],
+        'global_target_tokens_per_arm': reference['run']['steps'] * global_batch * reference['model']['block_size'],
         'holdout_policy': 'Prepared separately; training automatically evaluates monitor only. Final once-only evaluation requires a separate gate.',
         'hardware_scope': 'Two-worker adaptation. Larger model sizes require a separate memory/throughput check.'})
     return root
@@ -77,8 +90,8 @@ def generate(output, **options):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--stage', choices=('screening', 'full'), required=True)
-    parser.add_argument('--steps', type=int, required=True)
-    parser.add_argument('--seconds', type=float, required=True)
+    parser.add_argument('--steps', type=int, required=True, help='Local optimizer updates per worker, divisible by 50')
+    parser.add_argument('--seconds', type=float, required=True, help='Supervised time limit per arm, excluding data preparation')
     parser.add_argument('--data-root', required=True)
     parser.add_argument('--output', type=Path, required=True)
     parser.add_argument('--seed', type=int, default=7)

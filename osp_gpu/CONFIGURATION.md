@@ -6,7 +6,25 @@ is the pinned historical WikiText recipe. Unknown keys fail validation. Paths
 are resolved relative to the launch working directory. One JSON describes one
 run; there is no implicit inheritance or sweep expansion.
 
-Examples in `configs/` are starting points, not authorized research allocations:
+For a matched two-GPU run, use `configs/screening_c4/` or the
+[full English C4 generator](FULL_C4.md). Both provide four configurations.
+
+| File | Method | Block assignment | Gradient backend | Outer optimizer |
+|---|---|---|---|---|
+| `r.json` | R, baseline DDP | Full | `ddp` | None |
+| `d50.json` | D50, DiLoCo | Full | `manual` | Nesterov every 50 updates |
+| `o.json` | O, SDP | Fixed overlap | `manual` | None |
+| `c50.json` | C50, DiLoCo + SDP | Fixed overlap | `manual` | Nesterov every 50 updates |
+
+All four use NCCL. With `manual`, the package performs the reductions itself.
+O averages each shared gradient across the workers that own that parameter,
+then clips the unique global gradient and applies AdamW. D50 and C50 use
+local AdamW steps and exchange deltas at the outer update. Each worker keeps
+its Adam moments. With the 60M settings, O and C50 use
+`block_holders = [[0,1],[0],[1]]`, so each worker owns 49,800,448 of the
+59,905,024 unique parameters. Evaluation assembles all three blocks.
+
+The separate examples in `configs/` illustrate other architectures and data recipes.
 
 | File | Model and corpus | Workers |
 |---|---|---|
@@ -15,7 +33,7 @@ Examples in `configs/` are starting points, not authorized research allocations:
 | `c8_local.json` | Six blocks, width 192, context 256; your JSONL files | Three explicitly assigned overlapping workers |
 | `../example.json` | Original tiny C32/WikiText settings | Four CUDA workers |
 
-The R examples use a batch of eight sequences on one worker. The historical
+The single-GPU R examples above use a batch of eight sequences on one worker. The historical
 four-worker setup uses two sequences each. This preserves total sequences per
 step, but changing context changes targets/compute per step. A one-worker R has
 no peer training-reduction traffic, so it is a local reference, not a four-worker
@@ -127,8 +145,8 @@ layouts need not give equal block counts when depth and worker count differ.
 
 ## Dataset sources
 
-All text sources use UTF-8 byte IDs 0..255. Choosing C4 does not implicitly switch
-to a BPE tokenizer. Dataset scripts, gated Hub authentication, arbitrary URLs,
+Text sources default to UTF-8 byte IDs 0..255. The two-GPU C4 recipes specify
+a pinned SentencePiece tokenizer explicitly. Dataset scripts, gated Hub authentication, arbitrary URLs,
 automatic Hub subset discovery, and corpus mixtures are not implemented; select
 public repository shard paths explicitly, or prepare local files.
 
@@ -396,9 +414,9 @@ converted. Historical study records and frozen revisions remain unchanged.
 
 ## Tokenized corpora and accumulated GPU batches
 
-The existing examples remain byte models. `preliminary_r_c4.json`,
-`preliminary_d50_c4.json`, and `preliminary_c50_c4.json` show complete, pinned
-32,000-token C4 configurations. See [PRELIMINARY.md](PRELIMINARY.md) for their
+The single-GPU examples use bytes. `preliminary_r_c4.json`, `preliminary_d50_c4.json`,
+`preliminary_o_c4.json`, and `preliminary_c50_c4.json` use a pinned
+32,000-piece C4 tokenizer. See [PRELIMINARY.md](PRELIMINARY.md) for their
 paper correspondence, user-approved adaptations, and bounded run protocol.
 
 Generic local/Hub datasets can include `dataset.tokenizer` with exactly these
@@ -423,7 +441,8 @@ sample-weighted mean gradients; a smaller last microbatch receives proportionall
 less weight. For batch 512 and microbatch 2 there are 256 forward/backward passes,
 then one clipping operation and one AdamW update. Warmup and H count optimizer
 steps, not microbatches. R/DDP synchronizes only the final accumulated backward.
-D/C/A do all accumulation locally and synchronize at their H-step boundaries.
+O reduces accumulated gradients among holders once per update. D/C/A do all
+accumulation locally and synchronize at their H-step boundaries.
 
 `execution.precision` accepts `float32` (default) or `bfloat16`. BF16 uses autocast
 for computation; parameter storage, gradients, Adam states, and synchronization

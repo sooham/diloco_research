@@ -31,8 +31,8 @@ The checks cover:
 - Accumulation versus a full batch, including an uneven final microbatch.
 - Flat/sharded data equivalence, SentencePiece packing, interruption/resume,
   changed-file detection, cross-shard contexts, and bounded open mappings.
-- Shared configuration/data/model settings across R/D50/C50 and rejection of
-  plans that would unexpectedly reuse the prepared training data.
+- Shared configuration/data/model settings across R/D50/O/C50, matched SDP
+  assignments, and rejection of plans that would unexpectedly reuse training data.
 - Full-union checkpoint evaluation without changing training state, with one
   bounded holdout attempt and rejection of changed/incomplete selections.
 
