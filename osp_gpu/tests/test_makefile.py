@@ -23,7 +23,7 @@ class MakefileTests(unittest.TestCase):
 
     def test_help_and_launches(self):
         self.assertIn('make clean-preview', self.make())
-        for target, config in [('ddp', 'r'), ('diloco', 'd50'), ('sdp', 'o'), ('c50', 'c50')]:
+        for target, config in [('ddp-matched', 'r'), ('diloco', 'd50'), ('sdp', 'o'), ('c50', 'c50')]:
             with self.subTest(target=target):
                 text = self.make('-n', target)
                 self.assertIn(f'/osp-plans/screening-60m-seed7/{config}.json', text)

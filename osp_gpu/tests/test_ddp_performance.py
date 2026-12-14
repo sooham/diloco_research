@@ -91,24 +91,35 @@ class Controls(unittest.TestCase):
     def test_make_targets_keep_matched_launches_isolated(self):
         def make(*args):
             return subprocess.check_output(['make', '-n', *args], cwd=ROOT, text=True)
-        overrides = ('DDP_MICROBATCH=12', 'DDP_EVAL_BATCH=4', 'DDP_COMPILE=1')
-        for target in ('diloco', 'sdp', 'c50'):
+        overrides = ('DDP_MICROBATCH=12', 'DDP_EVAL_BATCH=4', 'DDP_COMPILE=1', 'DDP_FUSED_CE=0')
+        for target in ('ddp-matched', 'diloco', 'sdp', 'c50'):
             self.assertEqual(make(target), make(target, *overrides))
-        self.assertIn('-m osp_gpu run', make('ddp'))
-        self.assertIn('--compile "1"', make('ddp-fast'))
+        self.assertIn('-m osp_gpu run', make('ddp-matched'))
+        self.assertIn('--preset', make('ddp'))
+        self.assertEqual(make('ddp'), make('ddp-fast'))
         self.assertIn('scripts.ddp bench', make('ddp-bench'))
         self.assertIn('--microbatch "12"', make('ddp', *overrides))
+        self.assertIn('--fused-ce "0"', make('ddp', *overrides))
+
+    def test_preset_overrides_and_other_models(self):
+        self.assertEqual(tuned_spec(self.plan, preset=True, compile_ddp=False)[1]['microbatch_size'], 8)
+        self.assertEqual(tuned_spec(self.plan, preset=True, fused_ce=False)[1]['microbatch_size'], 32)
+        _, cfg = tuned_spec(self.plan, 16, 2, preset=True)
+        self.assertEqual((cfg['microbatch_size'], cfg['evaluation_batch_size']), (16, 2))
+        self.plan['model']['n_layer'] = 12
+        self.assertEqual(tuned_spec(self.plan, preset=True), tuned_spec(self.plan))
 
     def test_preview_creates_no_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / 'osp-plans/study'
             plan.mkdir(parents=True)
             (plan / 'r.json').write_text(json.dumps(self.plan))
-            text = subprocess.check_output(['make', '-s', 'ddp-fast', 'DDP_PREVIEW=1', 'STUDY=study',
+            text = subprocess.check_output(['make', '-s', 'ddp', 'DDP_PREVIEW=1', 'STUDY=study',
                                              f'PYTHON={sys.executable}', f'WORKSPACE={tmp}'], cwd=ROOT, text=True)
             actual = json.loads(text)
             self.assertTrue(actual['spec']['execution']['compile_ddp'])
-            self.assertEqual(actual['spec']['training']['microbatch_size'], 32)
+            self.assertTrue(actual['spec']['execution']['fused_ce'])
+            self.assertEqual(actual['spec']['training']['microbatch_size'], 64)
             self.assertEqual(actual['spec']['execution']['evaluation_batch_size'], 4)
             self.assertIn('study-ddp-tuned-', actual['experiment_dir'])
             self.assertFalse((Path(tmp) / 'osp-runs').exists())
@@ -127,20 +138,28 @@ class CompiledCUDA(unittest.TestCase):
         x, y = ids[:, :-1], ids[:, 1:]
         h = torch.randn(17, 1024, 128, device='cuda', requires_grad=True)
 
-        def compute(fused):
+        def compute(mode):
             with torch.autocast('cuda', dtype=torch.bfloat16):
                 z = h + F.embedding(x, w)
-                if fused:
+                if mode == 'fused':
                     loss = fused_linear_ce(z, w, y)
                 else:
-                    loss = F.cross_entropy(F.linear(z, w).flatten(0, 1), y.reshape(-1))
+                    logits = F.linear(z, w).flatten(0, 1)
+                    # The fused reduction is FP32. Autocast can round individual
+                    # log probabilities to BF16 even when the result is FP32.
+                    if mode == 'fp32':
+                        logits = logits.float()
+                    loss = F.cross_entropy(logits, y.reshape(-1))
             return loss.detach(), *torch.autograd.grad(loss * 0.125, (h, w))
 
-        reference, actual = compute(False), compute(True)
+        reference, actual = compute('fp32'), compute('fused')
         torch.testing.assert_close(actual[0], reference[0], atol=2e-5, rtol=0)
-        for gradient, expected in zip(actual[1:], reference[1:]):
-            self.assertLess(float((gradient - expected).norm() / expected.norm()), 0.005)
-        for a, b in zip(actual, compute(True)):
+        eager = compute('eager')
+        torch.testing.assert_close(actual[0], eager[0], atol=0.002, rtol=0)
+        for comparison in (reference, eager):
+            for gradient, expected in zip(actual[1:], comparison[1:]):
+                self.assertLess(float((gradient - expected).norm() / expected.norm()), 0.005)
+        for a, b in zip(actual, compute('fused')):
             self.assertTrue(torch.equal(a, b))
 
     def test_compiled_ddp_checkpoint_and_replay(self):

@@ -32,11 +32,27 @@ def profile_launch(spec, **kwargs):
         return result
 
 
-def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *, fused_ce=None, bench=False):
+def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *,
+               fused_ce=None, bench=False, preset=False):
     spec = deepcopy(plan)
     execution = spec['execution']
     if spec['experiment']['arm'] != 'R' or execution.get('gradient_backend') != 'ddp':
         raise ValueError('this launcher only accepts native DDP plans')
+    if preset:
+        _, base, _ = resolve(plan)
+        # The memory limits were checked only for this two-worker C4 recipe.
+        if (base['P'] == 59905024 and base['num_workers'] == 2 and base['batch_size'] == 512
+                and base['model'].get('block_size') == 1024 and base['model'].get('vocab_size') == 32000
+                and base['dataset'].get('path') == 'allenai/c4' and base['precision'] == 'bfloat16'
+                and base['attention_backend'] == 'flash'):
+            if compile_ddp is None:
+                compile_ddp = True
+            if fused_ce is None:
+                fused_ce = compile_ddp
+            if compile_ddp and microbatch is None:
+                microbatch = 64 if fused_ce else 32
+            if evaluation_batch is None and compile_ddp:
+                evaluation_batch = 4
     if microbatch is not None:
         spec['training']['microbatch_size'] = microbatch
     if evaluation_batch is not None:
@@ -95,13 +111,15 @@ def main():
     parser.add_argument('--eval-batch', type=int)
     parser.add_argument('--compile', type=int, choices=(0, 1))
     parser.add_argument('--fused-ce', type=int, choices=(0, 1))
+    parser.add_argument('--preset', action='store_true', help='use the profiled defaults for two-worker 60M C4')
     parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     bench = args.action == 'bench'
     spec, cfg = tuned_spec(json.loads(args.config.read_text()), args.microbatch,
                            args.eval_batch, None if args.compile is None else bool(args.compile),
-                           fused_ce=None if args.fused_ce is None else bool(args.fused_ce), bench=bench)
+                           fused_ce=None if args.fused_ce is None else bool(args.fused_ce),
+                           bench=bench, preset=args.preset)
     compiled = cfg.get('compile_ddp', False)
     if compiled:
         os.environ.setdefault('TORCHINDUCTOR_COMPILE_THREADS', '2')
