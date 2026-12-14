@@ -29,6 +29,13 @@ See [DDP performance](DDP_PERFORMANCE.md) for two-worker C4 presets.
 hosts. Use `make ddp-matched` for the original matched comparison.
 `make ddp-bench` runs one eight-step trial of the selected settings.
 
+For **DiLoCo, SDP and combined** on two RTX 5090s, see the
+[C4 performance measurements and commands](reports/methods_5090/README.md).
+Use `make diloco-fast`, `make sdp-fast` or `make c50-fast` with a prepared
+study. These opt-in targets preserve the plan's update count, effective batch,
+block assignment and synchronization interval. Their output directories
+are separate from the matched commands below.
+
 On the GPU server, run the [Makefile](../Makefile) from the repository root.
 It uses the existing screening plans and prepared C4 cache. For a new host,
 follow [C4 preparation](FULL_C4.md) first.
@@ -149,7 +156,9 @@ are short execution checks with different step counts across methods.
 | `device.py`, `utils.py` | Precision/device setup and canonical source/artifact identity |
 
 The coordinator handles metadata only. Numerical reductions run among parameter
-holders. Only the evaluator builds the full union model for subnetwork arms.
+holders. Subnetwork training and optimizer state stay on the assigned workers.
+The matched evaluator assembles the full union in a separate process. Fast
+monitoring assembles temporary read-only evaluation models on the paused ranks.
 
 ## Experiment rules
 
@@ -232,11 +241,18 @@ or a single worker. Provide one device entry per configured worker.
 CPU device settings remain available for opted-in correctness fixtures, using
 the same implementation. Do not assign multiple NCCL ranks to one GPU.
 
-Evaluation uses a separate process on `evaluation_device`, defaulting to worker
+Matched evaluation uses a separate process on `evaluation_device`, defaulting to worker
 0's device. Workers pause at the released boundary. Evaluation does not join
 NCCL groups; snapshots use measured socket frames. Budget VRAM for the temporary
 full model in addition to any resident worker state and process contexts. Peaks
 are reported per process; their sum is not a measured joint physical peak.
+
+The fast targets split the monitor prefix across both devices. DiLoCo uses
+released replicas. For SDP and combined, NCCL broadcasts the private blocks
+into temporary full models. The report includes these operands in NCCL totals
+and breaks them out in `nccl_monitor_operand_bytes` and `nccl_monitor_calls`.
+The separate evaluator still handles other splits. The training path uses
+compiled features and fused cross-entropy for each worker's own model.
 
 ### CPU and GPU synchronization
 
