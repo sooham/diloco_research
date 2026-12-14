@@ -197,12 +197,17 @@ def _write_split(destination, cfg, selection, revision, tokenizer=None):
     return result
 
 
-def prepare(root, dataset=None, *, resume=False, min_free_bytes=10 * 2**30, tokenizer_threads=None):
+def prepare(root, dataset=None, *, resume=False, min_free_bytes=10 * 2**30, tokenizer_threads=None,
+            shard_workers=1):
     cfg = dataset_config(dataset)
+    if type(shard_workers) is not int or shard_workers < 1:
+        raise ValueError('shard_workers must be a positive integer')
     if cfg.get('cache_layout') == 'sharded':
         from .sharded_corpus import prepare_sharded
         return prepare_sharded(root, cfg, resume=resume, min_free_bytes=min_free_bytes,
-                               tokenizer_threads=tokenizer_threads)
+                               tokenizer_threads=tokenizer_threads, shard_workers=shard_workers)
+    if shard_workers != 1:
+        raise ValueError('shard_workers requires cache_layout=sharded')
     if tokenizer_threads is not None:
         raise ValueError('--tokenizer-threads requires cache_layout=sharded')
     if resume:

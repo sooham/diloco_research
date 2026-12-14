@@ -43,6 +43,56 @@ def sentencepiece_recipe(root):
 
 
 class ShardedData(unittest.TestCase):
+    def test_parallel_shards_match_serial_including_empty_boundaries(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg = {**recipe(root), 'cache_layout': 'sharded'}
+            files = []
+            for i, text in enumerate(('', 'café\n', '', 'two\nthree\n', 'four\n', '五\n', 'last\n')):
+                path = root / f'train{i}.txt'
+                path.write_text(text)
+                files.append(str(path))
+            cfg['splits']['train']['files'] = files
+            baseline, _ = corpus.prepare(root / 'serial', cfg, min_free_bytes=0)
+            parallel, _ = corpus.prepare(root / 'parallel', cfg, min_free_bytes=0, shard_workers=2)
+            self.assertEqual(baseline, parallel)
+            self.assertEqual(corpus.validate_data(root / 'parallel', cfg), baseline)
+            for path in (root / 'serial').glob('.train-*.json'):
+                self.assertEqual(path.read_bytes(), (root / 'parallel' / path.name).read_bytes())
+            cfg['splits']['train'].update(offset=1, max_documents=3)
+            with patch('osp_gpu.sharded_corpus._parallel_train', side_effect=AssertionError):
+                limited, _ = corpus.prepare(root / 'limited', cfg, min_free_bytes=0, shard_workers=2)
+            self.assertEqual(limited['splits']['train']['rows'], 3)
+
+    @unittest.skipUnless(importlib.util.find_spec('sentencepiece'), 'optional SentencePiece is not installed')
+    def test_parallel_tokenizer_resumes_serial_receipts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg, artifact, _ = sentencepiece_recipe(root)
+            cfg['cache_layout'] = 'sharded'
+            for index in range(3, 8):
+                path = root / f'{index}.txt'
+                path.write_text('one\ntwo café\n' * index)
+                cfg['splits']['train']['files'].append(str(path))
+            cache = root / 'resume'
+            original = corpus._documents
+            def interrupt(options, path, revision):
+                if path.endswith('/1.txt'):
+                    raise OSError('interrupted')
+                yield from original(options, path, revision)
+            with patch('osp_gpu.tokenization.urllib.request.urlopen', return_value=io.BytesIO(artifact.read_bytes())), \
+                 patch('osp_gpu.corpus._documents', side_effect=interrupt), self.assertRaises(OSError):
+                corpus.prepare(cache, cfg, min_free_bytes=0)
+            first = cache / 'train-00000.bin'
+            mtime = first.stat().st_mtime_ns
+            resumed, _ = corpus.prepare(cache, cfg, resume=True, min_free_bytes=0,
+                                        tokenizer_threads=2, shard_workers=2)
+            self.assertEqual(first.stat().st_mtime_ns, mtime)
+            with patch('osp_gpu.tokenization.urllib.request.urlopen', return_value=io.BytesIO(artifact.read_bytes())):
+                serial, _ = corpus.prepare(root / 'serial', cfg, min_free_bytes=0, tokenizer_threads=1)
+            self.assertEqual(resumed, serial)
+            self.assertEqual(corpus.validate_data(cache, cfg), serial)
+
     def test_native_threads_preserve_order_and_bound_batches(self):
         cfg = {'tokenizer': {'vocab_size': 100000, 'add_eos': False}}
         tokenizer = Mock()
@@ -63,6 +113,8 @@ class ShardedData(unittest.TestCase):
             root = Path(folder)
             cfg = {**recipe(root), 'cache_layout': 'sharded'}
             for count in (0, -1, 1.5, True):
+                with self.assertRaisesRegex(ValueError, 'positive integer'):
+                    corpus.prepare(root / 'cache', cfg, shard_workers=count)
                 with self.assertRaisesRegex(ValueError, 'positive integer'):
                     corpus.prepare(root / 'cache', cfg, tokenizer_threads=count)
             with self.assertRaisesRegex(ValueError, 'SentencePiece'):

@@ -57,19 +57,20 @@ fi
         text = self.make('-n', 'download-c4')
         self.assertIn('requirements.blackwell.lock', text)
         self.assertIn(f'"{self.workspace}/osp-env/bin/python" -m osp_gpu.scripts.prepare_full_c4', text)
-        self.assertIn(f'--data-root "{self.workspace}/osp-data/c4-full" --tokenizer-threads "12"', text)
-        custom = self.make('-n', 'download-c4', 'C4_ROOT=/data/c4', 'TOKENIZER_THREADS=8')
-        self.assertIn('--data-root "/data/c4" --tokenizer-threads "8"', custom)
+        self.assertIn(f'--data-root "{self.workspace}/osp-data/c4-full" --tokenizer-threads "4" --shard-workers "auto"', text)
+        custom = self.make('-n', 'download-c4', 'C4_ROOT=/data/c4', 'TOKENIZER_THREADS=8', 'SHARD_WORKERS=3')
+        self.assertIn('--data-root "/data/c4" --tokenizer-threads "8" --shard-workers "3"', custom)
         self.assertFalse(list(self.workspace.iterdir()))
 
     def test_full_c4_uses_uncapped_resumable_comparison_cache(self):
         from osp_gpu.scripts import prepare_full_c4
         manifest = {'splits': {'train': {'tokens': 123}}}
         with patch.object(prepare_full_c4, 'prepare', return_value=(manifest, 1.0)) as prepare:
-            prepare_full_c4.main(['--data-root', str(self.workspace), '--tokenizer-threads', '8'])
+            prepare_full_c4.main(['--data-root', str(self.workspace), '--tokenizer-threads', '8',
+                                  '--shard-workers', '3'])
         (root, dataset), options = prepare.call_args
         self.assertEqual(root, self.workspace)
-        self.assertEqual(options, {'resume': True, 'tokenizer_threads': 8})
+        self.assertEqual(options, {'resume': True, 'tokenizer_threads': 8, 'shard_workers': 3})
         self.assertEqual(dataset['cache_layout'], 'sharded')
         train = dataset['splits']['train']
         self.assertEqual(train['files'], [f'en/c4-train.{i:05d}-of-01024.json.gz' for i in range(1024)])

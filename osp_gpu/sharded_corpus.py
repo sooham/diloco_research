@@ -4,8 +4,9 @@ Only manifest.json makes a corpus trainable. Small per-shard receipts let an
 explicit prepare-data --resume-data invocation reuse completed work after an
 interruption. The unfinished shard is rebuilt; no second full corpus is copied.
 """
-from contextlib import contextmanager
+from contextlib import contextmanager, ExitStack
 from hashlib import sha256
+from http.client import IncompleteRead
 from itertools import chain
 import json
 import os
@@ -13,6 +14,7 @@ from pathlib import Path
 import shutil
 import sys
 import time
+from urllib.error import HTTPError, URLError
 
 from .tokenization import load_tokenizer, storage_dtype
 from .utils import canonical, file_hash, write
@@ -117,7 +119,50 @@ def _part(root, name, cfg, selection, source, revision, before, tokenizer, minim
     return {'before': before, 'after': after, 'part': info, 'done': done}
 
 
-def prepare_sharded(root, cfg, *, resume=False, min_free_bytes=10 * 2**30, tokenizer_threads=None):
+def _train_part(root, cfg, index, revision, prefix, minimum, threads):
+    """Pack an uncapped training shard after a nonempty prefix, in a CPU process."""
+    selection = cfg['splits']['train']
+    name = f'train-{index:05d}.bin'
+    tokenizer = None
+    if 'tokenizer' in cfg:
+        import sentencepiece as spm
+        tokenizer = spm.SentencePieceProcessor(model_file=str(root / 'tokenizer.model'))
+    for attempt in range(5):
+        try:
+            return _part(root, name, cfg, selection, selection['files'][index], revision,
+                         prefix, tokenizer, minimum, threads)['part']
+        except (URLError, ConnectionError, TimeoutError, IncompleteRead, EOFError) as exc:
+            if (cfg['source'] != 'huggingface' or attempt == 4 or
+                    (isinstance(exc, HTTPError) and exc.code < 500 and exc.code not in (408, 429))):
+                raise
+            delay = 5 * 2**attempt
+            print(f'{name} interrupted ({type(exc).__name__}), retrying in {delay}s',
+                  file=sys.stderr, flush=True)
+            time.sleep(delay)
+
+
+def _parallel_train(root, cfg, start, revision, prefix, minimum, threads, workers):
+    """Bound work ahead of the ordered receipt writer, even if an early file stalls."""
+    from concurrent.futures import ProcessPoolExecutor
+    import multiprocessing
+
+    count = len(cfg['splits']['train']['files'])
+    pending = {}
+    with ProcessPoolExecutor(max_workers=min(workers, count - start),
+                             mp_context=multiprocessing.get_context('spawn')) as pool:
+        for index in range(start, count):
+            if (root / f'.train-{index:05d}.bin.json').exists():
+                continue
+            pending[index] = pool.submit(_train_part, root, cfg, index, revision,
+                                         prefix, minimum, threads)
+            if len(pending) >= 2 * workers:
+                yield pending.pop(next(iter(pending))).result()
+        for future in pending.values():
+            yield future.result()
+
+
+def prepare_sharded(root, cfg, *, resume=False, min_free_bytes=10 * 2**30, tokenizer_threads=None,
+                    shard_workers=1):
     from .corpus import _hub_revision, validate_data
     if type(min_free_bytes) is not int or min_free_bytes < 0:
         raise ValueError('min_free_bytes must be a nonnegative integer')
@@ -129,7 +174,7 @@ def prepare_sharded(root, cfg, *, resume=False, min_free_bytes=10 * 2**30, token
             raise ValueError('--tokenizer-threads requires a SentencePiece tokenizer')
     started, root = time.monotonic(), Path(root).expanduser().resolve()
     root.mkdir(parents=True, exist_ok=True)
-    with preparation_lock(root):
+    with preparation_lock(root), ExitStack() as resources:
         if (root / 'manifest.json').exists():
             return validate_data(root, cfg), time.monotonic() - started
         state_path = root / '.preparation.json'
@@ -175,6 +220,9 @@ def prepare_sharded(root, cfg, *, resume=False, min_free_bytes=10 * 2**30, token
         for split, selection in cfg['splits'].items():
             totals = {'source_rows': 0, 'rows': 0, 'tokens': 0, 'source_utf8_bytes': 0}
             parts = []
+            parallel = (split == 'train' and shard_workers > 1 and selection['offset'] == 0
+                        and selection['max_documents'] is None and selection['max_bytes'] is None)
+            jobs = None
             for index, source in enumerate(selection['files']):
                 name = f'{split}-{index:05d}.bin'
                 receipt_path = root / ('.' + name + '.json')
@@ -188,10 +236,30 @@ def prepare_sharded(root, cfg, *, resume=False, min_free_bytes=10 * 2**30, token
                             or (root / name).stat().st_size != info['bytes'] or file_hash(root / name) != info['sha256']):
                         raise ValueError('committed shard changed; refusing to reuse it')
                 else:
-                    receipt = _part(root, name, cfg, selection, source, state['resolved_revision'],
-                                    totals, tokenizer, min_free_bytes, tokenizer_threads)
+                    # Earlier nonempty rows guarantee the same separator at every
+                    # later boundary. Only the parent commits cumulative counts.
+                    if parallel and totals['rows']:
+                        if jobs is None:
+                            jobs = _parallel_train(root, cfg, index, state['resolved_revision'], totals,
+                                                   min_free_bytes, tokenizer_threads, shard_workers)
+                            resources.callback(jobs.close)
+                        info = next(jobs)
+                        if info['path'] != name:
+                            raise ValueError('unexpected parallel shard order')
+                        after = dict(totals)
+                        for key in ('rows', 'tokens', 'source_utf8_bytes'):
+                            after[key] += info[key]
+                        after['source_rows'] += info['rows']
+                        receipt = dict(before=totals, after=after, part=info, done=False)
+                    else:
+                        receipt = _part(root, name, cfg, selection, source, state['resolved_revision'],
+                                        totals, tokenizer, min_free_bytes, tokenizer_threads)
                     receipt['binding'] = binding
                     write(receipt_path, {**receipt, 'hash': sha256(canonical(receipt)).hexdigest()})
+                    if parallel:
+                        print(f"Committed train shard {index+1}/{len(selection['files'])} "
+                              f"({receipt['after']['tokens']:,} tokens, {time.monotonic()-started:.1f}s)",
+                              file=sys.stderr, flush=True)
                 totals = receipt['after']
                 parts.append(receipt['part'])
                 if receipt['done']:

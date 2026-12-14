@@ -14,14 +14,15 @@ PYTHON ?= $(if $(wildcard $(OSP_PYTHON)),$(OSP_PYTHON),python3)
 UV ?= uv
 BASE_PYTHON ?= $(if $(wildcard /venv/main/bin/python),/venv/main/bin/python,3.12)
 C4_ROOT ?= $(WORKSPACE)/osp-data/c4-full
-TOKENIZER_THREADS ?= 12
+TOKENIZER_THREADS ?= 4
+SHARD_WORKERS ?= auto
 
 help:
 	@printf '%s\n' \
 	  'Study: $(STUDY)    Workspace: $(WORKSPACE)' \
 	  'make venv            Create or repair the Python 3.12 Blackwell environment' \
 	  'make download-c4     Set up the environment and download or resume full English C4' \
-	  'C4 options           C4_ROOT, TOKENIZER_THREADS' \
+	  'C4 options           C4_ROOT, SHARD_WORKERS, TOKENIZER_THREADS (per worker)' \
 	  'make ddp             Tuned DDP for C4 (also make ddp-fast)' \
 	  'make ddp-matched     Original matched DDP baseline (r.json)' \
 	  'make ddp-bench       Eight DDP steps, including initial and final evaluation' \
@@ -56,7 +57,7 @@ venv:
 
 download-c4: venv
 	"$(OSP_PYTHON)" -m osp_gpu.scripts.prepare_full_c4 \
-	  --data-root "$(C4_ROOT)" --tokenizer-threads "$(TOKENIZER_THREADS)"
+	  --data-root "$(C4_ROOT)" --tokenizer-threads "$(TOKENIZER_THREADS)" --shard-workers "$(SHARD_WORKERS)"
 
 # Keep DDP overrides out of the matched plans and all other recipes.
 # The GPU host can keep a separate optimized checkout for checkpoint compatibility.

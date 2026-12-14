@@ -37,9 +37,17 @@ for monitor, tune and holdout into a tokenized cache at
 `/workspace/osp-data/c4-full`. The same cache works for all model sizes.
 Allow space for the cache and checkpoints. Rerun the target after interruption
 to verify and reuse completed shards. A finished cache has a `manifest.json`.
-Override the location or CPU thread count with
-`make download-c4 C4_ROOT=/path/to/c4-full TOKENIZER_THREADS=8`. Use the same
-path for `--data-root` when generating full plans.
+The default `SHARD_WORKERS=auto` uses up to 16 CPU processes based on CPU
+affinity, with four SentencePiece threads per worker. After the first nonempty
+training shard, workers stream and tokenize whole training shards concurrently.
+The parent commits receipts in source order and logs cumulative progress. Capped
+splits and document offsets keep the serial reader. A restart rechecks the
+completed prefix and rebuilds any work without a committed receipt.
+
+Use `make download-c4 SHARD_WORKERS=8 TOKENIZER_THREADS=4` to set explicit
+limits or `SHARD_WORKERS=1` for serial processing. Worker counts can change
+on resume. To relocate the cache, set `C4_ROOT=/path/to/c4-full` and use
+that path for `--data-root` when generating full plans.
 
 ## Balanced SDP and combined assignments
 
