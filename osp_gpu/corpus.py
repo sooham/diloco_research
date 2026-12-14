@@ -197,11 +197,14 @@ def _write_split(destination, cfg, selection, revision, tokenizer=None):
     return result
 
 
-def prepare(root, dataset=None, *, resume=False, min_free_bytes=10 * 2**30):
+def prepare(root, dataset=None, *, resume=False, min_free_bytes=10 * 2**30, tokenizer_threads=None):
     cfg = dataset_config(dataset)
     if cfg.get('cache_layout') == 'sharded':
         from .sharded_corpus import prepare_sharded
-        return prepare_sharded(root, cfg, resume=resume, min_free_bytes=min_free_bytes)
+        return prepare_sharded(root, cfg, resume=resume, min_free_bytes=min_free_bytes,
+                               tokenizer_threads=tokenizer_threads)
+    if tokenizer_threads is not None:
+        raise ValueError('--tokenizer-threads requires cache_layout=sharded')
     if resume:
         raise ValueError('--resume-data requires cache_layout=sharded')
     if cfg['source'] == 'wikitext':

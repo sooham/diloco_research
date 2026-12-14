@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
 import torch
@@ -15,6 +15,7 @@ import torch
 from osp_gpu import corpus
 from osp_gpu.data import Stream
 from osp_gpu.data_verification import verify_data
+from osp_gpu.sharded_corpus import _pack_documents
 from osp_gpu.token_stream import ShardedSegments
 from osp_gpu.utils import file_hash
 
@@ -28,7 +29,46 @@ def recipe(root):
         'monitor': {'files': [str(root / '2.txt')]}}}
 
 
+def sentencepiece_recipe(root):
+    import sentencepiece as spm
+    cfg = recipe(root)
+    spm.SentencePieceTrainer.train(input=','.join(str(root / f'{i}.txt') for i in range(3)),
+        model_prefix=str(root / 'sp'), vocab_size=40, hard_vocab_limit=False,
+        minloglevel=2, num_threads=1, shuffle_input_sentence=False)
+    artifact = root / 'sp.model'
+    tokenizer = spm.SentencePieceProcessor(model_file=str(artifact))
+    cfg['tokenizer'] = {'type': 'sentencepiece', 'url': 'https://example.invalid/sp.model',
+        'sha256': file_hash(artifact), 'vocab_size': tokenizer.get_piece_size(), 'add_eos': True}
+    return cfg, artifact, tokenizer
+
+
 class ShardedData(unittest.TestCase):
+    def test_native_threads_preserve_order_and_bound_batches(self):
+        cfg = {'tokenizer': {'vocab_size': 100000, 'add_eos': False}}
+        tokenizer = Mock()
+        tokenizer.encode.side_effect = lambda batch, **kw: [[70000 + int(s)] for s in batch]
+        docs = [b'0', b'1', b'2', b'3333', b'4', b'5', b'6', b'7']
+        with patch('osp_gpu.sharded_corpus.TOKENIZER_BATCH_DOCS', 3), \
+             patch('osp_gpu.sharded_corpus.TOKENIZER_BATCH_BYTES', 3):
+            parts = list(_pack_documents(docs, tokenizer, cfg, 2))
+        self.assertEqual([n for _, n in parts], [3, 1, 3, 1])
+        ids = np.frombuffer(b''.join(data for data, _ in parts), dtype='<u4')
+        self.assertEqual(ids.tolist(), [70000 + int(s) for s in docs])
+        calls = tokenizer.encode.call_args_list
+        self.assertEqual([c.kwargs['num_threads'] for c in calls], [2, 1, 2, 1])
+        self.assertTrue(all(not c.kwargs['add_eos'] for c in calls))
+
+    def test_thread_option_validation_precedes_any_writes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            cfg = {**recipe(root), 'cache_layout': 'sharded'}
+            for count in (0, -1, 1.5, True):
+                with self.assertRaisesRegex(ValueError, 'positive integer'):
+                    corpus.prepare(root / 'cache', cfg, tokenizer_threads=count)
+            with self.assertRaisesRegex(ValueError, 'SentencePiece'):
+                corpus.prepare(root / 'cache', cfg, tokenizer_threads=2)
+            self.assertFalse((root / 'cache').exists())
+
     def test_identical_ids_across_layouts_limits_and_contexts(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
@@ -124,17 +164,9 @@ class ShardedData(unittest.TestCase):
 
     @unittest.skipUnless(importlib.util.find_spec('sentencepiece'), 'optional SentencePiece is not installed')
     def test_sentencepiece_shards_match_flat_ids_and_eos(self):
-        import sentencepiece as spm
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            cfg = recipe(root)
-            spm.SentencePieceTrainer.train(input=','.join(str(root / f'{i}.txt') for i in range(3)),
-                model_prefix=str(root / 'sp'), vocab_size=40, hard_vocab_limit=False,
-                minloglevel=2, num_threads=1, shuffle_input_sentence=False)
-            artifact = root / 'sp.model'
-            tokenizer = spm.SentencePieceProcessor(model_file=str(artifact))
-            cfg['tokenizer'] = {'type': 'sentencepiece', 'url': 'https://example.invalid/sp.model',
-                'sha256': file_hash(artifact), 'vocab_size': tokenizer.get_piece_size(), 'add_eos': True}
+            cfg, artifact, tokenizer = sentencepiece_recipe(root)
             outputs = []
             for layout in ('flat', 'sharded'):
                 options = {**cfg, 'cache_layout': layout}
@@ -146,6 +178,37 @@ class ShardedData(unittest.TestCase):
                     outputs.append(b''.join((root / layout / p['path']).read_bytes() for p in manifest['splits']['train']['files']))
             self.assertEqual(outputs[0], outputs[1])
             self.assertEqual(int((np.frombuffer(outputs[1], dtype='<u2') == tokenizer.eos_id()).sum()), 6)
+
+    @unittest.skipUnless(importlib.util.find_spec('sentencepiece'), 'optional SentencePiece is not installed')
+    def test_sentencepiece_resume_can_change_thread_count(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            options, artifact, tokenizer = sentencepiece_recipe(root)
+            options['cache_layout'] = 'sharded'
+            # A partial UTF-8 code point at the byte cap and a separator across
+            # the shard boundary must produce the same IDs at any thread count.
+            (root / '1.txt').write_text('three\nfour café\nunused\n')
+            options['splits']['train'].update(offset=1, max_bytes=len('one|two café|three|four caf'.encode()) + 1)
+            original = corpus._documents
+            def interrupted(config, path, revision):
+                if path.endswith('1.txt'):
+                    raise OSError('interrupted')
+                yield from original(config, path, revision)
+            cache = root / 'resumed'
+            with patch('osp_gpu.tokenization.urllib.request.urlopen', return_value=io.BytesIO(artifact.read_bytes())), \
+                 patch('osp_gpu.corpus._documents', side_effect=interrupted), self.assertRaises(OSError):
+                corpus.prepare(cache, options, min_free_bytes=0, tokenizer_threads=1)
+            resumed, _ = corpus.prepare(cache, options, min_free_bytes=0, resume=True, tokenizer_threads=4)
+            with patch('osp_gpu.tokenization.urllib.request.urlopen', return_value=io.BytesIO(artifact.read_bytes())):
+                serial, _ = corpus.prepare(root / 'serial', options, min_free_bytes=0, tokenizer_threads=1)
+            self.assertEqual(resumed, serial)
+            train = resumed['splits']['train']
+            self.assertTrue(train['last_document_truncated'])
+            expected = []
+            for text in ('one', '|two café', '|three', '|four caf'):
+                expected.extend(tokenizer.encode(text) + [tokenizer.eos_id()])
+            packed = b''.join((cache / p['path']).read_bytes() for p in train['files'])
+            self.assertEqual(packed, np.asarray(expected, dtype='<u2').tobytes())
 
     def test_one_hash_pass_and_changed_file_detection(self):
         with tempfile.TemporaryDirectory() as folder:

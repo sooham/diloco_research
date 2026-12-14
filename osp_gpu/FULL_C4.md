@@ -43,7 +43,7 @@ prepare the corpus once. Then launch only the desired arm. This example starts
 DiLoCo + SDP.
 
 ```sh
-python -m osp_gpu prepare-data --config "$plan/c50.json"
+python -m osp_gpu prepare-data --config "$plan/c50.json" --tokenizer-threads 12
 python -m osp_gpu run --config "$plan/c50.json" \
   --output /workspace/osp-runs/full-c4-60m-seed7/c50
 ```
@@ -172,6 +172,30 @@ It does not retain a second complete copy of the raw corpus. Each completed
 source gets a content hash and receipt. Only the final `manifest.json` makes
 the entire cache usable for training. Source revision, tokenizer hash, file
 order, limits, and counts are recorded.
+
+### Parallel SentencePiece tokenization
+
+Sharded SentencePiece preparation automatically uses up to 12 available CPU
+threads. To set the limit explicitly for a DDP plan, run the following from
+the repository root after generating the plan.
+
+```sh
+/workspace/osp-env/bin/python -m osp_gpu prepare-data \
+  --config /workspace/osp-plans/full-c4-60m-seed7/r.json \
+  --tokenizer-threads 12
+```
+
+Use `--tokenizer-threads 1` for serial encoding. The thread limit appears
+on stderr when preparing new data. A complete, matching cache is reused.
+You can change the thread count with `--resume-data` without changing the
+cache identity or invalidating completed shards.
+
+SentencePiece encodes up to 1,024 documents or 4 MiB of selected UTF-8 text
+at a time. A larger document runs alone. Results are written in source
+order with the configured separator, EOS policy and selection limits.
+This affects CPU preparation only. Both model sizes can read the same cache.
+
+### Resuming an interrupted preparation
 
 If preparation is interrupted, keep its directory and resume using the same
 configuration. For the full-data example above, use the first command. The

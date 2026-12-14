@@ -20,8 +20,12 @@ def main():
     parser.add_argument('--tensorboard-dir', type=Path, metavar='ROOT',
                         help='event root for --tensorboard, above experiment and method')
     parser.add_argument('--resume-data', action='store_true', help='reuse verified completed shards of an interrupted preparation')
+    parser.add_argument('--tokenizer-threads', type=int, metavar='N',
+                        help='CPU threads for sharded SentencePiece preparation (default up to 12, 1 for serial)')
     parser.add_argument('--min-free-bytes', type=int, default=10 * 2**30, help='free disk reserve during sharded preparation')
     args = parser.parse_args()
+    if args.tokenizer_threads is not None and (args.command != 'prepare-data' or args.tokenizer_threads < 1):
+        parser.error('--tokenizer-threads requires prepare-data and a positive integer')
     if args.experiment_dir is not None and (args.command != 'run' or args.resume):
         parser.error('--experiment-dir is for fresh runs only. Resume with --output and the exact run directory')
     if args.tensorboard_dir is not None and not args.tensorboard:
@@ -59,7 +63,8 @@ def main():
             root = args.data_root
         if not root:
             parser.error('prepare-data requires --config or --data-root')
-        manifest, seconds = prepare(root, dataset, resume=args.resume_data, min_free_bytes=args.min_free_bytes)
+        manifest, seconds = prepare(root, dataset, resume=args.resume_data, min_free_bytes=args.min_free_bytes,
+                                    tokenizer_threads=args.tokenizer_threads)
         print(json.dumps({'manifest': manifest, 'seconds': seconds}, indent=2))
     elif args.command == '_child':
         if not args.output:
