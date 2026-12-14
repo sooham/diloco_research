@@ -1,17 +1,27 @@
-# Run from the repository root on the GPU host. Plans and data must already exist.
+# Run from the repository root on the GPU host. Training requires plans and data.
 .DEFAULT_GOAL := help
 .NOTPARALLEL:
+.PHONY: venv download-c4
 .PHONY: help ddp ddp-bench ddp-fast ddp-matched diloco sdp c50 clean clean-preview clean-tensorboard clean-logs
 .PHONY: clean-all clean-all-preview
 .PHONY: diloco-fast sdp-fast c50-fast diloco-bench sdp-bench c50-bench
 
 WORKSPACE ?= /workspace
 STUDY ?= screening-60m-seed7
-PYTHON ?= $(if $(wildcard $(WORKSPACE)/osp-env/bin/python),$(WORKSPACE)/osp-env/bin/python,python3)
+OSP_ENV := $(WORKSPACE)/osp-env
+OSP_PYTHON := $(OSP_ENV)/bin/python
+PYTHON ?= $(if $(wildcard $(OSP_PYTHON)),$(OSP_PYTHON),python3)
+UV ?= uv
+BASE_PYTHON ?= $(if $(wildcard /venv/main/bin/python),/venv/main/bin/python,3.12)
+C4_ROOT ?= $(WORKSPACE)/osp-data/c4-full
+TOKENIZER_THREADS ?= 12
 
 help:
 	@printf '%s\n' \
 	  'Study: $(STUDY)    Workspace: $(WORKSPACE)' \
+	  'make venv            Create or repair the Python 3.12 Blackwell environment' \
+	  'make download-c4     Set up the environment and download or resume full English C4' \
+	  'C4 options           C4_ROOT, TOKENIZER_THREADS' \
 	  'make ddp             Tuned DDP for C4 (also make ddp-fast)' \
 	  'make ddp-matched     Original matched DDP baseline (r.json)' \
 	  'make ddp-bench       Eight DDP steps, including initial and final evaluation' \
@@ -30,6 +40,23 @@ help:
 	  'make clean-all-preview  List run and TensorBoard folders across ALL studies' \
 	  'make clean-all       Archive ALL studies, checkpoints and TensorBoard comparisons' \
 	  'Use STUDY=<plan-directory-name> to switch studies. Preview a launch with make -n ddp.'
+
+# An existing uv environment may still be empty. Never recreate it in place.
+# Allow pinned versions missing from the CUDA index to resolve from PyPI.
+venv:
+	@if [ ! -e "$(OSP_ENV)" ] && [ ! -L "$(OSP_ENV)" ]; then \
+	  "$(UV)" venv --python "$(BASE_PYTHON)" "$(OSP_ENV)"; \
+	elif [ ! -f "$(OSP_ENV)/pyvenv.cfg" ] || [ ! -x "$(OSP_PYTHON)" ]; then \
+	  echo "Invalid environment at $(OSP_ENV). Refusing to overwrite it." >&2; exit 1; \
+	fi
+	@"$(OSP_PYTHON)" -c 'import sys; sys.exit(0 if sys.prefix != sys.base_prefix and sys.version_info[:2] == (3, 12) else "Expected a Python 3.12 virtual environment")'
+	"$(UV)" pip install --python "$(OSP_PYTHON)" --index-strategy unsafe-first-match -r osp_gpu/requirements.blackwell.lock
+	"$(UV)" pip check --python "$(OSP_PYTHON)"
+	@"$(OSP_PYTHON)" -c 'import torch, numpy, sentencepiece; print("PyTorch", torch.__version__)'
+
+download-c4: venv
+	"$(OSP_PYTHON)" -m osp_gpu.scripts.prepare_full_c4 \
+	  --data-root "$(C4_ROOT)" --tokenizer-threads "$(TOKENIZER_THREADS)"
 
 # Keep DDP overrides out of the matched plans and all other recipes.
 # The GPU host can keep a separate optimized checkout for checkpoint compatibility.

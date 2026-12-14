@@ -16,6 +16,31 @@ For an existing plan and prepared cache, see the
 400-step screening study. Preview the full C4 command with
 `make -n diloco STUDY=full-c4-60m-seed7` before choosing the longer run.
 
+## Set up Vast.ai and prepare full C4
+
+Connect with `ssh vastai`. In a persistent shell on the server, run
+
+```sh
+cd /workspace/diloco_research
+make venv
+df -h /workspace
+make download-c4
+```
+
+`make venv` uses `uv` to create `/workspace/osp-env` if absent and install and
+check the pinned Blackwell dependencies even if the environment already exists.
+For subsequent manual Python commands, run `source /workspace/osp-env/bin/activate`.
+
+`make download-c4` includes the environment setup and needs no study plan.
+It streams all 1,024 English training shards and the project's 8 MiB samples
+for monitor, tune and holdout into a tokenized cache at
+`/workspace/osp-data/c4-full`. The same cache works for all model sizes.
+Allow space for the cache and checkpoints. Rerun the target after interruption
+to verify and reuse completed shards. A finished cache has a `manifest.json`.
+Override the location or CPU thread count with
+`make download-c4 C4_ROOT=/path/to/c4-full TOKENIZER_THREADS=8`. Use the same
+path for `--data-root` when generating full plans.
+
 ## Balanced SDP and combined assignments
 
 Generate one matched 150M comparison for four GPUs with two copies of every

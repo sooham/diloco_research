@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +21,61 @@ class MakefileTests(unittest.TestCase):
     def make(self, *args):
         return subprocess.run(['make', f'PYTHON={sys.executable}', f'WORKSPACE={self.workspace}',
                                *args], cwd=ROOT, text=True, capture_output=True, check=True).stdout
+
+    def test_venv_creates_once_and_checks_existing_environment(self):
+        uv = self.workspace / 'uv'
+        uv.write_text("""#!/bin/sh
+set -eu
+echo "$*" >> "$0.log"
+if [ "$1" = venv ]; then
+    mkdir -p "$4/bin"
+    touch "$4/pyvenv.cfg"
+    printf '#!/bin/sh\\nexit 0\\n' > "$4/bin/python"
+    chmod +x "$4/bin/python"
+fi
+""")
+        uv.chmod(0o755)
+        for _ in range(2):
+            self.make('venv', f'UV={uv}', 'BASE_PYTHON=/venv/main/bin/python')
+        env = self.workspace / 'osp-env'
+        checks = [f'pip install --python {env}/bin/python --index-strategy unsafe-first-match '
+                  '-r osp_gpu/requirements.blackwell.lock',
+                  f'pip check --python {env}/bin/python']
+        self.assertEqual((self.workspace / 'uv.log').read_text().splitlines(),
+                         [f'venv --python /venv/main/bin/python {env}', *checks, *checks])
+
+    def test_venv_preserves_an_unrecognized_directory(self):
+        env = self.workspace / 'osp-env'
+        env.mkdir()
+        (env / 'keep').touch()
+        with self.assertRaises(subprocess.CalledProcessError) as error:
+            self.make('venv', 'UV=/usr/bin/false')
+        self.assertIn('Refusing to overwrite', error.exception.stderr)
+        self.assertTrue((env / 'keep').exists())
+
+    def test_download_dry_run_uses_project_python_and_workspace(self):
+        text = self.make('-n', 'download-c4')
+        self.assertIn('requirements.blackwell.lock', text)
+        self.assertIn(f'"{self.workspace}/osp-env/bin/python" -m osp_gpu.scripts.prepare_full_c4', text)
+        self.assertIn(f'--data-root "{self.workspace}/osp-data/c4-full" --tokenizer-threads "12"', text)
+        custom = self.make('-n', 'download-c4', 'C4_ROOT=/data/c4', 'TOKENIZER_THREADS=8')
+        self.assertIn('--data-root "/data/c4" --tokenizer-threads "8"', custom)
+        self.assertFalse(list(self.workspace.iterdir()))
+
+    def test_full_c4_uses_uncapped_resumable_comparison_cache(self):
+        from osp_gpu.scripts import prepare_full_c4
+        manifest = {'splits': {'train': {'tokens': 123}}}
+        with patch.object(prepare_full_c4, 'prepare', return_value=(manifest, 1.0)) as prepare:
+            prepare_full_c4.main(['--data-root', str(self.workspace), '--tokenizer-threads', '8'])
+        (root, dataset), options = prepare.call_args
+        self.assertEqual(root, self.workspace)
+        self.assertEqual(options, {'resume': True, 'tokenizer_threads': 8})
+        self.assertEqual(dataset['cache_layout'], 'sharded')
+        train = dataset['splits']['train']
+        self.assertEqual(train['files'], [f'en/c4-train.{i:05d}-of-01024.json.gz' for i in range(1024)])
+        self.assertIsNone(train['max_bytes'])
+        self.assertIsNone(train['max_documents'])
+        self.assertFalse(list(self.workspace.iterdir()))
 
     def test_help_and_launches(self):
         self.assertIn('make clean-preview', self.make())
