@@ -252,11 +252,14 @@ class Logging(unittest.TestCase):
                     self.assertEqual(metrics[f'Training/{scope}_worker_loss_range_50_steps'], 2)
                     self.assertEqual(metrics['Performance/seconds_per_step_50_steps'], 2)
                 point = comparison_metrics(cfg, dict(step=100, split='monitor', loss=3.25, target_count=4,
-                    communication=dict(nccl_collective_operand_bytes=2**30, socket_application_bytes=2**21,
+                    communication=dict(nccl_collective_operand_bytes=2**30, nccl_monitor_operand_bytes=2**28,
+                                       socket_application_bytes=2**21,
                                        by_category={'snapshot_evaluation': 2**20})))
                 self.assertEqual(point['FullModel/monitor_loss'], 3.25)
                 self.assertEqual(point['Budget/sync_rounds'], 100 // h)
                 self.assertEqual(point['Budget/NCCL_operand_GiB'], 1)
+                self.assertEqual(point['Budget/NCCL_training_operand_GiB'], .75)
+                self.assertEqual(point['Budget/NCCL_monitor_operand_GiB'], .25)
                 self.assertEqual(point['Budget/socket_application_MiB'], 2)
                 self.assertEqual(point['Budget/socket_snapshot_subset_MiB'], 1)
                 self.assertEqual(point['Budget/training_targets'], 100 * 2 * cfg['batch_size'] * cfg['model']['block_size'])

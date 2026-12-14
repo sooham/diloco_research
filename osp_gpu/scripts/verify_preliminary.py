@@ -74,14 +74,23 @@ def verify(root, source_revision=None):
             for name, holders in cfg['holders'].items() if len(holders) > 1)
         if arm == 'r':
             operand_bytes += 8 * cfg['num_workers'] * report['steps']  # unique norm scalar
-        if report['communication']['nccl_collective_operand_bytes'] != operand_bytes:
+        monitor_bytes = 0
+        if cfg.get('parallel_monitor'):
+            monitor_bytes = 4 * cfg['num_workers'] * (cfg['P'] - cfg['P_shared']) * len(report['evaluations'])
+        comm = report['communication']
+        if (comm.get('nccl_monitor_operand_bytes', 0) != monitor_bytes
+                or comm.get('nccl_training_operand_bytes', operand_bytes) != operand_bytes
+                or comm['nccl_collective_operand_bytes'] != operand_bytes + monitor_bytes):
             raise ValueError(f'{arm}: collective operand accounting mismatch')
+        snapshots = 0 if cfg.get('parallel_monitor') or cfg.get('ddp_monitor') else len(report['evaluations'])
+        if comm['payload_by_category'].get('snapshot_evaluation', 0) != 4 * cfg['P'] * snapshots:
+            raise ValueError(f'{arm}: snapshot payload accounting mismatch')
         if not all(math.isfinite(e['loss']) and e['target_unit'] == 'token' for e in report['evaluations']):
             raise ValueError(f'{arm}: invalid evaluation')
         reports[arm] = report
         results[arm] = {'steps': report['steps'], 'checkpoint': str(checkpoint),
                         'checkpoint_files_verified': sorted(expected_files),
-                        'collective_operand_bytes_verified': operand_bytes,
+                        'collective_operand_bytes_verified': operand_bytes + monitor_bytes,
                         'training_targets_verified': targets, 'elapsed_seconds': ledger['seconds']}
     common = ('model', 'data_hash', 'seed', 'batch_size', 'microbatch_size', 'optimizer',
               'lr', 'lr_schedule', 'precision', 'attention_backend', 'devices', 'runtime_source',

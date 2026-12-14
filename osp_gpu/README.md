@@ -279,10 +279,10 @@ NCCL groups; snapshots use measured socket frames. Budget VRAM for the temporary
 full model in addition to any resident worker state and process contexts. Peaks
 are reported per process; their sum is not a measured joint physical peak.
 
-The fast targets split the monitor prefix across both devices. DiLoCo uses
-released replicas. For SDP and combined, NCCL broadcasts the private blocks
-into temporary full models. The report includes these operands in NCCL totals
-and breaks them out in `nccl_monitor_operand_bytes` and `nccl_monitor_calls`.
+The fast targets split the monitor prefix across devices. DiLoCo uses released
+replicas. For SDP and combined, NCCL broadcasts every block missing from at least
+one rank into temporary full models. The report separates `nccl_training_operand_bytes`
+and `nccl_monitor_operand_bytes`. Both are included in `nccl_collective_operand_bytes`.
 The separate evaluator still handles other splits. The training path uses
 compiled features and fused cross-entropy for each worker's own model.
 
@@ -457,6 +457,9 @@ numbers of targets per worker. A partial window at a pause, resume or short
 endpoint is omitted. The full-model endpoint remains visible. Use
 `Budget/training_targets` to verify equal data exposure. Compare
 `Budget/NCCL_operand_GiB` separately from `Budget/socket_application_MiB`.
+The NCCL total includes both `Budget/NCCL_training_operand_GiB` and
+`Budget/NCCL_monitor_operand_GiB`. See the [four-worker estimates](CONFIGURATION.md#four-worker-compute-and-communication)
+for the expected training volume per synchronization and FLOPs per step.
 The snapshot subset is already in the socket total. The two measures cannot
 be added to infer physical network traffic. A lower operand count at one
 step does not establish lower communication to equal quality.

@@ -128,6 +128,13 @@ class Comparison(unittest.TestCase):
                     volumes = [sum(4 * prod(plan['shapes'][name]) for name, owners in plan['holders'].items()
                                    if len(owners) > 1 and rank in owners) for rank in range(4)]
                     self.assertEqual(len(set(volumes)), 1)
+                    self.assertEqual(plan['nccl_training_operand_bytes_per_round'],
+                                     sum(volumes) + (32 if arm == 'O' else 0))
+                    self.assertEqual(plan['nccl_monitor_operand_bytes_per_evaluation'], 0)
+                    spec = specs[arm]
+                    parallel = resolve({**spec, 'execution': {**spec['execution'], 'parallel_monitor': True}})[1]
+                    self.assertEqual(parallel['nccl_monitor_operand_bytes_per_evaluation'],
+                                     16 * (plan['P'] - plan['P_shared']))
                     if replicas == 2:
                         self.assertEqual(volumes, [359708160] * 4)
                         self.assertEqual(plan['P_i'], [89927040] * 4)
@@ -220,5 +227,10 @@ class ShardedRun(unittest.TestCase):
             report = json.loads((root / 'run/report.json').read_text())
             self.assertGreaterEqual(report['data_verification_seconds'], 0)
             self.assertEqual([item['split'] for item in report['evaluations']], ['monitor', 'monitor'])
+            cfg = report['config']
+            payload = report['communication']['payload_by_category']
+            self.assertEqual(payload['training_tensor'], cfg['socket_training_payload_bytes_per_round'])
+            self.assertEqual(payload['snapshot_evaluation'], 2 * 4 * cfg['P'])
+            self.assertEqual(report['communication']['nccl_training_operand_bytes'], 0)
             proof = json.loads((root / 'run/data-verification.json').read_text())
             self.assertEqual(proof['receipt']['manifest']['hash'], report['config']['data_hash'])

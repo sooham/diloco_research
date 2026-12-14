@@ -3,6 +3,18 @@ from collections import Counter
 import math
 
 
+def nccl_training_bytes_by_rank(cfg):
+    """FP32 gradients or deltas submitted per round, plus the R/O FP64 norm."""
+    volumes = [0 if cfg['local_updates'] else 8] * cfg['num_workers']
+    for name, holders in cfg['holders'].items():
+        if len(holders) == 1 and cfg['gradient_backend'] != 'ddp':
+            continue
+        size = 4 * math.prod(cfg['shapes'][name])
+        for rank in holders:
+            volumes[rank] += size
+    return volumes
+
+
 def communication(train, inspections):
     stats = [train.endpoint.stats()] + [value['stats'] for value in inspections.values()]
     categories, payload = Counter(), Counter()
@@ -23,6 +35,7 @@ def communication(train, inspections):
         # Included in the NCCL totals above, exposed separately for attribution.
         for key in ('monitor_operand_bytes', 'monitor_calls'):
             result['nccl_' + key] = sum(v.get('collectives', {}).get(key, 0) for v in stats)
+    result['nccl_training_operand_bytes'] = operands - result.get('nccl_monitor_operand_bytes', 0)
     return result
 
 
@@ -38,6 +51,8 @@ def add_communication(left, right):
     for key in ('nccl_monitor_operand_bytes', 'nccl_monitor_calls'):
         if key in left or key in right:
             result[key] = left.get(key, 0) + right.get(key, 0)
+    result['nccl_training_operand_bytes'] = (result['nccl_collective_operand_bytes']
+                                             - result.get('nccl_monitor_operand_bytes', 0))
     return result
 
 

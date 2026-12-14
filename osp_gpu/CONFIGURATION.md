@@ -115,9 +115,9 @@ only six blocks. All other matrices use 0.02. With `standard`, the residual
 projections also use 0.02. Normalization scales start at one and biases at zero.
 
 SwiGLU packs gate and up weights into `fc1` and uses `fc2` for the down projection.
-The hidden width is two thirds of the reference GELU width rounded up to a multiple of 128 for model widths of 512 or more, or 8
-for smaller models. The three matrices then have approximately the parameter
-budget of the two GELU matrices. The FLOP estimate counts these matrix products
+The hidden width is two thirds of the reference GELU width rounded up to a multiple
+of 128 for model widths of 512 or more, or 8 for smaller models. The three matrices
+use about as many parameters as the two GELU matrices. The FLOP estimate counts these matrix products
 and omits elementwise operations such as gating, rotations and normalization.
 
 | Catalog model | SwiGLU hidden width | Packed output width | Full parameters | Per GPU at 4 workers, 50% coverage |
@@ -125,9 +125,9 @@ and omits elementwise operations such as gating, rotations and normalization.
 | 150M | 2,432 | 4,864 | 151,181,184 | 89,927,040 |
 | 400M | 4,096 | 8,192 | 388,929,024 | 219,041,280 |
 
-These are parameter counts for the default architecture and balanced assignment. All LM configurations
-retain pre-norm blocks, causal multi-head attention, tied input/output embeddings
-and zero dropout. Skipped blocks preserve the residual width.
+These counts use the default architecture and balanced assignment. All LM
+configurations retain pre-norm blocks, causal multi-head attention, tied input/output
+embeddings and zero dropout. Skipped blocks preserve the residual width.
 
 The corpus contains byte or SentencePiece IDs and does not contain a context length. A run with
 context `T` views each split as non-overlapping segments of `T+1` IDs, taking
@@ -135,6 +135,51 @@ context `T` views each split as non-overlapping segments of `T+1` IDs, taking
 therefore be reused at contexts 128, 512, 2048, etc. Context changes the number
 of usable segments and the evaluation target count; it does not trigger another
 download. Text may cross document boundaries at the configured separator.
+
+### Four-worker compute and communication
+
+The [comparison generator](comparison.py) uses 512 sequences of 1,024 tokens per
+worker, or 2,097,152 targets per step across four workers. At 50% balanced coverage,
+each worker runs six blocks and each block has two holders. The table sums all
+four workers. Bytes are **training NCCL operands per synchronization**. Multiply
+by the number of completed synchronizations to compare equal step counts.
+
+| Method | Steps per sync | 150M TFLOPs/step | 150M bytes/sync | 400M TFLOPs/step | 400M bytes/sync |
+|---|---:|---:|---:|---:|---:|
+| DDP (R) | 1 | 2,218.688 | 2,418,898,976 | 5,368.394 | 6,222,864,416 |
+| DiLoCo (D50) | 50 | 2,218.687 | 2,418,898,944 | 5,368.391 | 6,222,864,384 |
+| SDP (O) | 1 | 1,289.734 | 1,438,832,672 | 2,993.437 | 3,504,660,512 |
+| Combined (C50) | 50 | 1,289.733 | 1,438,832,640 | 2,993.435 | 3,504,660,480 |
+
+The 150M model rounds the hidden width up to 2,432. At width 896 the three
+SwiGLU matrices use 114,688 more weights per block than the old GELU pair.
+This outweighs the removed parameters in the full model. On a six-block worker
+the removed position table and biases outweigh the extra weights. At width
+1,536 the three matrices match the old pair's total size exactly.
+
+[FLOP estimates](metrics.py) use two operations per multiply-add. For residual
+width `d`, attention width `a`, SwiGLU hidden width `h` and context `T`, each
+active block costs `8da + 6dh + 4Ta` per forward token under dense attention
+accounting. The tied output projection adds `2d × vocab_size` once per token.
+Training uses three times forward plus the existing AdamW and aggregation
+estimates. Reports charge aggregation once per completed round. The table
+amortizes that cost over the interval. Evaluation counts all 12 blocks once
+per target even when workers split the monitor set.
+
+The resolved NCCL plan gives `nccl_training_operand_bytes_per_round`. Each holder
+contributes four bytes per synchronized FP32 parameter even with BF16 compute.
+Single-owner blocks skip training reductions. R and O add one FP64 norm scalar
+per worker. The socket alternative sends a tensor to the reducer and a mean
+back for every additional holder, or eight bytes per parameter per additional
+holder. The plan's `socket_training_payload_bytes_per_round` excludes framing
+and control messages.
+
+Monitoring is separate. The default socket snapshot sends four bytes per
+unique full-model parameter. With `parallel_monitor`, all ranks participate in
+broadcasts for every parameter missing from at least one worker. The plan gives
+`nccl_monitor_operand_bytes_per_evaluation` for this cost. Neither transport
+counter measures physical link traffic. Compare cumulative costs through the
+same full-model quality target when evaluating savings.
 
 ## Worker membership and assignments
 

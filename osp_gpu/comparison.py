@@ -13,6 +13,7 @@ import math
 from pathlib import Path
 
 from .balanced import balanced_block_holders
+from .metrics import nccl_training_bytes_by_rank
 from .run import resolve
 
 
@@ -93,11 +94,7 @@ def specifications(stage, steps, seconds, data_root, *, seed=7, model_scale='60M
         plan = plans[arm]
         if plan['block_holders'] != assignment['block_holders'] or len(set(plan['P_i'])) != 1:
             raise ValueError('resolved subnetwork assignment is inconsistent or unbalanced')
-        # Single-owner tensors skip training collectives. SDP also reduces
-        # one clipping scalar per rank, which is identical across ranks.
-        operands = [sum(math.prod(plan['shapes'][name]) for name, group in plan['holders'].items()
-                        if len(group) > 1 and rank in group) for rank in range(workers)]
-        if len(set(operands)) != 1:
+        if len(set(nccl_training_bytes_by_rank(plan))) != 1:
             raise ValueError('unequal training collective operand counts')
     return results
 

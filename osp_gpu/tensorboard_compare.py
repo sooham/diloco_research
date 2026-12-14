@@ -86,7 +86,11 @@ def comparison_metrics(cfg, value):
         metrics[f'FullModel/{split}_perplexity'] = value['perplexity']
     comm = value.get('communication', {})
     if cfg['transport'] == 'nccl' and 'nccl_collective_operand_bytes' in comm:
-        metrics['Budget/NCCL_operand_GiB'] = comm['nccl_collective_operand_bytes'] / 2**30
+        total = comm['nccl_collective_operand_bytes']
+        monitor = comm.get('nccl_monitor_operand_bytes', 0)
+        metrics['Budget/NCCL_operand_GiB'] = total / 2**30
+        metrics['Budget/NCCL_training_operand_GiB'] = (total - monitor) / 2**30
+        metrics['Budget/NCCL_monitor_operand_GiB'] = monitor / 2**30
     if 'socket_application_bytes' in comm:
         metrics['Budget/socket_application_MiB'] = comm['socket_application_bytes'] / 2**20
     snapshot = comm.get('by_category', {}).get('snapshot_evaluation')

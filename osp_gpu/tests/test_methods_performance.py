@@ -115,7 +115,8 @@ class MethodControls(unittest.TestCase):
         transport = NCCLTransport.__new__(NCCLTransport)
         transport.cfg = {'parallel_monitor': True}
         transport.calls = transport.monitor_calls = transport.operand_bytes = transport.monitor_bytes = 0
-        with patch('osp_gpu.transport.dist.broadcast') as broadcast:
+        with patch('osp_gpu.transport.dist.broadcast') as broadcast, patch('osp_gpu.transport.dist.all_reduce'):
+            transport._sum(torch.zeros(3), None)
             transport.broadcast_monitor(torch.zeros(4), 1)
             broadcast.assert_called_once()
         stats = dict(by_category={}, payload_by_category={})
@@ -124,5 +125,10 @@ class MethodControls(unittest.TestCase):
         worker = dict(stats=dict(stats, collectives=transport.stats()))
         counts = communication(train, {'worker-0': worker, 'worker-1': worker})
         self.assertEqual(counts['nccl_monitor_operand_bytes'], 32)
-        self.assertEqual(counts['nccl_collective_operand_bytes'], 32)
-        self.assertEqual(add_communication(counts, counts)['nccl_monitor_calls'], 4)
+        self.assertEqual(counts['nccl_collective_operand_bytes'], 56)
+        self.assertEqual(counts['nccl_training_operand_bytes'], 24)
+        resumed = add_communication(counts, counts)
+        self.assertEqual(resumed['nccl_monitor_calls'], 4)
+        self.assertEqual(resumed['nccl_training_operand_bytes'], 48)
+        self.assertEqual(resumed['nccl_monitor_operand_bytes'], 64)
+        self.assertEqual(resumed['nccl_collective_operand_bytes'], 112)

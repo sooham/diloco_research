@@ -155,4 +155,7 @@ class PilotCUDA(unittest.TestCase):
                     train.advance()
                     result = train.evaluate('monitor')
                     self.assertTrue(np.isfinite(result['loss']))
-                    train.inspect()
+                    inspection = train.inspect()
+                    operands = sum(inspection[name]['stats']['collectives']['collective_operand_bytes']
+                                   for name in train.cfg['workers'])
+                    self.assertEqual(operands, train.cfg['nccl_training_operand_bytes_per_round'])

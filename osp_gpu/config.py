@@ -2,6 +2,7 @@
 import math
 import re
 from .models import model_config
+from .metrics import nccl_training_bytes_by_rank
 from .ownership import manifest, worker_names
 from .corpus import dataset_config
 from .optim import optimizer_config, lr_schedule_config, outer_optimizer_config
@@ -37,7 +38,7 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
                   compile_ddp=False, fused_ce=False, ddp_monitor=False,
                   compile_local=False, parallel_monitor=False):
-    """Defaults preserve the original architecture and four-worker experiment.
+    """Resolve architecture and experiment settings for a fixed set of workers.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
     can vary. Text corpora use bytes or an explicitly pinned tokenizer; context
@@ -145,6 +146,11 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                 type(v) is not int or v <= 0 for v in compute_schedule.values()):
             raise ValueError('invalid compute schedule')
         compute_schedule = dict(compute_schedule)
+    if transport == 'nccl':
+        volumes = nccl_training_bytes_by_rank({**ownership, **policy, 'gradient_backend': gradient_backend})
+        ownership['nccl_training_operand_bytes_per_round'] = sum(volumes)
+        ownership['nccl_monitor_operand_bytes_per_evaluation'] = (
+            4 * workers * (ownership['P'] - ownership['P_shared']) if parallel_monitor else 0)
     return {'format': 4, 'kind': kind, 'model': architecture, **policy, **ownership,
             'dataset': data_options, 'batch_size': batch_size, 'microbatch_size': microbatch_size,
             'precision': precision, 'attention_backend': attention_backend, 'gradient_backend': gradient_backend,
