@@ -1,6 +1,6 @@
 # Four matched GPU configurations for English C4
 
-The generator builds four configurations for one host with two GPUs. Generating
+The generator builds four configurations for one host with a configurable GPU count. Generating
 a configuration does not download data or launch training. The historical
 [preliminary results](reports/preliminary_c4/README.md) cover only R, D50, and
 C50 on a small prefix. The longer runs below are examples.
@@ -15,6 +15,45 @@ For an existing plan and prepared cache, see the
 [Makefile quick start](README.md#makefile-quick-start). The default is the
 400-step screening study. Preview the full C4 command with
 `make -n diloco STUDY=full-c4-60m-seed7` before choosing the longer run.
+
+## Balanced SDP and combined assignments
+
+Generate one matched 150M comparison for four GPUs with two copies of every
+Transformer block. This command writes JSON files only.
+
+```sh
+python -m osp_gpu.comparison --stage screening --model-scale 150M \
+  --workers 4 --coverage 0.5 --sync-interval 50 --steps 100 --seconds 3600 \
+  --data-root /workspace/osp-data/c4-screening \
+  --output /workspace/osp-plans/screening-150m-4gpu-p50-h50
+```
+
+The generator writes the same explicit `block_holders` to `o.json`, `c50.json`
+and the comparison manifest. It checks that SDP and combined resolve to identical
+tensor owners before writing. Each GPU holds six of twelve blocks, each GPU pair
+shares two, and every consecutive pair of blocks trains together on one GPU.
+The embeddings, tied head and final normalization stay on every GPU. DDP and
+DiLoCo use all twelve blocks on every GPU.
+
+* `--workers` defaults to 2 and assigns consecutive CUDA indices starting at 0.
+  With 512 sequences per worker and 1,024 targets per sequence, four GPUs use
+  2,097,152 targets per step. Check the prepared cache capacity for the chosen step count.
+* `--coverage` defaults to 0.5. Both the copies per block and blocks per GPU
+  must be integers. Four GPUs and twelve blocks support 0.25, 0.5, 0.75 or 1.
+  Every block, including the first and last, uses the same coverage. The only
+  compatibility exception is the three-block 60M model on two GPUs with coverage
+  omitted, which retains the checked-in assignment. Explicit 0.5 fails for that shape.
+* `--sync-interval` defaults to 50. For example, 100 generates `d100.json`
+  and `c100.json` alongside `r.json` and `o.json`. The step count must be a
+  multiple of the interval. All four arms use the same evaluation and checkpoint
+  grid, rounded up to synchronization boundaries. The assignment is independent
+  of the training seed, stage and interval.
+
+The [assignment generator](balanced.py) repeats all possible holder groups when
+they fit. For leftover blocks it keeps replication and workload exact and uses
+local swaps to reduce pairwise imbalance. This heuristic does not guarantee an
+optimal pair distribution. The [two-GPU tuning presets](reports/methods_5090/README.md)
+remain specific to two devices. Use the standard runner for four-GPU plans.
 
 ## Full English C4 on two GPUs
 

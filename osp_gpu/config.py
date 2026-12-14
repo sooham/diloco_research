@@ -71,6 +71,12 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     if assignment is not None and coverage is not None:
         raise ValueError('choose assignment or coverage, not both')
     ownership = manifest(architecture, policy['coverage'], workers, assignment)
+    if assignment is not None and assignment.get('strategy') == 'explicit':
+        # An explicit uniform assignment carries its own coverage. Do not
+        # report the shorthand's default 0.5 for a 1/4 or 3/4 comparison.
+        replication = {len(group) for group in ownership['block_holders']}
+        if len(replication) == 1:
+            policy['coverage'] = replication.pop() / workers
     if policy['family'] in ('R', 'D') and any(len(ranks) != workers for ranks in ownership['block_holders']):
         raise ValueError('R and D require every block on every worker')
     if devices is not None and not isinstance(devices, (list, tuple)):

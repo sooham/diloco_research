@@ -1,12 +1,15 @@
 """Comparison-generation checks and an opt-in tiny supervised data-path test."""
 from hashlib import sha256
+from itertools import combinations
 import json
+from math import prod
 import os
 from pathlib import Path
 import tempfile
 import unittest
 
-from osp_gpu.comparison import specifications, generate
+from osp_gpu.balanced import balanced_block_holders
+from osp_gpu.comparison import specifications, generate, subnetwork_assignment
 from osp_gpu.config import configuration
 from osp_gpu.corpus import prepare
 from osp_gpu.data import validate_capacity
@@ -91,9 +94,75 @@ class Comparison(unittest.TestCase):
             self.assert_matched_arms(specs)
             self.assertEqual(specs['R']['model']['n_layer'], 12)
             holders = specs['C50']['experiment']['assignment']['block_holders']
-            self.assertEqual([sum(rank in h for h in holders) for rank in (0, 1)], [7, 7])
-            self.assertEqual(holders[0], [0, 1])
-            self.assertEqual(holders[-1], [0, 1])
+            self.assertEqual([sum(rank in h for h in holders) for rank in (0, 1)], [6, 6])
+            self.assertTrue(all(len(h) == 1 for h in holders))
+
+    def test_four_gpu_comparison_has_identical_uniform_masks_and_costs(self):
+        for replicas in (1, 2, 3, 4):
+            with self.subTest(replicas=replicas):
+                specs = specifications('screening', 400, 3600, '/no/data', model_scale='150M',
+                                       workers=4, coverage=replicas / 4)
+                plans = {arm: resolve(spec)[1] for arm, spec in specs.items()}
+                for arm, plan in plans.items():
+                    self.assertEqual(plan['devices'], [f'cuda:{i}' for i in range(4)])
+                    if arm in ('R', 'D50'):
+                        self.assertEqual(plan['block_holders'], [list(range(4))] * 12)
+                        continue
+                    self.assertEqual(plan['coverage'], replicas / 4)
+                    self.assertEqual(plan['holders'], plans['O']['holders'])
+                    self.assertEqual(plan['holders']['embedding.weight'], list(range(4)))
+                    groups = plan['block_holders']
+                    self.assertEqual([len(set(g)) for g in groups], [replicas] * 12)
+                    self.assertEqual([sum(r in g for g in groups) for r in range(4)], [3 * replicas] * 4)
+                    for a, b in combinations(range(4), 2):
+                        self.assertEqual(sum(a in g and b in g for g in groups), replicas * (replicas - 1))
+                    self.assertEqual(len(set(plan['P_i'])), 1)
+                    volumes = [sum(4 * prod(plan['shapes'][name]) for name, owners in plan['holders'].items()
+                                   if len(owners) > 1 and rank in owners) for rank in range(4)]
+                    self.assertEqual(len(set(volumes)), 1)
+                    if replicas == 2:
+                        self.assertEqual(volumes, [360875008] * 4)
+                        self.assertEqual(plan['P_i'], [90218752] * 4)
+                        self.assertFalse(set(groups[0]) & set(groups[-1]))
+                        self.assertTrue(all(len(set(a) & set(b)) == 1 for a, b in zip(groups, groups[1:])))
+
+    def test_saved_assignment_is_independent_of_interval_seed_and_stage(self):
+        reference = specifications('screening', 400, 3600, '/no/data', model_scale='150M', workers=4)
+        assignment = reference['O']['experiment']['assignment']
+        self.assertEqual(assignment, reference['C50']['experiment']['assignment'])
+        with tempfile.TemporaryDirectory() as folder:
+            root = generate(folder, stage='full', steps=1000, seconds=3600, data_root='/no/data',
+                            workers=4, model_scale='150M', coverage=.5, seed=11, sync_interval=100)
+            manifest = json.loads((root / 'comparison.json').read_text())
+            self.assertEqual(set(manifest['files']), {'r.json', 'd100.json', 'o.json', 'c100.json'})
+            self.assertEqual(manifest['block_holders'], assignment['block_holders'])
+            self.assertEqual(manifest['global_target_tokens_per_arm'], 4 * 512 * 1024 * 1000)
+            for name in ('o.json', 'c100.json'):
+                spec = json.loads((root / name).read_text())
+                self.assertEqual(spec['experiment']['assignment'], assignment)
+                self.assertEqual(resolve(spec)[1]['H'], 1 if name == 'o.json' else 100)
+
+    def test_incomplete_combinations_balance_work_and_pair_overlap(self):
+        for layers, workers in ((16, 4), (24, 8), (32, 8)):
+            with self.subTest(layers=layers, workers=workers):
+                groups = balanced_block_holders(layers, workers, workers // 2)
+                self.assertEqual(groups, balanced_block_holders(layers, workers, workers // 2))
+                self.assertEqual([len(set(g)) for g in groups], [workers // 2] * layers)
+                self.assertEqual([sum(i in g for g in groups) for i in range(workers)], [layers // 2] * workers)
+                counts = [sum(i in g and j in g for g in groups) for i, j in combinations(range(workers), 2)]
+                self.assertEqual(max(counts) - min(counts), 1)
+
+    def test_impossible_layouts_fail_before_writing(self):
+        for coverage in (True, 0, .4, 1.1, float('nan')):
+            with self.assertRaises(ValueError):
+                subnetwork_assignment(12, 4, coverage)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(ValueError, 'equal workload'):
+                generate(folder, stage='screening', steps=400, seconds=3600, data_root='/no/data',
+                         model_scale='60M', workers=2, coverage=.5)
+            self.assertFalse(list(Path(folder).iterdir()))
+        with self.assertRaisesRegex(ValueError, 'sync_interval'):
+            specifications('screening', 400, 3600, '/no/data', sync_interval=0)
 
     def test_generation_is_metadata_only_and_does_not_overwrite_freeze(self):
         with tempfile.TemporaryDirectory() as folder:

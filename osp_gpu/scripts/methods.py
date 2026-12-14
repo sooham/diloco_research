@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 from ..comparison import subnetwork_assignment
+from ..ownership import assignment_for
 from ..run import launch, resolve
 from ..utils import write
 from .ddp import has_5090_pair, profile_launch
@@ -22,8 +23,12 @@ def tuned_spec(plan, *, microbatch=None, evaluation_batch=8, parallel_monitor=Tr
             or base['precision'] != 'bfloat16' or base['attention_backend'] != 'flash'
             or base['transport'] != 'nccl' or not plan['execution'].get('concurrent', True)):
         raise ValueError('expected a two-worker 60M/150M C4 DiLoCo, SDP or combined plan')
-    if base['family'] != 'D' and base['block_holders'] != subnetwork_assignment(layers)['block_holders']:
-        raise ValueError('expected the profiled C4 block assignment')
+    if base['family'] != 'D':
+        expected = subnetwork_assignment(layers)['block_holders']
+        # Preserve the original two-GPU 150M profile with shared endpoints.
+        legacy = layers == 12 and base['block_holders'] == assignment_for(layers, workers=2)
+        if not legacy and base['block_holders'] != expected:
+            raise ValueError('expected the matched or profiled C4 block assignment')
     spec = deepcopy(plan)
     if microbatch is None:
         microbatch = 128 if layers == 3 else (48 if base['family'] == 'D' else 64)

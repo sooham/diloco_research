@@ -6,8 +6,9 @@ is the pinned historical WikiText recipe. Unknown keys fail validation. Paths
 are resolved relative to the launch working directory. One JSON describes one
 run; there is no implicit inheritance or sweep expansion.
 
-For a matched two-GPU run, use `configs/screening_c4/` or the
-[full English C4 generator](FULL_C4.md). Both provide four configurations.
+For matched runs, use the [C4 configuration generator](FULL_C4.md#balanced-sdp-and-combined-assignments).
+It generates one fixed assignment for SDP and combined and writes it to both files.
+The checked-in two-GPU example in `configs/screening_c4/` uses these four configurations.
 
 | File | Method | Block assignment | Gradient backend | Outer optimizer |
 |---|---|---|---|---|
