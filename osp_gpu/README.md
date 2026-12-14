@@ -183,7 +183,11 @@ Supervision stops the job process group; it does not stop provider billing.
 
 For repeated experiments, pass `--experiment-dir` with a group name that
 identifies the study, model and seed. The launcher adds the method and current
-UTC time after data verification. It prints the resulting path before training
+UTC time. Use the same `.../osp-runs/<study>` for DDP and DiLoCo. If you append
+a matching arm such as `/r` or `/d50`, the launcher drops that extra component
+for fresh timestamped runs. Both methods appear directly under
+`.../osp-tensorboard/<study>/` when logging is enabled.
+After data verification, it prints the resulting path before training
 and includes it in the final JSON as `output`. Each invocation starts a **fresh
 run with its own ledger**. TensorBoard is optional.
 

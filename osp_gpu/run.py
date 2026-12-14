@@ -89,6 +89,10 @@ def resolve(spec):
 def new_run_directory(parent, cfg):
     """Use an exclusive mkdir so simultaneous launches never share a ledger."""
     parent = Path(parent).expanduser().resolve()
+    # Accept the old osp-runs/<study>/<arm> layout as a study path. The
+    # timestamped run name already identifies the arm in both trees.
+    if parent.parent.parent.name == 'osp-runs' and parent.name.lower() == cfg['arm'].lower():
+        parent = parent.parent
     parent.mkdir(parents=True, exist_ok=True)
     name = f"{method_name(cfg)}-{datetime.now(timezone.utc):%Y%m%d-%H%M%SZ}"
     path = parent / name

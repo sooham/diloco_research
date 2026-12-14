@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 from osp_gpu.__main__ import main
 from osp_gpu.config import configuration
 from osp_gpu.data import data_identity
-from osp_gpu.run import launch, resolve, run_child
+from osp_gpu.run import launch, new_run_directory, resolve, run_child
 from osp_gpu.tensorboard_logging import TensorBoard, event_directory, method_name
 from osp_gpu.tests.test_config import specification
 from osp_gpu.utils import write
@@ -80,6 +80,22 @@ class Logging(unittest.TestCase):
                 with patch('sys.argv', args + invalid), self.assertRaises(SystemExit):
                     main()
             self.assertEqual(supervisor.call_count, 4)
+
+    def test_timestamped_runs_share_study_even_with_arm_suffix(self):
+        study = self.output.parent
+        configs = Path(__file__).resolve().parents[1] / 'configs' / 'screening_c4'
+        for arm, method in [('r', 'DDP'), ('d50', 'DiLoCo-H50')]:
+            _, cfg, _ = resolve(json.loads((configs / f'{arm}.json').read_text()))
+            for base in (None, self.base / 'events'):
+                with self.subTest(arm=arm, base=base):
+                    root = new_run_directory(study / arm, cfg)
+                    self.assertEqual(root.parent, study)
+                    self.assertTrue(root.name.startswith(method + '-'))
+                    self.assertFalse((study / arm).exists())
+                    path = event_directory(root, cfg, 'abc', base, [], name=root.name)
+                    self.assertEqual(path, (base or self.base / 'osp-tensorboard') / study.name / root.name)
+        custom = self.base / 'custom' / 'd50'
+        self.assertEqual(new_run_directory(custom, cfg).parent, custom)
 
     def test_missing_dependency_does_not_reserve(self):
         with patch.dict('sys.modules', {'torch.utils.tensorboard': None}):
