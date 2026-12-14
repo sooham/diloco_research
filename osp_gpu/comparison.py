@@ -46,7 +46,8 @@ def specifications(stage, steps, seconds, data_root, *, seed=7, model_scale='60M
     for index, split in enumerate(('monitor', 'tune', 'holdout')):
         dataset['splits'][split] = {'files': [f'en/c4-validation.{index:05d}-of-00008.json.gz'], 'max_bytes': 8 * 2**20}
     base['data_root'] = str(Path(data_root).expanduser().resolve())
-    base['training'].update(seed=seed, shuffle_block_segments=65536)
+    base['training'].update(seed=seed, shuffle_block_segments=65536,
+                            microbatch_size=catalog['common']['training']['microbatch_size'])
     base['execution'].update(evaluation_segments=1024, timeout=840)
     base['run'].update(steps=steps, seconds=seconds, evaluation_interval=50 if stage == 'screening' else 1000,
                        checkpoint_interval=steps if stage == 'screening' else 10000,

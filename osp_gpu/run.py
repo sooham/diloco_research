@@ -233,6 +233,8 @@ def run_child(root, resume=False):
         evaluations.append(value)
         observe()
         value['communication'] = report['communication']
+        value['elapsed_child_seconds'] = report['elapsed_child_seconds']
+        value['estimated_training_flops'] = report['estimated_training_flops']
         write(report_path, report)
         events.evaluation(value)
 
@@ -266,7 +268,8 @@ def run_child(root, resume=False):
                 value['seconds'] for value in result['workers'].values())
             report['synchronization_seconds'] = report.get('synchronization_seconds', 0) + result['synchronization_seconds']
             with (root / 'rounds.jsonl').open('ab') as log:
-                log.write(canonical({'step': train.step, 'round': train.round, **result}) + b'\n')
+                log.write(canonical({'step': train.step, 'round': train.round,
+                                     'round_wall_seconds': round_seconds, **result}) + b'\n')
                 log.flush()
             events.round(train.step, train.round, result, round_seconds)
             if train.step % limits['evaluation_interval'] == 0 or train.step == limits['steps']:

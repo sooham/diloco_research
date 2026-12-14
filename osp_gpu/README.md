@@ -133,7 +133,11 @@ relative to the launch working directory.
 Use `transport="nccl"` for one exclusive CUDA device per worker. R can select
 `execution.gradient_backend="ddp"` for native PyTorch DDP. It requires concurrent
 workers; D/C/A continue to use holder reductions. `training.microbatch_size`
-controls activation memory without changing the effective `training.batch_size`. Groups and
+controls activation memory without changing the effective `training.batch_size`.
+All C4 comparison arms use 8 sequences per training microbatch and 64 accumulation
+passes per worker update. The evaluation batch size is independent. Check the
+actual plan with `python -m osp_gpu validate --config PATH` because previously
+generated JSON files keep their explicit settings. Groups and
 collectives follow global component order. Each NCCL chunk uses a stream wait
 before its consumer or the next process group. Use `transport="socket"` for the CPU-staged reference transport;
 it can run multiple sequential logical workers on one GPU (`concurrent=false`)
@@ -290,28 +294,66 @@ frozen revision.
 
 ### Reading the dashboard
 
-The horizontal axis counts completed local optimizer updates per worker.
-Round summaries appear after each synchronization, every step for R/O and
-every H steps for D/C/A. The writer flushes about every ten seconds and closes
-on exit. Evaluation and checkpoint counters follow the existing observation
-schedule. No additional validation or holdout pass runs.
+Select runs from one study and set **Step** as the horizontal axis, with
+**smoothing 0**. One step is one optimizer update per worker. The screening
+recipe uses 1,048,576 training targets per step across two workers. A round is
+one synchronization, which spans one step for DDP and SDP and 50 for D50 and
+C50. The logger consumes existing summaries after release. It adds no worker
+messages, barriers or evaluations. Expect D50 charts to advance in bursts.
 
-| Group | Metrics |
+| Chart | How to read it |
 |---|---|
-| Run | Text summary with configuration, devices, model size, seed, data hash and binding |
-| Loss | Round mean across equal-sized worker batches, per-worker loss summaries and full-model monitor or validation loss |
-| Optimizer | LR of the last update in the round, available local gradient norms, cumulative clipping counts per worker |
-| Performance | Round wall time, training targets per round second, worker durations and cumulative timers |
-| Communication | Round synchronization time, cumulative socket and payload categories, NCCL calls and operand bytes, host staging bytes |
-| Compute | Cumulative training targets, estimated training FLOPs and checkpoint bytes written |
-| Evaluation | Target count, assembly and evaluation times, estimated FLOPs, perplexity and bits per byte where available |
-| Memory | Peak RSS and CUDA allocated/reserved bytes for each worker and the evaluator |
+| `FullModel/monitor_loss` | Primary quality comparison. Lower is better. Same fixed monitor prefix at step 0 and each evaluation, including the endpoint. For SDP and C50 the evaluator assembles **all** blocks. |
+| `FullModel/monitor_perplexity` | Exponential of the same language model loss. Compare only with the same tokenization. |
+| `Training/full_replica_loss_mean_50_steps` | DDP and DiLoCo local pre-update losses over steps 1–50, 51–100, and so on. DiLoCo workers may have different weights within each interval. |
+| `Training/subnetwork_loss_mean_50_steps` | SDP and C50 local predictions through each worker's assigned blocks. These losses cannot measure the assembled model's quality. |
+| `Workers` and `Training/*worker_loss_range*` | Per-worker window means and their max minus min. Workers see different batches. This spread does not measure parameter drift. |
+| `Budget` | Cumulative training targets, estimated training TFLOPs, sync rounds, child elapsed seconds and separate communication counters at each evaluation. |
+| `Performance` | Window throughput uses total targets divided by total round time, excluding evaluation and saving. Child elapsed time includes both through the observation. |
+| `Round_H1`, `Round_H50`, etc. | Raw round timing, losses and available local gradient norms. Compare only within a common interval and scope. DDP performs reductions during backward, outside the post-local timer. |
+| `Run/guide` in Text | Model size, worker block assignments, parameters per worker, seed, batch information and chart definitions. |
 
-Throughput excludes evaluation and checkpoint time. DDP gradient communication
-occurs during backward, so the synchronization timer alone cannot measure all
-communication time. NCCL operand bytes, socket traffic and staging bytes have
-different meanings. Keep their curves separate. Use JSON records for exact
-integer counts and final comparisons.
+Training windows use the configured evaluation interval and include equal
+numbers of targets per worker. A partial window at a pause, resume or short
+endpoint is omitted. The full-model endpoint remains visible. Use
+`Budget/training_targets` to verify equal data exposure. Compare
+`Budget/NCCL_operand_GiB` separately from `Budget/socket_application_MiB`.
+The snapshot subset is already in the socket total. The two measures cannot
+be added to infer physical network traffic. A lower operand count at one
+step does not establish lower communication to equal quality.
+
+Existing `Loss/monitor` and `Evaluation/perplexity` tags remain available.
+The old `Loss/train` mixed single-step and H-step averages. New runs replace
+it with the named window and round charts. The detailed Communication,
+Compute, Optimizer and Memory groups retain observation counters, per-worker
+clipping counts and process peaks. Use JSON for exact integer counts.
+
+### Compare existing runs without retraining
+
+To create a **static** TensorBoard group, pass the original run directories,
+one per method. Pick an endpoint evaluated by every run. For example, with
+two runs stored under exact output paths:
+
+```sh
+runs=/workspace/osp-runs/screening-400
+python -m osp_gpu.tensorboard_compare \
+  --through-step 200 \
+  --output /workspace/osp-tensorboard/compare-screening-through-200 \
+  "$runs/r" "$runs/d50"
+```
+
+Substitute timestamped run paths if applicable. Append the SDP or C50 run
+directory when available. The exporter reads `run.json`, `report.json` and
+`rounds.jsonl`, checks shared settings and observations, and requires a new
+output directory. The source events and ledgers are untouched. Runtime
+differences produce a warning. Use Step for exports as the event wall times
+reflect export time. Older records lack some timings, which are omitted.
+
+With native DDP included, `VsDDP/monitor_loss_minus_DDP` is negative when
+the selected method has lower full-model loss at that step. The
+`VsDDP/NCCL_operand_fraction` chart divides cumulative operand bytes by DDP's
+at equal step counts. It omits points with a zero denominator. Neither chart
+substitutes for a prospective quality target and a separate holdout test.
 
 ## Results and accounting
 

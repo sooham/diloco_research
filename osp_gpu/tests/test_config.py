@@ -19,6 +19,15 @@ def specification():
 
 
 class Config(unittest.TestCase):
+    def test_language_model_microbatches_across_methods(self):
+        for arm in ('R', 'O', 'D50', 'C50', 'A50'):
+            with self.subTest(arm=arm):
+                cfg = configuration('lm', arm, batch_size=512)
+                self.assertEqual((cfg['batch_size'], cfg['microbatch_size']), (512, 8))
+                self.assertEqual(configuration('lm', arm, batch_size=3)['microbatch_size'], 3)
+                self.assertEqual(configuration('lm', arm, batch_size=512, microbatch_size=2)['microbatch_size'], 2)
+        self.assertEqual(configuration('residual', batch_size=16)['microbatch_size'], 16)
+
     def test_every_family_and_general_intervals(self):
         for arm, interval, local, momentum in [('R', 1, False, False), ('O', 1, False, False),
                 ('D7', 7, True, True), ('C123', 123, True, True), ('A11', 11, True, False)]:

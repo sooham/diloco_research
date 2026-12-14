@@ -14,6 +14,7 @@ from osp_gpu.__main__ import main
 from osp_gpu.config import configuration
 from osp_gpu.data import data_identity
 from osp_gpu.run import launch, new_run_directory, resolve, run_child
+from osp_gpu.tensorboard_compare import Window, comparison_metrics, export, training_scope
 from osp_gpu.tensorboard_logging import TensorBoard, event_directory, method_name
 from osp_gpu.tests.test_config import specification
 from osp_gpu.utils import write
@@ -119,12 +120,15 @@ class Logging(unittest.TestCase):
                     logger.close()
                 writer = factory.return_value.return_value
                 writer.close.assert_called_once()
-                writer.add_text.assert_called_once()
+                self.assertEqual([call.args[0] for call in writer.add_text.call_args_list],
+                                 ['Run/guide', 'Run/configuration'])
                 tags = {c.args[0]: c.args[1] for c in writer.add_scalar.call_args_list}
-                self.assertEqual(tags['Loss/train'], (count + 1) / 2)
-                self.assertEqual(tags[f'Loss/train_mean/worker-{count-1}'], count)
-                self.assertEqual('Optimizer/gradient_norm_mean/worker-0' in tags, cfg['local_updates'])
-                self.assertEqual(tags['Performance/targets_per_second'],
+                h, scope = cfg['H'], training_scope(cfg)
+                self.assertNotIn('Loss/train', tags)
+                self.assertEqual(tags[f'Training/{scope}_loss_mean_{h}_steps'], (count + 1) / 2)
+                self.assertEqual(tags[f'Workers/{scope}_loss_mean_{h}_steps/worker-{count-1}'], count)
+                self.assertEqual(f'Round_H{h}/local_gradient_norm_mean/worker-0' in tags, cfg['local_updates'])
+                self.assertEqual(tags[f'Performance/targets_per_second_{h}_steps'],
                                  count * cfg['H'] * cfg['batch_size'] * cfg['model']['block_size'] / 2)
 
     def test_parallel_sweeps_and_resume_identity(self):
@@ -192,7 +196,8 @@ class Logging(unittest.TestCase):
         writer = factory.return_value.return_value
         writer.close.assert_called_once()
         calls = [c.args for c in writer.add_scalar.call_args_list]
-        for tag, steps in [('Loss/train', [3, 6]), ('Loss/validation', [0, 3, 6]),
+        for tag, steps in [('Training/subnetwork_loss_mean_3_steps', [3, 6]),
+                           ('FullModel/validation_loss', [0, 3, 6]), ('Budget/elapsed_child_seconds', [0, 3, 6]), ('Loss/validation', [0, 3, 6]),
                            ('Communication/nccl_collective_operand_bytes', [0, 3, 6])]:
             self.assertEqual([step for name, _, step in calls if name == tag], steps)
         self.assertNotIn('Communication/physical_link_bytes', [name for name, _, _ in calls])
@@ -224,4 +229,86 @@ class Logging(unittest.TestCase):
             logger.round(start + 50, 1 + start // 50, round_result(cfg), 2)
             logger.close()
         events = EventAccumulator(str(self.base)).Reload()
-        self.assertEqual([(v.step, v.value) for v in events.Scalars('Loss/train')], [(50, 1.5), (100, 1.5)])
+        self.assertEqual([(v.step, v.value) for v in events.Scalars('Training/full_replica_loss_mean_50_steps')], [(50, 1.5), (100, 1.5)])
+
+    def test_same_windows_different_scopes_and_sync_counts(self):
+        for arm in ['R', 'D50', 'O', 'C50']:
+            with self.subTest(arm=arm):
+                cfg = configuration('lm', arm, workers=2, transport='nccl', devices=['cuda:0', 'cuda:1'],
+                                    gradient_backend='ddp' if arm == 'R' else 'manual')
+                h = cfg['H']
+                window = Window(cfg, 50)
+                for step in range(h, 101, h):
+                    workers = round_result(cfg)['workers']
+                    # Per-update losses k and k+2, summarized over each local round.
+                    for i, worker in enumerate(workers.values()):
+                        worker['losses']['mean'] = step - (h - 1) / 2 + 2 * i
+                    metrics = window.add(step, workers, 2 * h)
+                    if step % 50:
+                        self.assertEqual(metrics, {})
+                        continue
+                    scope = 'subnetwork' if arm in ('O', 'C50') else 'full_replica'
+                    self.assertEqual(metrics[f'Training/{scope}_loss_mean_50_steps'], step - 23.5)
+                    self.assertEqual(metrics[f'Training/{scope}_worker_loss_range_50_steps'], 2)
+                    self.assertEqual(metrics['Performance/seconds_per_step_50_steps'], 2)
+                point = comparison_metrics(cfg, dict(step=100, split='monitor', loss=3.25, target_count=4,
+                    communication=dict(nccl_collective_operand_bytes=2**30, socket_application_bytes=2**21,
+                                       by_category={'snapshot_evaluation': 2**20})))
+                self.assertEqual(point['FullModel/monitor_loss'], 3.25)
+                self.assertEqual(point['Budget/sync_rounds'], 100 // h)
+                self.assertEqual(point['Budget/NCCL_operand_GiB'], 1)
+                self.assertEqual(point['Budget/socket_application_MiB'], 2)
+                self.assertEqual(point['Budget/socket_snapshot_subset_MiB'], 1)
+                self.assertEqual(point['Budget/training_targets'], 100 * 2 * cfg['batch_size'] * cfg['model']['block_size'])
+
+    def test_resume_skips_incomplete_window(self):
+        cfg = configuration('lm', 'D10', workers=2)
+        window = Window(cfg, 50)
+        for step in range(30, 101, 10):
+            metrics = window.add(step, round_result(cfg)['workers'])
+            self.assertEqual(bool(metrics), step == 100)
+
+    @unittest.skipUnless(find_spec('tensorboard'), 'optional tensorboard package unavailable')
+    def test_replay_uses_matched_steps_no_invented_timing_or_overwrite(self):
+        from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
+        paths = []
+        for arm in ['R', 'D50', 'O', 'C50']:
+            cfg = configuration('lm', arm, workers=2, transport='nccl', devices=['cuda:0', 'cuda:1'],
+                                gradient_backend='ddp' if arm == 'R' else 'manual')
+            cfg['data_hash'] = 'same'
+            path = self.base / arm
+            paths.append(path)
+            path.mkdir()
+            write(path / 'run.json', {'run': {'evaluation_interval': 50}})
+            write(path / 'report.json', {'config': cfg, 'binding': arm, 'status': 'running',
+                'evaluations': [dict(step=k, split='monitor', loss=2.5 if arm == 'R' or k == 0 else 2.25,
+                                     target_count=40, communication={'nccl_collective_operand_bytes': k // cfg['H'] * 100})
+                                for k in [0, 50]]})
+            with (path / 'rounds.jsonl').open('w') as out:
+                for step in range(cfg['H'], 51, cfg['H']):
+                    print(json.dumps(dict(step=step, round=step // cfg['H'], **round_result(cfg))), file=out)
+        output = self.base / 'replay'
+        with redirect_stdout(io.StringIO()):
+            export(paths, output, 50)
+        for label in ['DDP', 'DiLoCo-H50', 'SDP', 'DiLoCo-SDP-H50']:
+            events = EventAccumulator(str(output / label)).Reload()
+            self.assertEqual([v.step for v in events.Scalars('FullModel/monitor_loss')], [0, 50])
+            gap = events.Scalars('VsDDP/monitor_loss_minus_DDP')
+            self.assertEqual([e.value for e in gap], [0, 0 if label == 'DDP' else -0.25])
+            ratio = events.Scalars('VsDDP/NCCL_operand_fraction')
+            self.assertEqual([e.step for e in ratio], [50])
+            self.assertAlmostEqual(ratio[0].value, .02 if 'H50' in label else 1)
+            self.assertFalse(any(t.startswith('Performance/') for t in events.Tags()['scalars']))
+            scope = 'subnetwork' if 'SDP' in label else 'full_replica'
+            self.assertEqual(events.Scalars(f'Training/{scope}_loss_mean_50_steps')[0].value, 1.5)
+        with self.assertRaises(FileExistsError):
+            export(paths, output, 50)
+        with self.assertRaisesRegex(ValueError, 'missing evaluation'):
+            export(paths, self.base / 'bad', 100)
+        report = paths[1] / 'report.json'
+        data = json.loads(report.read_text())
+        data['config']['microbatch_size'] += 1
+        write(report, data)
+        with self.assertRaisesRegex(ValueError, 'microbatch_size'):
+            export(paths, self.base / 'bad', 50)
+        self.assertFalse((self.base / 'bad').exists())

@@ -39,6 +39,7 @@
     },
     "training": {
       "batch_size": 512,
+      "microbatch_size": 8,
       "lr": 0.0004,
       "optimizer": {
         "type": "adamw",

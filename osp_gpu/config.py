@@ -96,7 +96,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     if attention_backend == 'flash' and evaluation_device == 'cpu':
         raise ValueError('flash attention requires a CUDA evaluation device')
     batch_size = (2 if kind == 'lm' else 16) if batch_size is None else batch_size
-    microbatch_size = batch_size if microbatch_size is None else microbatch_size
+    if microbatch_size is None:
+        microbatch_size = min(8, batch_size) if kind == 'lm' and type(batch_size) is int else batch_size
     evaluation_batch_size = (16 if kind == 'lm' else 128) if evaluation_batch_size is None else evaluation_batch_size
     for name, value in [('batch_size', batch_size), ('microbatch_size', microbatch_size), ('evaluation_batch_size', evaluation_batch_size),
                          ('evaluation_segments', evaluation_segments)]:

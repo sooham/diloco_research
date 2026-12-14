@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 from .optim import schedule
+from .tensorboard_compare import Window, comparison_metrics, run_guide, targets_per_step, training_scope
 from .utils import write
 
 
@@ -72,8 +73,12 @@ class TensorBoard:
             return
         try:
             self.writer = writer_type()(log_dir=str(path), flush_secs=10)
+            interval = limits['evaluation_interval'] if limits else cfg['H']
+            self.window = Window(cfg, interval)
+            self.scope = training_scope(cfg)
+            self.writer.add_text('Run/guide', run_guide(cfg, interval), step)
             metadata = {key: cfg[key] for key in (
-                'arm', 'seed', 'H', 'num_workers', 'devices', 'P', 'P_i', 'model',
+                'arm', 'seed', 'H', 'P_shared', 'num_workers', 'devices', 'P', 'P_i', 'model',
                 'batch_size', 'microbatch_size', 'precision', 'transport', 'gradient_backend',
                 'attention_backend', 'grad_clip_norm', 'evaluation_segments', 'evaluation_device',
                 'block_holders', 'optimizer', 'outer_optimizer', 'lr', 'lr_schedule',
@@ -108,35 +113,44 @@ class TensorBoard:
     def round(self, step, number, result, seconds):
         if self.writer is None:
             return
-        cfg = self.cfg
-        workers = result['workers']
-        targets = cfg['batch_size'] * len(workers) * cfg['H']
-        if cfg['kind'] == 'lm':
-            targets *= cfg['model']['block_size']
-        values = {
-            'Run/round': number,
-            'Loss/train': sum(w['losses']['mean'] for w in workers.values()) / len(workers),
-            'Optimizer/learning_rate': schedule(cfg['lr'], step - 1, cfg['compute_schedule'], cfg['lr_schedule']),
-            'Performance/round_seconds': seconds,
-            'Performance/targets_per_second': targets / seconds if seconds > 0 else None,
-            'Communication/synchronization_seconds': result['synchronization_seconds'],
-        }
-        for name, worker in workers.items():
-            values[f'Performance/local_seconds/{name}'] = worker['seconds']
-            for key, prefix in [('losses', 'Loss/train'), ('norms', 'Optimizer/gradient_norm')]:
-                for stat, value in (worker[key] or {}).items():
-                    if stat != 'count':
-                        values[f'{prefix}_{stat}/{name}'] = value
-        self._log(step, values)
+        try:
+            cfg = self.cfg
+            workers = result['workers']
+            values = self.window.add(step, workers, seconds)
+            # A round can span 1, 50, or many more updates. Keep these raw
+            # diagnostics out of the aligned comparison charts.
+            prefix = f"Round_H{cfg['H']}"
+            values.update({
+                'Run/round': number,
+                f'{prefix}/{self.scope}_loss': sum(w['losses']['mean'] for w in workers.values()) / len(workers),
+                'Optimizer/learning_rate': schedule(cfg['lr'], step - 1, cfg['compute_schedule'], cfg['lr_schedule']),
+                f'{prefix}/wall_seconds': seconds,
+                f'{prefix}/targets_per_second': targets_per_step(cfg) * cfg['H'] / seconds if seconds > 0 else None,
+                f'{prefix}/post_local_seconds': result['synchronization_seconds'],
+            })
+            for name, worker in workers.items():
+                values[f'{prefix}/local_seconds/{name}'] = worker['seconds']
+                for key, metric in [('losses', f'{self.scope}_loss'), ('norms', 'local_gradient_norm')]:
+                    for stat, value in (worker[key] or {}).items():
+                        if stat != 'count':
+                            values[f'{prefix}/{metric}_{stat}/{name}'] = value
+            self._log(step, values)
+        except Exception as exc:
+            self._disable(exc)
 
     def evaluation(self, value):
         if self.writer is None:
             return
-        metrics = {f'Evaluation/{key}': value.get(key) for key in
-                   ('target_count', 'perplexity', 'bits_per_byte', 'assembly_seconds',
-                    'evaluation_seconds', 'estimated_evaluation_flops')}
-        metrics['Loss/' + value['split']] = value['loss']
-        self._log(value['step'], metrics)
+        try:
+            metrics = comparison_metrics(self.cfg, value)
+            # Retain the original full-model tags for overlays with older runs.
+            metrics.update({f'Evaluation/{key}': value.get(key) for key in
+                            ('target_count', 'perplexity', 'bits_per_byte', 'assembly_seconds',
+                             'evaluation_seconds', 'estimated_evaluation_flops')})
+            metrics['Loss/' + value['split']] = value['loss']
+            self._log(value['step'], metrics)
+        except Exception as exc:
+            self._disable(exc)
 
     def observation(self, report):
         if self.writer is None or self.last_observation == report['steps']:

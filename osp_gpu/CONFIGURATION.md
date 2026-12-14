@@ -446,7 +446,9 @@ Training never downloads a tokenizer or corpus. Evaluation reports nats/token
 and perplexity for tokenized data, without mislabeling them bits/byte.
 
 `training.batch_size` is the effective sequences per worker per optimizer step.
-`training.microbatch_size` defaults to that value. Smaller microbatches accumulate
+`training.microbatch_size` defaults to 8 for language models, capped at the
+effective batch size. Explicit values are honored. Synthetic residual fixtures
+default to the whole batch. Smaller microbatches accumulate
 sample-weighted mean gradients; a smaller last microbatch receives proportionally
 less weight. For batch 512 and microbatch 8 there are 64 forward/backward passes,
 then one clipping operation and one AdamW update. Warmup and H count optimizer
