@@ -15,7 +15,7 @@ from .device import setup, memory, synchronize, autocast
 from .messages import CHUNK
 from .models import make_model, parameter_map
 from .transport import Endpoint
-from .utils import canonical, tensor_hash
+from .utils import canonical
 
 
 @torch.no_grad()
@@ -54,13 +54,15 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified
             if action == 'STOP':
                 break
             if action == 'RELEASE':
+                if command['workers'] != workers or command['step'] != (endpoint.round + 1) * cfg['H']:
+                    raise ValueError('incomplete evaluator release')
                 endpoint.round += 1
                 continue
             if action == 'INSPECT':
                 endpoint.send('coordinator', 'INSPECTED', {'state_hash': {}, 'inventory': {}, 'clipped': 0,
                               'rss': memory(device)['rss_peak_bytes'], 'stats': endpoint.stats(), 'profile': memory(device)})
                 continue
-            if action != 'EVALUATE':
+            if action != 'EVALUATE' or command['step'] != endpoint.round * cfg['H']:
                 raise ValueError('unexpected evaluator command')
             start = time.monotonic()
             endpoint.accepted.clear()
@@ -69,7 +71,7 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified
                 for name, parameter in parameter_map(full).items():
                     holders = cfg['holders'][name]
                     peer = workers[holders[0]]
-                    endpoint.send(peer, 'SNAPSHOT_REQUEST', {'component': name, 'hash': command['hashes'][name]['x']})
+                    endpoint.send(peer, 'SNAPSHOT_REQUEST', {'component': name})
                     flat = parameter.view(-1)
                     for chunk, offset in enumerate(range(0, flat.numel(), CHUNK // 4)):
                         target = flat[offset:offset + CHUNK // 4]
@@ -77,8 +79,6 @@ def evaluator_main(peers, run_id, cfg, timeout, data_root, start_round, verified
                                                            list(parameter.shape), target.numel())
                         target.copy_(incoming)
                         del incoming
-                    if tensor_hash(parameter) != command['hashes'][name]['x']:
-                        raise ValueError('snapshot hash mismatch')
                 synchronize(device)
                 assembly_seconds = time.monotonic() - start
                 batches = stream.evaluation_batches(command['split'], segments=cfg['evaluation_segments'])

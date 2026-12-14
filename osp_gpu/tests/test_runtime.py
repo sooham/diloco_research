@@ -35,10 +35,10 @@ class Runtime(unittest.TestCase):
                 self.assertEqual(expected, b.state_hash())
         with ProcessTraining('residual', 'O') as a:
             a.advance()
-            osp = {n: v['w'] for n, v in a.inspect()['worker-0']['state_hash'].items()}
+            osp = {n: v['w'] for n, v in a.inspect(include_state=True)['worker-0']['state_hash'].items()}
         with ProcessTraining('residual', 'C1') as b:
             b.advance()
-            combined = {n: v['w'] for n, v in b.inspect()['worker-0']['state_hash'].items()}
+            combined = {n: v['w'] for n, v in b.inspect(include_state=True)['worker-0']['state_hash'].items()}
             self.assertNotEqual(osp, combined)
 
     def test_checkpoint_continuation_and_source_rejection_all_families(self):

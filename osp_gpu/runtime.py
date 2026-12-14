@@ -55,7 +55,7 @@ class ProcessTraining:
         self.concurrent = concurrent
         self.step = self.round = self.snapshot_count = 0
         self.phase = 'STARTING'
-        self.processes, self.children, self.release = [], {}, {}
+        self.processes, self.children = [], {}
         record = read_record(checkpoint, self.cfg) if checkpoint else None
         if record:
             self.step, self.round, self.snapshot_count = record['step'], record['round'], record['snapshot_count']
@@ -90,17 +90,12 @@ class ProcessTraining:
                 on_spawn(process)
             for sock in endpoints['evaluator'].values():
                 sock.close()
-            initial = {}
             for rank, peer in enumerate(self.workers):
                 info, _ = self.endpoint.receive(peer, 'INIT')
                 self.children[peer] = info['pid']
                 expected = {n: shape for n, shape in self.cfg['shapes'].items() if rank in self.cfg['holders'][n]}
                 if info['shapes'] != expected:
                     raise ValueError('worker construction differs from ownership manifest')
-                initial[peer] = info['hashes']
-            self.release = self.agree(initial)
-            if record and record['release'] != self.release:
-                raise ValueError('checkpoint release mismatch')
             self.phase = 'RELEASED'
             if record and record['state_hash'] != self.state_hash():
                 raise ValueError('checkpoint full state hash mismatch')
@@ -112,19 +107,6 @@ class ProcessTraining:
             for name in names[1:]:
                 for sock in endpoints[name].values():
                     sock.close()
-
-    def agree(self, values):
-        if set(values) != set(self.workers):
-            raise ValueError('missing or unexpected worker')
-        for rank, peer in enumerate(self.workers):
-            if set(values[peer]) != {n for n, hs in self.cfg['holders'].items() if rank in hs}:
-                raise ValueError('candidate ownership mismatch')
-        out = {}
-        for n, hs in self.cfg['holders'].items():
-            candidates = [values[self.workers[i]][n] for i in hs]
-            if any(v != candidates[0] for v in candidates): raise ValueError('holder hash disagreement')
-            out[n] = candidates[0]
-        return out
 
     def advance(self):
         try:
@@ -143,34 +125,41 @@ class ProcessTraining:
             for peer in self.workers:
                 self.endpoint.send(peer, 'LOCAL', {'count': self.cfg['H']})
                 results[peer] = self.endpoint.receive(peer, 'LOCAL_DONE')[0]
-        if any(r['step'] != self.step+self.cfg['H'] for r in results.values()): raise ValueError('worker step mismatch')
+        next_step = self.step + self.cfg['H']
+        if any(r['step'] != next_step for r in results.values()):
+            raise ValueError('worker step mismatch')
         before = time.monotonic()
         self.phase = 'REDUCE'
         for peer in self.workers: self.endpoint.send(peer, 'REDUCE')
-        candidates = {peer: self.endpoint.receive(peer, 'PREPARED')[0]['hashes'] for peer in self.workers}
-        release = self.agree(candidates); self.phase = 'PREPARED'
-        for peer in self.workers: self.endpoint.send(peer, 'COMMIT', {'hashes': candidates[peer]})
+        # Release only after every participant has finished its reduction.
         for peer in self.workers:
-            if self.endpoint.receive(peer, 'INSTALLED')[0]['hashes'] != candidates[peer]: raise ValueError('installation disagreement')
-        self.phase = 'COMMIT'
-        for peer in self.workers + ['evaluator']: self.endpoint.send(peer, 'RELEASE', {'hashes': release, 'workers': self.workers})
+            if self.endpoint.receive(peer, 'PREPARED')[0]['step'] != next_step:
+                raise ValueError('prepared step mismatch')
+        self.phase = 'PREPARED'
+        for peer in self.workers + ['evaluator']:
+            self.endpoint.send(peer, 'RELEASE', {'step': next_step, 'workers': self.workers})
         for peer in self.workers:
-            if self.endpoint.receive(peer, 'RELEASED')[0]['step'] != self.step+self.cfg['H']: raise ValueError('release step mismatch')
-        self.step += self.cfg['H']; self.round += 1; self.endpoint.round = self.round
-        self.release = release; self.phase = 'RELEASED'
+            if self.endpoint.receive(peer, 'RELEASED')[0]['step'] != next_step:
+                raise ValueError('release step mismatch')
+        self.step = next_step
+        self.round += 1
+        self.endpoint.round = self.round
+        self.phase = 'RELEASED'
         return {'workers': results, 'synchronization_seconds': time.monotonic()-before}
 
     def evaluate(self, split):
         if self.phase != 'RELEASED': raise ValueError('evaluation before release')
-        for peer in self.workers + ['evaluator']: self.endpoint.send(peer, 'EVALUATE', {'split': split, 'hashes': self.release})
+        for peer in self.workers + ['evaluator']:
+            self.endpoint.send(peer, 'EVALUATE', {'split': split, 'step': self.step})
         metrics, _ = self.endpoint.receive('evaluator', 'EVAL_RESULT')
         for peer in self.workers: self.endpoint.receive(peer, 'EVALUATION_DONE')
         self.snapshot_count += 1
         return dict(metrics['metrics'], step=self.step, split=split)
 
-    def inspect(self):
+    def inspect(self, *, include_state=False):
         if self.phase != 'RELEASED': raise ValueError('inspection requires release')
-        for peer in self.workers + ['evaluator']: self.endpoint.send(peer, 'INSPECT')
+        for peer in self.workers + ['evaluator']:
+            self.endpoint.send(peer, 'INSPECT', {'include_state': include_state})
         self.last_inspection = {}
         for peer in self.workers + ['evaluator']:
             info, _ = self.endpoint.receive(peer, 'INSPECTED')
@@ -186,7 +175,9 @@ class ProcessTraining:
         return self.last_inspection
 
     def state_hash(self, inspections=None):
-        inspections = self.inspect() if inspections is None else inspections
+        inspections = self.inspect(include_state=True) if inspections is None else inspections
+        if any(inspections[p]['state_hash'] is None for p in self.workers):
+            raise ValueError('state_hash requires inspect(include_state=True)')
         return sha256(canonical({'step': self.step, 'round': self.round,
                                  'states': [inspections[p]['state_hash'] for p in self.workers]})).hexdigest()
 
@@ -201,7 +192,7 @@ class ProcessTraining:
             info, _ = self.endpoint.receive(peer, 'SAVED')
             states[peer] = {'state_hash': info.pop('state_hash')}; name = info.pop('file'); files[name] = info
         record = {'format': 4, 'config': self.cfg, 'step': self.step, 'round': self.round,
-                  'release': self.release, 'snapshot_count': self.snapshot_count,
+                  'snapshot_count': self.snapshot_count,
                   'files': files, 'state_hash': self.state_hash(states), 'extra': extra}
         with (temp / 'complete.json').open('wb') as handle:
             handle.write(canonical(record)); handle.flush(); os.fsync(handle.fileno())

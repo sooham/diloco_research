@@ -31,8 +31,8 @@ The checks cover:
 - BF16/FlashAttention execution for R, O, D2, C2 and A2, including the preliminary
   combined arm's explicit block assignment for subnetwork methods.
 - Explicit scalar read counts across microbatch sizes, nonfinite loss and
-  gradient rejection, NCCL stream ordering with a mock collective, and an
-  independent candidate integrity check at release. These unit checks do
+  gradient rejection, NCCL stream ordering with a mock collective, and
+  rejection of missing participants and mismatched release steps. These unit checks do
   not measure CUDA timing or implicit synchronization inside kernels.
 - Accumulation versus a full batch, including an uneven final microbatch.
 - Flat/sharded data equivalence, SentencePiece packing, interruption/resume,

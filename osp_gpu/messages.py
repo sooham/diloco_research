@@ -1,7 +1,7 @@
 """Bounded canonical application frames over direct AF_UNIX socketpairs.
 
 Counters measure successful sender writes across processes. They are not IP/WAN
-wire counters. The Phase 3 fixture/schema stays unchanged; this is schema 2.
+wire counters. The Phase 3 fixture/schema stays unchanged; this is schema 3.
 """
 from collections import Counter
 from hashlib import sha256
@@ -15,18 +15,17 @@ CHUNK = 1024 * 1024
 HEADER_LIMIT = 256 * 1024
 TENSORS = ('DELTA', 'GRAD', 'MEAN', 'SNAPSHOT')
 CONTROLS = {
-    'INIT': {'hashes', 'shapes', 'pid'}, 'LOCAL': {'count'},
+    'INIT': {'shapes', 'pid'}, 'LOCAL': {'count'},
     'LOCAL_DONE': {'losses', 'norms', 'seconds', 'step'}, 'REDUCE': set(),
     'NORM': {'squares'}, 'FACTOR': {'norm', 'factor'},
-    'PREPARED': {'hashes'}, 'COMMIT': {'hashes'}, 'INSTALLED': {'hashes'},
-    'RELEASE': {'hashes', 'workers'}, 'RELEASED': {'step'},
-    'EVALUATE': {'split', 'hashes'}, 'SNAPSHOT_REQUEST': {'component', 'hash'},
+    'PREPARED': {'step'}, 'RELEASE': {'step', 'workers'}, 'RELEASED': {'step'},
+    'EVALUATE': {'split', 'step'}, 'SNAPSHOT_REQUEST': {'component'},
     'EVALUATION_DONE': set(), 'EVAL_RESULT': {'metrics'},
     'SAVE': {'path'}, 'SAVED': {'file', 'hash', 'bytes', 'state_hash'},
-    'INSPECT': set(), 'INSPECTED': {'state_hash', 'inventory', 'clipped', 'rss', 'stats', 'profile'},
+    'INSPECT': {'include_state'}, 'INSPECTED': {'state_hash', 'inventory', 'clipped', 'rss', 'stats', 'profile'},
     'STOP': set(), 'ACK': {'message_hash'},
 }
-SCHEMA = {'version': 2, 'chunk_bytes': CHUNK, 'header_limit': HEADER_LIMIT,
+SCHEMA = {'version': 3, 'chunk_bytes': CHUNK, 'header_limit': HEADER_LIMIT,
           'header': ['run_id', 'manifest_hash', 'round', 'phase', 'component_id', 'chunk_id',
                      'sender_id', 'recipient_id', 'holder_count', 'shape', 'dtype',
                      'payload_length', 'payload_hash', 'metadata'],

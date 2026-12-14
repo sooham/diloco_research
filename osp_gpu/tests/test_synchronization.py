@@ -9,6 +9,7 @@ import torch
 from osp_gpu.algorithms import local_steps, synchronize_round
 from osp_gpu.config import configuration
 from osp_gpu.evaluation import evaluation_loss
+from osp_gpu.runtime import ProcessTraining
 from osp_gpu.state import finite
 from osp_gpu.transport import NCCLTransport
 from osp_gpu.worker import worker_main
@@ -146,24 +147,53 @@ class Synchronization(unittest.TestCase):
             self.assertEqual(transport.stats()['collective_operand_bytes'], 16)
             barrier.assert_not_called()
 
-    def test_release_rechecks_candidate_after_metadata_only_commit(self):
-        cfg = configuration('residual', 'R', workers=1)
+    def test_release_requires_all_workers_at_the_expected_step(self):
+        train = ProcessTraining.__new__(ProcessTraining)
+        train.cfg = {'H': 50}
+        train.workers = ['worker-0', 'worker-1']
+        train.concurrent = True
+        train.step = train.round = 0
+        train.phase = 'RELEASED'
+        train.endpoint = Mock()
+        def receive(peer, phase):
+            step = 49 if peer == 'worker-1' and phase == 'PREPARED' else 50
+            return {'step': step}, None
+        train.endpoint.receive.side_effect = receive
+        with self.assertRaisesRegex(ValueError, 'prepared step mismatch'):
+            train.advance()
+        self.assertEqual((train.phase, train.step, train.round), ('FAILED', 0, 0))
+        self.assertNotIn('RELEASE', [c.args[1] for c in train.endpoint.send.call_args_list])
+
+    def test_worker_release_and_monitoring_without_tensor_hashes(self):
+        cfg = configuration('residual', 'D2', workers=1)
         cfg['data_hash'] = 'test'
-        digest = {'a': {'x': 'value', 'b': None}}
-        commands = [({'count': 1}, 'LOCAL'), ({}, 'REDUCE'), ({'hashes': digest}, 'COMMIT'),
-                    ({'workers': cfg['workers'], 'hashes': digest}, 'RELEASE')]
-        endpoint = Mock()
-        def receive(*args):
-            command, endpoint.last_phase = commands.pop(0)
-            return command, None
-        endpoint.receive.side_effect = receive
-        with patch('osp_gpu.worker.setup'), patch('osp_gpu.worker.Worker') as worker, \
-             patch('osp_gpu.worker.Endpoint', return_value=endpoint), patch('osp_gpu.worker.validate'), \
-             patch('osp_gpu.worker.Stream.from_config', return_value=SimpleNamespace(manifest={'hash': 'test'})), \
-             patch('osp_gpu.worker.make_transport'), patch('osp_gpu.worker.local_steps', return_value={'step': 1}), \
-             patch('osp_gpu.worker.synchronize_round'), \
-             patch('osp_gpu.worker.hashes', side_effect=[digest, digest, {}]) as hashes:
-            with self.assertRaisesRegex(ValueError, 'incomplete release'):
-                worker_main(0, {}, 'test', cfg, 1, None, None, 0, None)
-            self.assertEqual(hashes.call_count, 3)
-            worker.return_value.release.assert_not_called()
+        for release in ({'workers': [], 'step': 2}, {'workers': cfg['workers'], 'step': 1},
+                        {'workers': cfg['workers'], 'step': 2}):
+            with self.subTest(release=release):
+                commands = [({'count': 2}, 'LOCAL'), ({}, 'REDUCE'), (release, 'RELEASE'),
+                            ({'include_state': False}, 'INSPECT'), ({}, 'STOP')]
+                endpoint = Mock()
+                endpoint.stats.return_value = {}
+                def receive(*args):
+                    command, endpoint.last_phase = commands.pop(0)
+                    return command, None
+                endpoint.receive.side_effect = receive
+                stream = SimpleNamespace(manifest={'hash': 'test'})
+                with (patch('osp_gpu.worker.setup'), patch('osp_gpu.worker.Worker') as worker,
+                      patch('osp_gpu.worker.Endpoint', return_value=endpoint), patch('osp_gpu.worker.validate'),
+                      patch('osp_gpu.worker.Stream.from_config', return_value=stream),
+                      patch('osp_gpu.worker.make_transport'), patch('osp_gpu.worker.inventory'),
+                      patch('osp_gpu.worker.memory', return_value={'rss_peak_bytes': 1}),
+                      patch('osp_gpu.worker.local_steps', return_value={'step': 2}),
+                      patch('osp_gpu.worker.synchronize_round', return_value={}),
+                      patch('osp_gpu.state.tensor_hash', side_effect=AssertionError('unexpected model hash'))):
+                    worker.return_value.params = {'w': torch.ones(1)}
+                    if release['step'] != 2 or not release['workers']:
+                        with self.assertRaisesRegex(ValueError, 'incomplete release'):
+                            worker_main(0, {}, 'test', cfg, 1, None, None, 0, None)
+                        worker.return_value.release.assert_not_called()
+                    else:
+                        worker_main(0, {}, 'test', cfg, 1, None, None, 0, None)
+                        worker.return_value.release.assert_called_once_with({})
+                        endpoint.send.assert_any_call('coordinator', 'PREPARED', {'step': 2})
+                        self.assertIsNone(endpoint.send.call_args.args[2]['state_hash'])

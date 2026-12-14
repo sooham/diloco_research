@@ -11,6 +11,11 @@ prepare C4 or execute models on the Mac. Use the Blackwell environment described
 in [PRELIMINARY.md](PRELIMINARY.md). Preserve the preliminary output ledgers and
 checkpoints; new studies use new data/output directories.
 
+For an existing plan and prepared cache, see the
+[Makefile quick start](README.md#makefile-quick-start). The default is the
+400-step screening study. Preview the full C4 command with
+`make -n diloco STUDY=full-c4-60m-seed7` before choosing the longer run.
+
 ## Full English C4 on two GPUs
 
 Connect using `ssh vastai`. In a persistent shell on the server, generate a

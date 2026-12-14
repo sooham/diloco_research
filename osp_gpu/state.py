@@ -45,14 +45,8 @@ def finite(worker):
                   for value in worker.opt.state.get(parameter, {}).values()), 'nonfinite optimizer state')
 
 
-def hashes(worker, candidate=None):
-    return {name: {
-        'x': tensor_hash(parameter if candidate is not None or not worker.x else worker.x[name]),
-        'b': tensor_hash(candidate[name] if candidate is not None else worker.b[name]) if worker.b else None,
-    } for name, parameter in worker.params.items()}
-
-
 def state_hash(worker):
+    """Full-state fingerprint for checkpoints and explicit diagnostics only."""
     return {name: {'w': tensor_hash(parameter),
                    'x': tensor_hash(worker.x[name]) if worker.x else None,
                    'b': tensor_hash(worker.b[name]) if worker.b else None,

@@ -150,7 +150,7 @@ def run_child(root):
             if train.cfg != cfg:
                 raise ValueError('evaluation runtime configuration changed')
             value = train.evaluate('holdout')
-            inspected = train.inspect()
+            inspected = train.inspect(include_state=True)
             if (train.step != record['step'] or train.state_hash(inspected) != record['state_hash']
                     or value['target_count'] != selection['identity']['target_count']):
                 raise ValueError('evaluation changed training state or used a different prefix')

@@ -8,7 +8,7 @@ from .checkpoint import restore_worker, save_worker
 from .data import Stream
 from .device import setup, memory
 from .messages import CHUNK
-from .state import Worker, hashes, state_hash, inventory, validate
+from .state import Worker, state_hash, inventory, validate
 from .transport import Endpoint, make_transport, counted_ddp_allreduce
 from .utils import canonical
 
@@ -34,9 +34,9 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             worker.training_model = DistributedDataParallel(worker.model,
                 device_ids=[int(worker.device.split(':')[1])], broadcast_buffers=False)
             worker.training_model.register_comm_hook(transport, counted_ddp_allreduce)
-        endpoint.send('coordinator', 'INIT', {'hashes': hashes(worker),
-                      'shapes': {n: list(p.shape) for n, p in worker.params.items()}, 'pid': os.getpid()})
-        phase, candidate, prepared = 'RELEASED', None, None
+        endpoint.send('coordinator', 'INIT', {
+            'shapes': {n: list(p.shape) for n, p in worker.params.items()}, 'pid': os.getpid()})
+        phase, candidate = 'RELEASED', None
         while True:
             command, _ = endpoint.receive('coordinator', None)
             action = endpoint.last_phase
@@ -51,28 +51,18 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                 if phase != 'LOCAL':
                     raise ValueError('reduction before local work')
                 candidate = synchronize_round(worker, transport)
-                # PREPARED through INSTALLED exchange only metadata. Hash this
-                # immutable candidate once, then independently verify at RELEASE.
-                prepared = hashes(worker, candidate)
                 phase = 'PREPARED'
-                endpoint.send('coordinator', 'PREPARED', {'hashes': prepared})
-            elif action == 'COMMIT':
-                if phase != 'PREPARED' or command['hashes'] != prepared:
-                    raise ValueError('candidate disagreement')
-                phase = 'COMMIT'
-                endpoint.send('coordinator', 'INSTALLED', {'hashes': prepared})
+                endpoint.send('coordinator', 'PREPARED', {'step': step})
             elif action == 'RELEASE':
-                if (phase != 'COMMIT' or command['workers'] != workers or
-                        hashes(worker, candidate) != prepared or
-                        any(command['hashes'].get(n) != h for n, h in prepared.items())):
+                if phase != 'PREPARED' or command['workers'] != workers or command['step'] != step:
                     raise ValueError('incomplete release')
                 worker.release(candidate)
-                candidate, prepared, phase = None, None, 'RELEASED'
+                candidate, phase = None, 'RELEASED'
                 endpoint.send('coordinator', 'RELEASED', {'step': step})
                 endpoint.round += 1
                 endpoint.accepted.clear()
             elif action == 'EVALUATE':
-                if phase != 'RELEASED' or any(command['hashes'].get(n) != h for n, h in hashes(worker).items()):
+                if phase != 'RELEASED' or command['step'] != step:
                     raise ValueError('unreleased snapshot')
                 endpoint.accepted.clear()
                 for name, holders in cfg['holders'].items():
@@ -80,9 +70,7 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                         continue
                     request, _ = endpoint.receive('evaluator', 'SNAPSHOT_REQUEST')
                     source = worker.x[name] if worker.x else worker.params[name]
-                    # The released snapshot was checked above and is checked again
-                    # by the evaluator after assembly.
-                    if request != {'component': name, 'hash': command['hashes'][name]['x']}:
+                    if request['component'] != name:
                         raise ValueError('snapshot request mismatch')
                     flat = source.view(-1)
                     for chunk, start in enumerate(range(0, flat.numel(), CHUNK // 4)):
@@ -99,7 +87,8 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                     raise ValueError('inspection before release')
                 validate(worker, step)
                 endpoint.send('coordinator', 'INSPECTED', {
-                    'state_hash': state_hash(worker), 'inventory': inventory(worker), 'clipped': worker.clipped,
+                    'state_hash': state_hash(worker) if command['include_state'] else None,
+                    'inventory': inventory(worker), 'clipped': worker.clipped,
                     'rss': memory(worker.device)['rss_peak_bytes'],
                     'stats': {**endpoint.stats(), 'collectives': transport.stats()},
                     'profile': memory(worker.device)})

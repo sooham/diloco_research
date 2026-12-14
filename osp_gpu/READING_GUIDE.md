@@ -37,10 +37,10 @@ Read each row below with the question in mind. Follow the named functions first 
 | 2 | [models.model_config](models.py) → [ownership.assignment_for, parameter_shapes, manifest](ownership.py) | Draw the six block holder lists. Derive P by counting each named tensor once and P_i by counting only tensors held by worker i. Derive the payload as two FP32 transfers per extra holder per element. |
 | 3 | [models.make_model, Model, ResidualBlock, initialize_parameters, parameter_map](models.py) | Trace Model.forward for workers 0 and 1. Which blocks are absent? Why should the same named tensor start identically on 0 and 3 despite different neighbors? Compare [test_models](tests/test_models.py) and the [original fixture](tests/fixtures/original_models.py). |
 | 4 | [data.Stream.from_config, batch_for, ids](data.py) → [device.setup and autocast](device.py) | How do step and worker ID choose examples? Distinguish the effective batch from the microbatches used to accumulate one gradient. See [test_data](tests/test_data.py). |
-| 5 | [optim.optimizer and schedule](optim.py) → [state.Worker, release, validate, hashes, state_hash](state.py) | Sketch current parameters, reference x, outer momentum b and local AdamW moments separately. Which must agree across holders? Which can differ? Check the LR floor in [test_optim](tests/test_optim.py). |
+| 5 | [optim.optimizer and schedule](optim.py) → [state.Worker, release, validate, state_hash](state.py) | Sketch current parameters, reference x, outer momentum b and local AdamW moments separately. Which must agree across holders? Which can differ? Check the LR floor in [test_optim](tests/test_optim.py). |
 | 6 | [algorithms.local_steps and synchronize_round](algorithms.py) → [tests.reference.Reference.advance](tests/reference.py) | Locate each optimizer step, clipping operation and average. Compare the two implementations line by line. The reference spells out the recurrence separately but shares helpers including Stream and schedule. |
 | 7 | [messages.Endpoint](messages.py) → [transport.Endpoint, SocketTransport.mean and clipping_factor](transport.py) | Trace one tensor out and back. Check how averaged gradients reach parameter.grad and why only the first holder contributes each squared norm. See [test_transport](tests/test_transport.py). |
-| 8 | [runtime.ProcessTraining._advance and agree](runtime.py) beside [worker.worker_main](worker.py) | Pair every send with its receiver. Who computes the mean? Who checks hashes? Where can a failed worker prevent evaluation or saving? See [test_runtime](tests/test_runtime.py). |
+| 8 | [runtime.ProcessTraining._advance](runtime.py) beside [worker.worker_main](worker.py) | Pair every send with its receiver. Who computes the mean? Who checks completion steps? Where can a failed worker prevent evaluation or saving? See [test_runtime](tests/test_runtime.py). |
 
 ### Pencil check for step 6
 
@@ -54,12 +54,11 @@ Now read [the equivalence test](tests/test_runtime.py#L28). Predict why full-cov
 coordinator       workers
 LOCAL          →  local_steps → LOCAL_DONE
 REDUCE         →  synchronize_round among holders → PREPARED
-agree             compare candidate hashes at coordinator
-COMMIT         →  check candidate hashes → INSTALLED
+                  wait for every PREPARED at the expected step
 RELEASE        →  Worker.release → RELEASED
 ```
 
-The coordinator also sends RELEASE to the evaluator. synchronize_round already writes candidate weights. COMMIT checks the candidate. Only RELEASE updates the reference and outer momentum and permits the next round. Check where the coordinator increments step by H and round by one.
+The coordinator also sends RELEASE to the evaluator. synchronize_round already writes candidate weights. The coordinator checks round progress without hashing candidate tensors. Only RELEASE updates the reference and outer momentum and permits the next round. Check where the coordinator increments step by H and round by one.
 
 ## Second pass — verify what a result means
 

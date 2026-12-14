@@ -21,6 +21,85 @@ research gates from short checks to full C4, and `configs/` for R/WikiText, R/C4
 C8/local-data examples. Existing defaults remain compatible at the architecture
 and algorithm level; new checkpoint and ledger records use format 4.
 
+## Makefile quick start
+
+On the GPU server, run the [Makefile](../Makefile) from the repository root.
+It uses the existing screening plans and prepared C4 cache. For a new host,
+follow [C4 preparation](FULL_C4.md) first.
+
+```sh
+cd /workspace/diloco_research
+make help
+make -n ddp
+```
+
+The last command previews the launch. Choose **one** training command below
+when both GPUs are available. Each starts a fresh timestamped run with
+TensorBoard logging enabled. The runner starts both workers.
+
+| Command | Method | Plan | Synchronization |
+|---|---|---|---|
+| `make ddp` | DDP baseline | `r.json` | Full gradients every update |
+| `make diloco` | Pure DiLoCo | `d50.json` | Full-model changes every 50 updates |
+| `make sdp` | SDP | `o.json` | Shared gradients every update |
+| `make c50` | DiLoCo + SDP | `c50.json` | Shared changes every 50 updates |
+
+The default study is `screening-60m-seed7`. All four commands use the same
+study directory. The plan controls the batch sizes, step count and time cap.
+The standard screening plans use microbatches of 8 and 400 optimizer updates.
+Use `make -n diloco STUDY=full-c4-60m-seed7` to preview a different plan.
+
+| Purpose | Default path |
+|---|---|
+| Python | `/workspace/osp-env/bin/python` if present, otherwise `python3` |
+| Plans | `/workspace/osp-plans/screening-60m-seed7/` |
+| Runs | `/workspace/osp-runs/screening-60m-seed7/<method>-<timestamp>/` |
+| Events | `/workspace/osp-tensorboard/screening-60m-seed7/<method>-<timestamp>/` |
+
+Override `PYTHON`, `WORKSPACE` or `STUDY` on the make command line.
+The dashboard runs separately. If you already have port 6005 forwarded,
+open [TensorBoard](http://localhost:6005) and select the new run.
+See [Reading the dashboard](#reading-the-dashboard) for comparable curves.
+
+### Clear logs for one study
+
+| Command | Action |
+|---|---|
+| `make clean-preview` | List eligible files without moving anything |
+| `make clean` | Archive both TensorBoard events and session logs |
+| `make clean-tensorboard` | Archive only TensorBoard event files |
+| `make clean-logs` | Archive only `session-*.log` files |
+
+Cleanup uses the same `STUDY` selector as training. It moves files under
+`/workspace/osp-log-archive/<timestamp>-<id>/`, preserving their relative
+paths. This clears the working directories without freeing disk space.
+To restore a file, move it back to its original relative path under
+`/workspace`. Restart the dashboard if it still shows cached curves.
+
+Only completed, failed and paused runs with no sessions left are eligible.
+Locked, active and resumable runs are skipped. TensorBoard events must match
+the run's output path and binding. Independent comparison exports are left
+alone. Plans, data, checkpoints, ledgers, reports and `rounds.jsonl` stay in
+place so you can [replay comparisons](#compare-existing-runs-without-retraining).
+
+### Archive all experiments and clear TensorBoard
+
+Use `make clean-all-preview` to list the folders that would move. Run
+`make clean-all` to archive **every study**, regardless of `STUDY`. This
+includes paused runs, checkpoints, ledgers, reports, logs and standalone
+TensorBoard comparisons. Finish any active jobs first and avoid starting
+new ones during cleanup. A locked or unsettled run blocks the entire move.
+
+The command moves the contents of `/workspace/osp-runs/` and
+`/workspace/osp-tensorboard/` into matching subdirectories under
+`/workspace/osp-log-archive/all-<timestamp>-<id>/`. It leaves both output
+roots empty and preserves plans, datasets and earlier archives. The move
+requires the archive and outputs to share a filesystem and does not reclaim
+disk space. Restart TensorBoard if old curves remain cached.
+
+To resume a paused run, first restore its archived run and event directories
+to their original paths. Keep any newer outputs separate.
+
 ## Choosing a two-GPU C4 configuration
 
 For a matched comparison, use the four files below or generate the same four
@@ -166,10 +245,14 @@ with the loss. Parameter and optimizer checks batch their flags by device.
 Evaluation reads its loss sum once per split. DDP still averages gradients
 during the last backward pass.
 
-The worker hashes each candidate at preparation and independently at release.
-The intervening metadata exchange reuses the prepared digest. These checks,
-socket staging, and checkpoints still transfer data to the host. Round timings
-include the verification work, so compare timings using the same source revision.
+Workers report their completed step after reduction. The coordinator waits
+for all workers at the expected step, releases the round and waits for every
+acknowledgment before advancing. Initialization checks ownership and shapes.
+Training, monitoring and ordinary inspection do not hash model tensors.
+The barrier checks progress and order but cannot detect a silent numerical
+disagreement between holders. Snapshot transfers still use socket checksums.
+Checkpoints, explicit state diagnostics and final holdout integrity checks
+retain full-state fingerprints. Compare timings using the same source revision.
 
 Ctrl-C requests a clean pause at the next complete round. Resume explicitly:
 
