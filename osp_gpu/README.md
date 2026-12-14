@@ -23,9 +23,10 @@ and algorithm level; new checkpoint and ledger records use format 4.
 
 ## Makefile quick start
 
-For the separately profiled 60M DDP preset, see [DDP performance](DDP_PERFORMANCE.md).
-`make ddp-fast` uses compiled training, microbatch 32 and evaluation batch 4.
-`make ddp-bench` runs one eight-step throughput trial with the selected settings.
+See [DDP performance](DDP_PERFORMANCE.md) for the two-worker 60M C4 preset.
+`make ddp` and `make ddp-fast` use compiled features, fused linear cross-entropy,
+microbatch 64 and evaluation batch 4. Use `make ddp-matched` for the original
+matched comparison. `make ddp-bench` runs one eight-step trial of the selected settings.
 
 On the GPU server, run the [Makefile](../Makefile) from the repository root.
 It uses the existing screening plans and prepared C4 cache. For a new host,
@@ -43,13 +44,15 @@ TensorBoard logging enabled. The runner starts both workers.
 
 | Command | Method | Plan | Synchronization |
 |---|---|---|---|
-| `make ddp` | DDP baseline | `r.json` | Full gradients every update |
+| `make ddp` | Tuned DDP | `r.json` with 60M preset | Full gradients every update |
+| `make ddp-matched` | Matched DDP | `r.json` | Full gradients every update |
 | `make diloco` | Pure DiLoCo | `d50.json` | Full-model changes every 50 updates |
 | `make sdp` | SDP | `o.json` | Shared gradients every update |
 | `make c50` | DiLoCo + SDP | `c50.json` | Shared changes every 50 updates |
 
-The default study is `screening-60m-seed7`. All four commands use the same
-study directory. The plan controls the batch sizes, step count and time cap.
+The default study is `screening-60m-seed7`. The four matched commands use the same
+study directory. Tuned DDP has a separate directory. The plan controls
+the effective batch size, step count and time cap.
 The standard screening plans use microbatches of 8 and 400 optimizer updates.
 Use `make -n diloco STUDY=full-c4-60m-seed7` to preview a different plan.
 
