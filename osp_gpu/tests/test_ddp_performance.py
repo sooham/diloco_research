@@ -45,6 +45,22 @@ class Controls(unittest.TestCase):
             with self.assertRaises(ValueError):
                 tuned_spec(self.plan, *values)
 
+    def test_fused_ddp_is_explicit_and_bound(self):
+        spec, cfg = tuned_spec(self.plan, 32, 4, True, fused_ce=True)
+        self.assertTrue(cfg['fused_ce'])
+        self.assertTrue(resolve(spec)[2]['fused_ce'])
+        self.assertNotIn('fused_ce', resolve(self.plan)[1])
+        for filename in ('o.json', 'd50.json', 'c50.json'):
+            other = json.loads((PLANS / filename).read_text())
+            other['execution']['fused_ce'] = True
+            with self.assertRaisesRegex(ValueError, 'fused_ce'):
+                resolve(other)
+        with self.assertRaisesRegex(ValueError, 'fused_ce'):
+            tuned_spec(self.plan, fused_ce=1)
+        spec['execution']['precision'] = 'float32'
+        with self.assertRaisesRegex(ValueError, 'fused_ce'):
+            resolve(spec)
+
     def test_benchmark_respects_caps_and_counts_all_training_targets(self):
         self.plan['run']['seconds'] = 125
         spec, _ = tuned_spec(self.plan, bench=True)
@@ -100,7 +116,40 @@ class Controls(unittest.TestCase):
 
 @unittest.skipUnless(os.environ.get('OSP_RUN_CUDA_TESTS') == '1', 'CUDA tests require explicit opt-in')
 class CompiledCUDA(unittest.TestCase):
+    def test_fused_gradients_and_tail_with_tied_weight(self):
+        import torch
+        from torch.nn import functional as F
+        from osp_gpu.fused_ce import fused_linear_ce
+        # Uneven final tile, non-power-of-two vocab, shifted noncontiguous labels.
+        torch.manual_seed(7)
+        w = (torch.randn(1000, 128, device='cuda') * 0.1).requires_grad_()
+        ids = torch.randint(1000, (17, 1025), device='cuda')
+        x, y = ids[:, :-1], ids[:, 1:]
+        h = torch.randn(17, 1024, 128, device='cuda', requires_grad=True)
+
+        def compute(fused):
+            with torch.autocast('cuda', dtype=torch.bfloat16):
+                z = h + F.embedding(x, w)
+                if fused:
+                    loss = fused_linear_ce(z, w, y)
+                else:
+                    loss = F.cross_entropy(F.linear(z, w).flatten(0, 1), y.reshape(-1))
+            return loss.detach(), *torch.autograd.grad(loss * 0.125, (h, w))
+
+        reference, actual = compute(False), compute(True)
+        torch.testing.assert_close(actual[0], reference[0], atol=2e-5, rtol=0)
+        for gradient, expected in zip(actual[1:], reference[1:]):
+            self.assertLess(float((gradient - expected).norm() / expected.norm()), 0.005)
+        for a, b in zip(actual, compute(True)):
+            self.assertTrue(torch.equal(a, b))
+
     def test_compiled_ddp_checkpoint_and_replay(self):
+        self.check_checkpoint(False)
+
+    def test_fused_ddp_checkpoint_and_replay(self):
+        self.check_checkpoint(True)
+
+    def check_checkpoint(self, fused):
         import torch
         from osp_gpu.data import prepare
         from osp_gpu.runtime import ProcessTraining
@@ -122,7 +171,7 @@ class CompiledCUDA(unittest.TestCase):
             with ProcessTraining(**options) as eager:
                 eager.advance()
                 reference = eager.evaluate('monitor')['loss']
-            with ProcessTraining(**options, compile_ddp=True) as train:
+            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused) as train:
                 train.advance()
                 self.assertAlmostEqual(train.evaluate('monitor')['loss'], reference, delta=0.002)
                 train.save(root / 'checkpoint', {})
@@ -130,6 +179,6 @@ class CompiledCUDA(unittest.TestCase):
                 states = train.inspect(include_state=True)
                 self.assertEqual(states['worker-0']['state_hash'], states['worker-1']['state_hash'])
                 expected = train.state_hash(states)
-            with ProcessTraining(**options, compile_ddp=True, checkpoint=root / 'checkpoint') as resumed:
+            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused, checkpoint=root / 'checkpoint') as resumed:
                 resumed.advance()
                 self.assertEqual(resumed.state_hash(), expected)
