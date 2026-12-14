@@ -1,0 +1,135 @@
+"""DDP-only launch controls. Model execution requires an explicit two-GPU opt-in."""
+import copy
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from osp_gpu.run import resolve
+from osp_gpu.scripts.ddp import benchmark_metrics, tuned_spec
+
+
+ROOT = Path(__file__).resolve().parents[2]
+PLANS = ROOT / 'osp_gpu/configs/screening_c4'
+
+
+class Controls(unittest.TestCase):
+    def setUp(self):
+        self.plan = json.loads((PLANS / 'r.json').read_text())
+
+    def test_overrides_are_bound_without_touching_original(self):
+        expected = copy.deepcopy(self.plan)
+        spec, cfg = tuned_spec(self.plan, 16, 4, True)
+        self.assertEqual(self.plan, expected)
+        expected['training']['microbatch_size'] = 16
+        expected['execution'].update(evaluation_batch_size=4, compile_ddp=True)
+        self.assertEqual(spec, expected)
+        self.assertEqual(cfg['batch_size'], 512)
+        self.assertEqual(cfg['evaluation_segments'], 1024)
+        self.assertTrue(cfg['compile_ddp'])
+        self.assertNotIn('compile_ddp', resolve(self.plan)[1])
+        self.assertTrue(resolve(spec)[2]['compile_ddp'])
+
+    def test_rejects_other_arms_and_invalid_parameters(self):
+        for filename in ('o.json', 'd50.json', 'c50.json'):
+            other = json.loads((PLANS / filename).read_text())
+            with self.assertRaisesRegex(ValueError, 'native DDP'):
+                tuned_spec(other, 16, 8, True)
+            other['execution']['compile_ddp'] = True
+            with self.assertRaisesRegex(ValueError, 'compile_ddp'):
+                resolve(other)
+        for values in [(513, 4, True), (0, 8, True), (4, -1, False), (4, 4, 'False')]:
+            with self.assertRaises(ValueError):
+                tuned_spec(self.plan, *values)
+
+    def test_benchmark_respects_caps_and_counts_all_training_targets(self):
+        self.plan['run']['seconds'] = 125
+        spec, _ = tuned_spec(self.plan, bench=True)
+        self.assertEqual(spec['run']['seconds'], 125)
+        self.assertEqual(spec['run']['max_sessions'], 1)
+        self.assertEqual(spec['run']['steps'], 8)
+        self.assertEqual(spec['training'], self.plan['training'])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            report = dict(status='complete', training_targets=800, resources={},
+                          evaluations=[dict(step=0), dict(step=8, loss=8, evaluation_seconds=4, assembly_seconds=1)])
+            (path / 'report.json').write_text(json.dumps(report))
+            rows = [json.dumps(dict(step=i, round_wall_seconds=t))
+                    for i, t in enumerate([25, 7, 2, 2, 2, 2, 2, 2], 1)]
+            (path / 'rounds.jsonl').write_text('\n'.join(rows))
+            (path / 'gpu.csv').write_text('time, 0, 98, 70, 7218, 169, 56, 2800\n'
+                                         'time, 1, 98, 70, 7022, 169, 56, 2800\n'
+                                         'time, 0, 0, 0, 1, 4, 36, 2400\n')
+            result = benchmark_metrics(path)
+            self.assertEqual(result['sampled_peak_mib_by_physical_gpu'], {'0': 7218, '1': 7022})
+            self.assertEqual(result['training_targets_per_second'], 50)
+            self.assertEqual(result['median_step_seconds'], 2)
+            self.assertEqual(result['first_step_seconds'], 25)
+            (path / 'rounds.jsonl').write_text('\n'.join(rows[:-1]))
+            with self.assertRaises(ValueError):
+                benchmark_metrics(path)
+
+    def test_make_targets_keep_matched_launches_isolated(self):
+        def make(*args):
+            return subprocess.check_output(['make', '-n', *args], cwd=ROOT, text=True)
+        overrides = ('DDP_MICROBATCH=12', 'DDP_EVAL_BATCH=4', 'DDP_COMPILE=1')
+        for target in ('diloco', 'sdp', 'c50'):
+            self.assertEqual(make(target), make(target, *overrides))
+        self.assertIn('-m osp_gpu run', make('ddp'))
+        self.assertIn('--compile "1"', make('ddp-fast'))
+        self.assertIn('scripts.ddp bench', make('ddp-bench'))
+        self.assertIn('--microbatch "12"', make('ddp', *overrides))
+
+    def test_preview_creates_no_run(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = Path(tmp) / 'osp-plans/study'
+            plan.mkdir(parents=True)
+            (plan / 'r.json').write_text(json.dumps(self.plan))
+            text = subprocess.check_output(['make', '-s', 'ddp-fast', 'DDP_PREVIEW=1', 'STUDY=study',
+                                             f'PYTHON={sys.executable}', f'WORKSPACE={tmp}'], cwd=ROOT, text=True)
+            actual = json.loads(text)
+            self.assertTrue(actual['spec']['execution']['compile_ddp'])
+            self.assertEqual(actual['spec']['training']['microbatch_size'], 32)
+            self.assertEqual(actual['spec']['execution']['evaluation_batch_size'], 4)
+            self.assertIn('study-ddp-tuned-', actual['experiment_dir'])
+            self.assertFalse((Path(tmp) / 'osp-runs').exists())
+
+
+@unittest.skipUnless(os.environ.get('OSP_RUN_CUDA_TESTS') == '1', 'CUDA tests require explicit opt-in')
+class CompiledCUDA(unittest.TestCase):
+    def test_compiled_ddp_checkpoint_and_replay(self):
+        import torch
+        from osp_gpu.data import prepare
+        from osp_gpu.runtime import ProcessTraining
+        if torch.cuda.device_count() < 2:
+            self.skipTest('two CUDA devices required')
+        os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for split in ('train', 'monitor'):
+                (root / split).write_text((split + ' compiled ddp\n') * 1000)
+            data = {'source': 'local', 'format': 'text', 'splits': {
+                split: {'files': [str(root / split)]} for split in ('train', 'monitor')}}
+            prepare(root / 'cache', data)
+            options = dict(kind='lm', arm='R', workers=2, batch_size=4, microbatch_size=2,
+                           model={'n_layer': 1, 'n_embd': 64, 'n_head': 1, 'head_dim': 64, 'block_size': 32},
+                           dataset=data, data_root=root / 'cache', evaluation_segments=4, evaluation_batch_size=2,
+                           precision='bfloat16', attention_backend='flash', devices=['cuda:0', 'cuda:1'],
+                           transport='nccl', gradient_backend='ddp', timeout=150)
+            with ProcessTraining(**options) as eager:
+                eager.advance()
+                reference = eager.evaluate('monitor')['loss']
+            with ProcessTraining(**options, compile_ddp=True) as train:
+                train.advance()
+                self.assertAlmostEqual(train.evaluate('monitor')['loss'], reference, delta=0.002)
+                train.save(root / 'checkpoint', {})
+                train.advance()
+                states = train.inspect(include_state=True)
+                self.assertEqual(states['worker-0']['state_hash'], states['worker-1']['state_hash'])
+                expected = train.state_hash(states)
+            with ProcessTraining(**options, compile_ddp=True, checkpoint=root / 'checkpoint') as resumed:
+                resumed.advance()
+                self.assertEqual(resumed.state_hash(), expected)

@@ -34,7 +34,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   evaluation_segments=128, workers=4, assignment=None, dataset=None,
                   batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None,
                   optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
-                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual'):
+                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
+                  compile_ddp=False):
     """Defaults preserve the original architecture and four-worker experiment.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
@@ -86,6 +87,10 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
         raise ValueError('gradient_backend must be manual or ddp')
     if gradient_backend == 'ddp' and (policy['family'] != 'R' or transport != 'nccl'):
         raise ValueError('DDP requires full-model R with NCCL')
+    if type(compile_ddp) is not bool or (compile_ddp and (gradient_backend != 'ddp' or kind != 'lm')):
+        raise ValueError('compile_ddp requires a boolean and is only available for native DDP language models')
+    if compile_ddp:
+        policy['compile_ddp'] = True
     if precision not in ('float32', 'bfloat16') or attention_backend not in ('math', 'flash'):
         raise ValueError('unsupported precision or attention backend')
     if attention_backend == 'flash' and (precision != 'bfloat16' or any(d == 'cpu' for d in devices)):

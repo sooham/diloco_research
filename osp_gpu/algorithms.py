@@ -42,8 +42,12 @@ def local_steps(worker, stream, step, count):
             context = model.no_sync() if cfg['gradient_backend'] == 'ddp' and end_index < len(x) else nullcontext()
             with context, autocast(cfg, worker.device):
                 targets = y[start_index:end_index]
-                logits = model(x[start_index:end_index])
-                loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
+                if cfg.get('compile_ddp'):
+                    logits = None  # The compiled objective returns only the scalar loss.
+                    loss = model(x[start_index:end_index], targets)
+                else:
+                    logits = model(x[start_index:end_index])
+                    loss = F.cross_entropy(logits.reshape(-1, logits.shape[-1]), targets.reshape(-1))
                 weighted_loss = loss * ((end_index - start_index) / len(x))
             weighted_loss.backward()
             loss_sum.add_(weighted_loss.detach())

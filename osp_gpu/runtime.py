@@ -31,7 +31,7 @@ class ProcessTraining:
                  evaluation_batch_size=None, shuffle_block_segments=None, optimizer=None,
                  lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
-                 verified_data=None):
+                 verified_data=None, compile_ddp=False):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError('timeout must be positive')
         if type(concurrent) is not bool:
@@ -44,7 +44,7 @@ class ProcessTraining:
                                  shuffle_block_segments=shuffle_block_segments, optimizer=optimizer,
                                  lr_schedule=lr_schedule, outer_optimizer=outer_optimizer, grad_clip_norm=grad_clip_norm,
                                  microbatch_size=microbatch_size, precision=precision, attention_backend=attention_backend,
-                                 gradient_backend=gradient_backend)
+                                 gradient_backend=gradient_backend, compile_ddp=compile_ddp)
         if gradient_backend == 'ddp' and not concurrent:
             raise ValueError('DDP backward requires concurrent workers')
         if self.cfg['kind'] == 'lm' and verified_data is None:

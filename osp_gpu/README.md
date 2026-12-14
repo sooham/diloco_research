@@ -23,6 +23,10 @@ and algorithm level; new checkpoint and ledger records use format 4.
 
 ## Makefile quick start
 
+For the separately profiled 60M DDP preset, see [DDP performance](DDP_PERFORMANCE.md).
+`make ddp-fast` uses compiled training, microbatch 32 and evaluation batch 4.
+`make ddp-bench` runs one eight-step throughput trial with the selected settings.
+
 On the GPU server, run the [Makefile](../Makefile) from the repository root.
 It uses the existing screening plans and prepared C4 cache. For a new host,
 follow [C4 preparation](FULL_C4.md) first.

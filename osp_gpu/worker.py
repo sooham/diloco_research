@@ -1,6 +1,7 @@
 """One training process: execute commands and expose only released state."""
 from hashlib import sha256
 import os
+import torch
 from torch.nn.parallel import DistributedDataParallel
 
 from .algorithms import local_steps, synchronize_round
@@ -11,6 +12,17 @@ from .messages import CHUNK
 from .state import Worker, state_hash, inventory, validate
 from .transport import Endpoint, make_transport, counted_ddp_allreduce
 from .utils import canonical
+
+
+class DDPObjective(torch.nn.Module):
+    """Compile forward and cross-entropy together, keeping DDP and AdamW outside."""
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, tokens, targets):
+        logits = self.model(tokens)
+        return torch.nn.functional.cross_entropy(logits.flatten(0, 1), targets.reshape(-1))
 
 
 def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, rendezvous, verified_data=None):
@@ -31,7 +43,11 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
         validate(worker, step)
         transport = make_transport(rank, cfg, endpoint, rendezvous, timeout)
         if cfg['gradient_backend'] == 'ddp':
-            worker.training_model = DistributedDataParallel(worker.model,
+            # Keep the original parameter identities for optimizer, snapshots and restart.
+            module = worker.model
+            if cfg.get('compile_ddp'):
+                module = torch.compile(DDPObjective(module), dynamic=False)
+            worker.training_model = DistributedDataParallel(module,
                 device_ids=[int(worker.device.split(':')[1])], broadcast_buffers=False)
             worker.training_model.register_comm_hook(transport, counted_ddp_allreduce)
         endpoint.send('coordinator', 'INIT', {
@@ -64,6 +80,10 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             elif action == 'EVALUATE':
                 if phase != 'RELEASED' or command['step'] != step:
                     raise ValueError('unreleased snapshot')
+                # The evaluator is a separate process. It cannot use this rank's
+                # cached activation buffers, even while the rank is paused.
+                if cfg.get('compile_ddp') and worker.device == cfg['evaluation_device']:
+                    torch.cuda.empty_cache()
                 endpoint.accepted.clear()
                 for name, holders in cfg['holders'].items():
                     if holders[0] != rank:

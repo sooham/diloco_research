@@ -33,7 +33,7 @@ def resolve(spec):
         'training': {'seed', 'lr', 'compute_schedule', 'batch_size', 'shuffle_block_segments',
                      'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
-                      'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend'},
+                      'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend', 'compile_ddp'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target', 'allow_data_reuse'},
     }
     for section, keys in permitted.items():
