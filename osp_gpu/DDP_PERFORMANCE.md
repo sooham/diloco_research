@@ -62,8 +62,11 @@ Use the original matched runs for cross-method comparisons. Changes in
 batching and compiled arithmetic can produce small rounding differences.
 
 The launcher checks for exactly two GeForce RTX 5090s via `nvidia-smi`.
-It checks the C4 model size (59,905,024 or 150,846,208 parameters), context,
-vocabulary, precision, attention backend, worker count and batch size.
+It checks the C4 dimensions (3 or 12 blocks, width 896, 16 heads of width
+64 and MLP ratio 4), context, vocabulary, precision, attention backend, worker
+count and batch size. The same presets are available for RoPE, RMSNorm and
+SwiGLU. The original measurements used learned positions, LayerNorm and GELU.
+Recheck memory and throughput on the new architecture.
 On other hardware or when detection fails, it uses the original 60M preset
 and leaves the 150M plan alone. `DDP_HARDWARE=original` forces that behavior.
 `DDP_HARDWARE=5090` explicitly selects the 5090 presets on compatible plans.

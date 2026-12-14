@@ -127,7 +127,7 @@ class Controls(unittest.TestCase):
 
     def test_profile_plans_are_bounded_and_use_the_same_cache(self):
         profiles = list(plans(Path('/workspace')))
-        self.assertEqual([resolve(s)[1]['P'] for _, s in profiles], [59905024, 150846208])
+        self.assertEqual([resolve(s)[1]['P'] for _, s in profiles], [59299968, 151181184])
         self.assertEqual(profiles[0][1]['dataset'], profiles[1][1]['dataset'])
         for path, spec in profiles:
             self.assertEqual(path.name, 'r.json')

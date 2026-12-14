@@ -67,6 +67,21 @@ def cyclic_holders(block, coverage=0.5, n_layer=6, workers=4):
     return tuple(holders[block])
 
 
+def mlp_dimensions(config):
+    """Return packed input-projection width and down-projection input width.
+
+    Match three SwiGLU matrices to the two GELU matrices at the requested
+    expansion. Round up to 128 channels for catalog models, 8 for tiny tests.
+    """
+    width = config['n_embd']
+    hidden = config['mlp_ratio'] * width
+    if config['kind'] == 'lm' and config.get('activation', 'swiglu') == 'swiglu':
+        alignment = 128 if width >= 512 else 8
+        hidden = ((2 * hidden + 3 * alignment - 1) // (3 * alignment)) * alignment
+        return 2 * hidden, hidden
+    return hidden, hidden
+
+
 def parameter_shapes(config):
     """Describe unique tensors using the same global names as models.Model.
 
@@ -75,19 +90,23 @@ def parameter_shapes(config):
     """
     shapes = {}
     width = config['n_embd']
+    up, down = mlp_dimensions(config)
+    bias = config.get('linear_bias', config['kind'] != 'lm')
 
-    def linear(name, inputs, outputs, bias=True):
+    def linear(name, inputs, outputs):
         shapes[name + '.weight'] = [outputs, inputs]
         if bias:
             shapes[name + '.bias'] = [outputs]
 
     def norm(name):
         shapes[name + '.weight'] = [width]
-        shapes[name + '.bias'] = [width]
+        if config['kind'] != 'lm' or config.get('norm', 'rmsnorm') == 'layernorm':
+            shapes[name + '.bias'] = [width]
 
     if config['kind'] == 'lm':
         shapes['embedding.weight'] = [config['vocab_size'], width]
-        shapes['position.weight'] = [config['block_size'], width]
+        if config.get('position_encoding', 'rope') == 'learned':
+            shapes['position.weight'] = [config['block_size'], width]
     else:
         linear('stem', config['input_dim'], width)
         linear('head', width, config['output_dim'])
@@ -102,8 +121,8 @@ def parameter_shapes(config):
             linear(prefix + 'proj', attention, width)
         else:
             norm(prefix + 'norm')
-        linear(prefix + 'fc1', width, config['mlp_ratio'] * width)
-        linear(prefix + 'fc2', config['mlp_ratio'] * width, width)
+        linear(prefix + 'fc1', width, up)
+        linear(prefix + 'fc2', down, width)
     return dict(sorted(shapes.items()))
 
 

@@ -13,7 +13,7 @@ from .config import configuration
 from .data import data_identity, validate_capacity
 from .data_verification import verify_data
 from .guard import locked, reserve, finish, supervise
-from .metrics import communication, add_communication, training_flops_per_step, evaluation_flops
+from .metrics import communication, add_communication, training_flops, evaluation_flops
 from .runtime import ProcessTraining
 from .tensorboard_logging import TensorBoard, event_directory, method_name, writer_type
 from .utils import canonical, file_hash, write
@@ -57,6 +57,10 @@ def resolve(spec):
         raise ValueError('parallel_monitor requires concurrent workers')
     spec['dataset'] = cfg['dataset']
     arguments['dataset'] = cfg['dataset']
+    # Freeze the effective architecture choices in generated plans and run.json.
+    if cfg['kind'] == 'lm':
+        for key in ('position_encoding', 'rope_theta', 'norm', 'activation', 'linear_bias', 'residual_init'):
+            spec['model'][key] = cfg['model'][key]
     # Store the effective optimizer/schedule values even when the input omitted defaults.
     for key in ('lr', 'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm'):
         spec['training'][key] = cfg[key]
@@ -224,7 +228,7 @@ def run_child(root, resume=False):
                       resources=resources,
                       clipped_updates={name: value['clipped'] for name, value in inspected.items() if name.startswith('worker-')},
                       state_inventory={name: value['inventory'] for name, value in inspected.items()},
-                      estimated_training_flops=train.step * training_flops_per_step(cfg),
+                      estimated_training_flops=training_flops(cfg, train.step),
                       training_targets=train.step * cfg['num_workers'] * cfg['batch_size'] *
                           (cfg['model']['block_size'] if cfg['kind'] == 'lm' else 1),
                       elapsed_child_seconds=previous.get('elapsed_child_seconds', 0) + time.monotonic() - started)

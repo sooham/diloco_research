@@ -26,6 +26,12 @@
     },
     "model": {
       "kind": "lm",
+      "position_encoding": "rope",
+      "rope_theta": 10000.0,
+      "norm": "rmsnorm",
+      "activation": "swiglu",
+      "linear_bias": false,
+      "residual_init": "global_depth",
       "vocab_size": 32000,
       "block_size": 1024,
       "mlp_ratio": 4
@@ -86,7 +92,7 @@
         "attention_width": 1024,
         "key_head_dim": 64,
         "value_head_dim": 64,
-        "feedforward_intermediate_dim": 3584
+        "feedforward_intermediate_dim": 2432
       }
     },
     "diloco_150M": {
@@ -100,7 +106,7 @@
         "attention_width": 1024,
         "key_head_dim": 64,
         "value_head_dim": 64,
-        "feedforward_intermediate_dim": 3584
+        "feedforward_intermediate_dim": 2432
       }
     },
     "diloco_400M": {
@@ -114,7 +120,7 @@
         "attention_width": 1536,
         "key_head_dim": 128,
         "value_head_dim": 128,
-        "feedforward_intermediate_dim": 6144
+        "feedforward_intermediate_dim": 4096
       }
     }
   }

@@ -27,7 +27,12 @@ class PilotConfig(unittest.TestCase):
         shapes = parameter_shapes(cfg)
         self.assertEqual(shapes['blocks.0.qkv.weight'], [3072, 896])
         self.assertEqual(shapes['blocks.0.proj.weight'], [896, 1024])
-        self.assertEqual(shapes['blocks.0.fc1.weight'], [3584, 896])
+        self.assertEqual(shapes['blocks.0.fc1.weight'], [4864, 896])
+        self.assertEqual(shapes['blocks.0.fc2.weight'], [896, 2432])
+        self.assertNotIn('blocks.0.fc1.bias', shapes)
+        legacy = parameter_shapes({**cfg, 'activation': 'gelu', 'linear_bias': True})
+        self.assertEqual(legacy['blocks.0.fc1.weight'], [3584, 896])
+        self.assertEqual(legacy['blocks.0.fc1.bias'], [3584])
         with self.assertRaises(ValueError):
             model_config(head_dim=0)
 

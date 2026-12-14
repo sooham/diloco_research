@@ -13,8 +13,11 @@ tokenizer, packed corpus, worker sampling, effective batch, precision, inner
 optimizer, learning-rate schedule, and monitoring prefix.
 
 The [recorded preliminary runs](reports/preliminary_c4/README.md) used microbatches
-of 2 for R, D50, and C50. The current templates use 8, keeping the same
-effective batch. The additional [O configuration](configs/preliminary_o_c4.json)
+of 2 for R, D50, and C50. They used learned positions, LayerNorm and GELU.
+The current templates use microbatches of 8 at the same effective batch size
+and default to RoPE, RMSNorm, SwiGLU, bias-free projections and residual
+initialization scaled by global depth. Use the archived revision to
+reproduce the recorded runs. The additional [O configuration](configs/preliminary_o_c4.json)
 provides a separate SDP-only check with R's four-update, 300-second limits and
 C50's fixed assignment. O averages gradients among holders every update and has
 no outer optimizer. For equal training exposure across all four methods, use
@@ -23,7 +26,7 @@ the [matched comparison configurations](FULL_C4.md).
 | Setting | Preliminary choice | Evidence or limitation |
 |---|---|---|
 | Model | 3 layers, residual width 896, 16 heads, head dimension 64, vocabulary 32,000 | DiLoCo Table 1, nominal 60M; exact parameter count is reported by validation |
-| MLP | Width 3,584 | 4x residual width, consistent with Chinchilla |
+| MLP | Packed SwiGLU, hidden width 2,432 | Reference GELU expansion of 4× |
 | Context | 1,024 tokenizer tokens | DiLoCo Table 5; these are not UTF-8 bytes |
 | Inner optimizer | AdamW, peak LR 0.0004, matrix weight decay 0.1 | DiLoCo Table 5 |
 | Warmup | 1,000 updates | DiLoCo Table 5; deliberately not compressed into the short check |
@@ -31,7 +34,7 @@ the [matched comparison configurations](FULL_C4.md).
 | DiLoCo | H=50; outer Nesterov LR 0.7, momentum 0.9 | Published H ablation and selected outer optimizer; private Adam moments persist |
 | Initialization/data regime | From scratch, shuffled IID segments | Published ablation choices |
 | Workers | Two, one RTX 5070 per worker | Explicit user-approved reduction from the paper's 4+ replicas |
-| Transformer details | Existing pre-LayerNorm, GELU, learned positions, tied embeddings, no dropout | Repository implementation; not a claim of exact Chinchilla reproduction |
+| Transformer details | Pre-RMSNorm, SwiGLU, RoPE, tied embeddings, no dropout | Repository implementation; not a claim of exact Chinchilla reproduction |
 | Tokenizer | Public T5-small SentencePiece, 32,000 pieces, EOS after each document | Implementation choice; not the unavailable original DiLoCo tokenizer |
 | Other optimizer details | Betas 0.9/0.95, epsilon 1e-8, vector decay 0, clipping 1 | Explicit repository choices; not asserted to be specified by DiLoCo |
 | Schedule after warmup | Cosine to 0.1x at update 88,000 | Explicit continuation choice; preliminary runs never reach this part |

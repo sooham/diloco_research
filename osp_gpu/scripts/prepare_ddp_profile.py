@@ -12,7 +12,7 @@ def plans(workspace):
     catalog = json.loads((package / 'diloco.json').read_text())
     for scale in ('60M', '150M'):
         spec = json.loads((package / 'configs/screening_c4/r.json').read_text())
-        spec['model'].update(catalog['variants']['diloco_' + scale]['model'])
+        spec['model'] = {**catalog['common']['model'], **catalog['variants']['diloco_' + scale]['model']}
         spec['data_root'] = str(workspace / 'osp-data/c4-ddp-profile')
         splits = spec['dataset']['splits']
         splits['train']['max_bytes'] = 128 * 2**20

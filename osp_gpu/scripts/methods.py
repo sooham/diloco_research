@@ -9,17 +9,15 @@ from ..comparison import subnetwork_assignment
 from ..ownership import assignment_for
 from ..run import launch, resolve
 from ..utils import write
-from .ddp import has_5090_pair, profile_launch
+from .ddp import has_5090_pair, profile_depth, profile_launch
 
 
 def tuned_spec(plan, *, microbatch=None, evaluation_batch=8, parallel_monitor=True, bench=False):
     """Keep the matched plan, synchronization interval and effective batch intact."""
     _, base, _ = resolve(plan)
-    layers = base['model']['n_layer']
-    if (base['kind'] != 'lm' or base['family'] not in ('D', 'O', 'C') or base['num_workers'] != 2
-            or (layers, base['P']) not in ((3, 59905024), (12, 150846208))
-            or base['batch_size'] != 512 or base['model']['block_size'] != 1024
-            or base['model']['vocab_size'] != 32000 or base['dataset'].get('path') != 'allenai/c4'
+    layers = profile_depth(base['model'])
+    if (layers is None or base['family'] not in ('D', 'O', 'C') or base['num_workers'] != 2
+            or base['batch_size'] != 512 or base['dataset'].get('path') != 'allenai/c4'
             or base['precision'] != 'bfloat16' or base['attention_backend'] != 'flash'
             or base['transport'] != 'nccl' or not plan['execution'].get('concurrent', True)):
         raise ValueError('expected a two-worker 60M/150M C4 DiLoCo, SDP or combined plan')

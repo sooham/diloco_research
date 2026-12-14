@@ -52,7 +52,7 @@ def specifications(stage, steps, seconds, data_root, *, seed=7, model_scale='60M
     root = Path(__file__).resolve().parent
     base = json.loads((root / 'configs/preliminary_r_c4.json').read_text())
     catalog = json.loads((root / 'diloco.json').read_text())
-    base['model'].update(catalog['variants']['diloco_' + model_scale]['model'])
+    base['model'] = {**catalog['common']['model'], **catalog['variants']['diloco_' + model_scale]['model']}
     assignment = subnetwork_assignment(base['model']['n_layer'], workers, coverage)
     base['experiment']['workers'] = workers
     base['execution']['devices'] = [f'cuda:{rank}' for rank in range(workers)]

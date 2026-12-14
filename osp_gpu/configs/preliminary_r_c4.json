@@ -1,6 +1,12 @@
 {
   "model": {
     "kind": "lm",
+    "position_encoding": "rope",
+    "rope_theta": 10000.0,
+    "norm": "rmsnorm",
+    "activation": "swiglu",
+    "linear_bias": false,
+    "residual_init": "global_depth",
     "n_layer": 3,
     "n_embd": 896,
     "n_head": 16,

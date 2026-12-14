@@ -89,10 +89,18 @@ class Comparison(unittest.TestCase):
         self.assertEqual(len({p for name in ('monitor', 'tune', 'holdout') for p in splits[name]['files']}), 3)
 
     def test_larger_architecture_counts_and_balanced_fixed_assignment(self):
-        for scale in ('150M', '400M'):
+        for scale, full, local in [('150M', 151181184, 89927040), ('400M', 388929024, 219041280)]:
             specs = specifications('screening', 400, 3600, '/workspace/proposed-data', model_scale=scale)
             self.assert_matched_arms(specs)
             self.assertEqual(specs['R']['model']['n_layer'], 12)
+            self.assertEqual(specs['R']['model']['position_encoding'], 'rope')
+            self.assertEqual(specs['R']['model']['norm'], 'rmsnorm')
+            self.assertEqual(specs['R']['model']['activation'], 'swiglu')
+            self.assertFalse(specs['R']['model']['linear_bias'])
+            self.assertEqual(specs['R']['model']['residual_init'], 'global_depth')
+            four = specifications('screening', 400, 3600, '/no/data', model_scale=scale, workers=4)
+            self.assertEqual(resolve(four['D50'])[1]['P'], full)
+            self.assertEqual(resolve(four['C50'])[1]['P_i'], [local] * 4)
             holders = specs['C50']['experiment']['assignment']['block_holders']
             self.assertEqual([sum(rank in h for h in holders) for rank in (0, 1)], [6, 6])
             self.assertTrue(all(len(h) == 1 for h in holders))
@@ -121,8 +129,8 @@ class Comparison(unittest.TestCase):
                                    if len(owners) > 1 and rank in owners) for rank in range(4)]
                     self.assertEqual(len(set(volumes)), 1)
                     if replicas == 2:
-                        self.assertEqual(volumes, [360875008] * 4)
-                        self.assertEqual(plan['P_i'], [90218752] * 4)
+                        self.assertEqual(volumes, [359708160] * 4)
+                        self.assertEqual(plan['P_i'], [89927040] * 4)
                         self.assertFalse(set(groups[0]) & set(groups[-1]))
                         self.assertTrue(all(len(set(a) & set(b)) == 1 for a, b in zip(groups, groups[1:])))
 

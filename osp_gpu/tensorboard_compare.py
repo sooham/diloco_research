@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .metrics import training_flops_per_step
+from .metrics import training_flops
 
 
 def targets_per_step(cfg):
@@ -78,7 +78,7 @@ def comparison_metrics(cfg, value):
     }
     flops = value.get('estimated_training_flops')
     if flops is None:
-        flops = step * training_flops_per_step(cfg)
+        flops = training_flops(cfg, step)
     metrics['Budget/estimated_training_TFLOPs'] = flops / 1e12
     if 'elapsed_child_seconds' in value:
         metrics['Budget/elapsed_child_seconds'] = value['elapsed_child_seconds']

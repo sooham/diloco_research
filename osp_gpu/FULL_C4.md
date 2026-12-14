@@ -101,9 +101,10 @@ prepared cache.
 All four share seed 7, the T5-small SentencePiece vocabulary of 32,000 pieces,
 an EOS after each document, and BF16 FlashAttention with FP32 parameters and
 optimizer state. The three-block Transformer uses residual width 896, 16 heads
-of width 64, and MLP width 3,584. R and D50 replicate all 59,905,024 parameters.
+of width 64, RoPE, RMSNorm and SwiGLU with hidden width 2,432.
+R and D50 replicate all 59,299,968 parameters.
 O and C50 share block 0 and the input/output components. GPU 0 additionally
-owns block 1 and GPU 1 owns block 2, giving 49,800,448 parameters per worker.
+owns block 1 and GPU 1 owns block 2, giving 49,090,944 parameters per worker.
 
 Each worker accumulates 64 microbatches of eight sequences and applies AdamW
 once per update. The peak learning rate is 0.0004, with 1,000 warmup updates and

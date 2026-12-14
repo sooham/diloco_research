@@ -42,14 +42,49 @@ class Config(unittest.TestCase):
         self.assertEqual(experiment('C8', 1)['coverage'], 1)
 
     def test_fixed_counts_and_positive_coverage(self):
-        for size, full, owned in [('tiny', 1239040, 842496), ('small', 19111936, 12807168)]:
-            plan = configuration('lm', 'C32', model_size=size)
-            self.assertEqual(plan['P'], full)
-            self.assertEqual(plan['P_i'], [owned] * 4)
+        legacy = dict(norm='layernorm', position_encoding='learned', activation='gelu',
+                      linear_bias=True, residual_init='standard')
+        for options, tiny, small, payload in [
+                ({}, (1220224, 824448), (19405312, 12980736), 16620544),
+                (legacy, (1239040, 842496), (19111936, 12807168), 17047552)]:
+            for size, (full, owned) in [('tiny', tiny), ('small', small)]:
+                plan = configuration('lm', 'C32', model_size=size, model=options)
+                self.assertEqual(plan['P'], full)
+                self.assertEqual(plan['P_i'], [owned] * 4)
+                if size == 'tiny':
+                    self.assertEqual(plan['socket_training_payload_bytes_per_round'], payload)
         for coverage in (.5, .75, 1):
             self.assertTrue(all(cyclic_holders(block, coverage) for block in range(6)))
-        plan = configuration('lm', 'C32')
-        self.assertEqual(plan['socket_training_payload_bytes_per_round'], 17047552)
+
+    def test_lm_architecture_defaults_and_independent_choices(self):
+        original = dict(specification(), model={'kind': 'lm'}, data_root='/no/data')
+        spec, plan, _ = resolve(original)
+        for key, value in [('activation', 'swiglu'), ('norm', 'rmsnorm'),
+                           ('linear_bias', False), ('residual_init', 'global_depth'),
+                           ('position_encoding', 'rope'), ('rope_theta', 10000.)]:
+            self.assertNotIn(key, original['model'])
+            self.assertEqual(spec['model'][key], value)
+            self.assertEqual(plan['model'][key], value)
+        self.assertEqual(resolve(spec)[1], plan)
+        for norm in ('rmsnorm', 'layernorm'):
+            for position in ('rope', 'learned'):
+                options = dict(norm=norm, position_encoding=position, rope_theta=5000)
+                cfg = configuration('lm', 'C2', model=options)
+                self.assertEqual('position.weight' in cfg['holders'], position == 'learned')
+                for name in ('norm', 'blocks.0.norm1', 'blocks.0.norm2'):
+                    self.assertIn(name + '.weight', cfg['shapes'])
+                    self.assertEqual(name + '.bias' in cfg['shapes'], norm == 'layernorm')
+                self.assertNotIn('blocks.0.proj.bias', cfg['shapes'])
+                self.assertEqual(cfg['model']['rope_theta'], 5000)
+
+    def test_invalid_lm_architecture_choices(self):
+        for model in [dict(linear_bias=1), dict(residual_init='local'),
+                      dict(activation='relu'), dict(norm='batchnorm'), dict(position_encoding='absolute'),
+                      dict(head_dim=7), dict(n_embd=28, n_head=4),
+                      *(dict(rope_theta=x) for x in (0, -2, True, '10', float('nan'), float('inf')))]:
+            with self.subTest(model=model), self.assertRaises(ValueError):
+                configuration('lm', model=model)
+        configuration('lm', model=dict(position_encoding='learned', head_dim=7))
 
     def test_devices_data_shape_and_round_boundaries(self):
         for devices in (['cuda:0'] * 4, ['cpu'] * 4, ['cuda:0', 'cuda:1']):
@@ -102,7 +137,8 @@ class Config(unittest.TestCase):
                         model={'n_layer': layers, 'n_embd': 48, 'n_head': 3, 'block_size': 257},
                         assignment={'strategy': 'cyclic', 'replicas': 1, 'shared_blocks': [0]})
                     self.assertEqual(plan['workers'], [f'worker-{i}' for i in range(workers)])
-                    self.assertEqual(plan['shapes']['position.weight'], [257, 48])
+                    self.assertNotIn('position.weight', plan['shapes'])
+                    self.assertEqual(plan['model']['block_size'], 257)
                     self.assertEqual(len(plan['P_i']), workers)
                     self.assertEqual(len(plan['block_holders']), layers)
                     self.assertEqual(plan['block_holders'][0], list(range(workers)))
@@ -145,6 +181,18 @@ class Config(unittest.TestCase):
         deep = configuration('lm', 'R', workers=1, model={'n_layer': 4, 'block_size': 17})
         self.assertGreater(evaluation_flops(deep, 100), evaluation_flops(one, 100))
         self.assertEqual(evaluation_flops(one, 200), 2 * evaluation_flops(one, 100))
+
+    def test_swiglu_flops_include_both_halves_of_packed_projection(self):
+        from osp_gpu.metrics import training_flops_per_step, evaluation_flops
+        for activation in ('swiglu', 'gelu'):
+            cfg = configuration('lm', 'R', workers=1, batch_size=1,
+                                model=dict(n_layer=1, n_embd=896, n_head=16, head_dim=64,
+                                           block_size=17, activation=activation))
+            projections = sum(s[0] * s[1] for name, s in cfg['shapes'].items()
+                              if name.startswith('blocks.') and len(s) == 2)
+            forward = 17 * (2 * projections + 4 * 17 * 1024 + 2 * 896 * 256)
+            self.assertEqual(evaluation_flops(cfg, 17), forward)
+            self.assertEqual(training_flops_per_step(cfg), 3 * forward + 21 * cfg['P'])
 
     def test_shipped_examples_resolve_without_data_or_models(self):
         root = Path(__file__).resolve().parents[1]

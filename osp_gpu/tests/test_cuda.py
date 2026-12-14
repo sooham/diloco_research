@@ -4,6 +4,8 @@ from pathlib import Path
 import tempfile
 import unittest
 import torch
+from osp_gpu.inference import CachedDecoder
+from osp_gpu.models import make_model, model_config
 from osp_gpu.runtime import ProcessTraining
 
 ENABLED = os.environ.get('OSP_RUN_CUDA_TESTS') == '1'
@@ -14,6 +16,26 @@ class CUDA(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+
+    @torch.inference_mode()
+    def test_bf16_flash_cached_decoding_at_catalog_widths(self):
+        from torch.nn.attention import SDPBackend, sdpa_kernel
+        # Keep the catalog projection dimensions and head layout in a one-block fixture.
+        for width, heads, dim in ((896, 16, 64), (1536, 12, 128)):
+            cfg = model_config(n_layer=1, n_embd=width, n_head=heads, head_dim=dim, block_size=128)
+            model = make_model(cfg, device='cuda:0').eval().bfloat16()
+            model.tie_weights()
+            tokens = torch.arange(128, device='cuda:0').reshape(2, 64)
+            with self.subTest(width=width), sdpa_kernel(SDPBackend.FLASH_ATTENTION):
+                expected = model(tokens)
+                decode = CachedDecoder(model)
+                actual = [decode(tokens[:, :60])]
+                actual.extend(decode(tokens[:, i:i+1]) for i in range(60, 64))
+                actual = torch.stack(actual, dim=1)
+                self.assertEqual(actual.dtype, torch.bfloat16)
+                # Flash prefill and length-one decode can use different reduction orders.
+                relative = (actual.float() - expected[:, 59:].float()).norm() / expected[:, 59:].float().norm()
+                self.assertLess(relative.item(), .02)
 
     def test_single_gpu_all_families_and_exact_restart(self):
         for arm in ('R', 'O', 'D3', 'C3', 'A3'):

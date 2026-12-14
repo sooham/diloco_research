@@ -36,8 +36,7 @@ def local_monitor(worker, stream, transport):
     # to the owned model. Both ranks visit all unique parameters in name order.
     with torch.device('meta'):
         full = Model(cfg['model'], 0, 1, num_workers=cfg['num_workers'])
-    full.to_empty(device=worker.device)
-    full.tie_weights()
+    full.materialize(worker.device)
     full.requires_grad_(False)
     source = worker.x or worker.params
     for name, target in parameter_map(full).items():

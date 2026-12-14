@@ -41,35 +41,44 @@ def add_communication(left, right):
     return result
 
 
-def training_flops_per_step(cfg):
-    """Structural estimate, not hardware instructions or a speed prediction."""
-    model, total = cfg['model'], 0
-    d, expansion = model['n_embd'], model['mlp_ratio']
-    for rank in range(cfg['num_workers']):
-        blocks = len({n.split('.')[1] for n, hs in cfg['holders'].items() if n.startswith('blocks.') and rank in hs})
-        if cfg['kind'] == 'lm':
-            batch, time = cfg['batch_size'], model['block_size']
-            attention = model['n_head'] * (model.get('head_dim') or d // model['n_head'])
-            forward = blocks * (batch * time * (8 * d * attention + 4 * expansion * d * d)
-                                + 4 * batch * time * time * attention)
-            forward += 2 * batch * time * d * model['vocab_size']
-        else:
-            batch = cfg['batch_size']
-            forward = blocks * 4 * batch * expansion * d * d
-            forward += 2 * batch * (model['input_dim'] * d + d * model['output_dim'])
-        total += 3 * forward + 16 * cfg['P_i'][rank]
-    if cfg['local_updates']:
-        total += sum(math.prod(cfg['shapes'][n]) * (8 * len(hs) + 1) / cfg['H'] for n, hs in cfg['holders'].items())
+def _forward_flops(cfg, targets, block_count):
+    """Matrix FLOPs, including the full output projection and dense attention.
+
+    Read the recorded weights so old GELU plans and rounded, packed SwiGLU
+    widths are counted exactly as built. All global blocks share one shape.
+    """
+    shapes = cfg['shapes']
+    block = 2 * sum(math.prod(shape) for name, shape in shapes.items()
+                    if name.startswith('blocks.0.') and len(shape) == 2)
+    if cfg['kind'] == 'lm':
+        attention_width = shapes['blocks.0.proj.weight'][1]
+        # Q @ K.T and attention @ V. The tied head is one output matmul.
+        block += 4 * cfg['model']['block_size'] * attention_width
+        other = 2 * math.prod(shapes['embedding.weight'])
     else:
-        total += sum(math.prod(cfg['shapes'][n]) * (len(hs) + 4) for n, hs in cfg['holders'].items())
-    return int(total)
+        other = 2 * (math.prod(shapes['stem.weight']) + math.prod(shapes['head.weight']))
+    return targets * (block_count * block + other)
+
+
+def training_flops(cfg, steps):
+    """Structural estimate across ranks through the given number of inner steps."""
+    targets = cfg['batch_size'] * cfg['model'].get('block_size', 1)
+    forward = sum(_forward_flops(cfg, targets, sum(rank in group for group in cfg['block_holders']))
+                  for rank in range(cfg['num_workers']))
+    # Sum over holders for local work, count unique parameters for global work.
+    owned = sum(cfg['P_i'])
+    per_step = 3 * forward + 16 * owned
+    # Retain the project's optimizer and aggregation allowances. Charge the
+    # latter once per completed round, avoiding per-step rounding at H > 1.
+    per_round = 8 * owned + cfg['P'] if cfg['local_updates'] else owned + 4 * cfg['P']
+    return steps * per_step + (steps // cfg['H']) * per_round
+
+
+def training_flops_per_step(cfg):
+    """Amortized integer estimate. Use training_flops for cumulative budgets."""
+    return training_flops(cfg, cfg['H']) // cfg['H']
 
 
 def evaluation_flops(cfg, targets):
-    model = cfg['model']
-    d, expansion = model['n_embd'], model['mlp_ratio']
-    if cfg['kind'] == 'lm':
-        attention = model['n_head'] * (model.get('head_dim') or d // model['n_head'])
-        return int(targets * (model['n_layer'] * (8 * d * attention + 4 * expansion * d * d
-                             + 4 * model['block_size'] * attention) + 2 * d * model['vocab_size']))
-    return int(targets * (4 * model['n_layer'] * expansion * d * d + 2 * (model['input_dim'] * d + d * model['output_dim'])))
+    """Each target is scored by the complete model once, including parallel monitors."""
+    return _forward_flops(cfg, targets, cfg['model']['n_layer'])

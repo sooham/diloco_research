@@ -18,8 +18,11 @@ tests belong to those historical revisions too. The new entry point is
 See [CONFIGURATION.md](CONFIGURATION.md) for the complete architecture, dataset,
 worker-assignment, and batching guide, [SCALING_PLAN.md](SCALING_PLAN.md) for the
 research gates from short checks to full C4, and `configs/` for R/WikiText, R/C4, and
-C8/local-data examples. Existing defaults remain compatible at the architecture
-and algorithm level; new checkpoint and ledger records use format 4.
+C8/local-data examples. Language models now default to **RoPE, RMSNorm and
+SwiGLU** with bias-free projections and residual initialization scaled by global
+depth. [Model configuration](CONFIGURATION.md#model-architecture) covers the
+independent switches and the previous architecture. Historical
+checkpoints require their original source. Checkpoint and ledger records use format 4.
 
 ## Makefile quick start
 
@@ -148,6 +151,7 @@ are short execution checks with different step counts across methods.
 | `algorithms.py` | The two numerical paths: gradient synchronization or local updates |
 | `messages.py`, `transport.py` | Measured socket frames and optional NCCL holder reductions |
 | `worker.py`, `runtime.py` | Worker commands and the complete-round release barrier |
+| `inference.py` | Per-request key/value cache for next-token inference |
 | `evaluation.py`, `checkpoint.py` | Full-model GPU evaluation and complete-state restart |
 | `final_evaluation.py` | Explicit checkpoint selection and one bounded holdout evaluation |
 | `metrics.py` | Communication, data and structural compute accounting |
@@ -188,14 +192,42 @@ count every unique gradient once when computing their shared clipping norm.
 See CONFIGURATION.md for their fields, validation, and schedule semantics.
 
 The tiny LM retains width 128/four heads; small retains width 512/eight heads.
-Both default to six pre-norm blocks, 4x GELU MLPs, learned positions, no dropout,
-tied embedding/output weights and the same parameter names. Residual defaults
-also remain unchanged. Depth, residual width, heads, MLP expansion, context, and
+Both default to six pre-norm blocks, rotary positions, RMSNorm, packed SwiGLU,
+no dropout and tied embedding/output weights. Residual classifier defaults
+remain unchanged. Depth, residual width, heads, MLP expansion, context, and
 residual input/output dimensions are configurable. `head_dim` can make attention
 width independent of residual width. Text uses bytes by default, or a pinned
 SentencePiece tokenizer; context comes from the model. Invalid shapes or assignments
 fail before launch. FP32/math attention remains the default; BF16 computation and
 FlashAttention are explicit options with FP32 optimizer state. The LR floor is held after its budget.
+
+## Next-token inference
+
+Use [CachedDecoder](inference.py) on an assembled language model with fixed
+weights. For an RTX 5090, use a dedicated BF16 inference copy on CUDA with
+the Blackwell environment. Keep the training model and optimizer state in FP32.
+
+```python
+import torch
+from osp_gpu.inference import CachedDecoder
+
+# model is a separate, loaded full model. prompt_ids is [batch, time] on CUDA.
+model.eval().to(device="cuda", dtype=torch.bfloat16)
+model.tie_weights()
+decode = CachedDecoder(model)
+logits = decode(prompt_ids)                  # [batch, vocab]
+next_ids = logits.argmax(dim=-1, keepdim=True)
+logits = decode(next_ids)                    # process just the new token
+decode.reset()                               # release the cache before a new prompt
+```
+
+The first call accepts a nonempty batch of equal-length, unpadded prompts.
+Subsequent calls take one token per sequence up to the configured context limit.
+The decoder stores keys and values at their attention dtype, allocates once per
+block and projects only the final token to the vocabulary. Call `reset()` after
+changing model weights, batch, precision or device. Full-model loss evaluation
+continues to score every target. Timing and memory measurements in historical
+reports predate these architecture changes.
 
 ## Configuration and launch
 

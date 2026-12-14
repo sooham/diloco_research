@@ -22,17 +22,17 @@ O averages each shared gradient across the workers that own that parameter,
 then clips the unique global gradient and applies AdamW. D50 and C50 use
 local AdamW steps and exchange deltas at the outer update. Each worker keeps
 its Adam moments. With the 60M settings, O and C50 use
-`block_holders = [[0,1],[0],[1]]`, so each worker owns 49,800,448 of the
-59,905,024 unique parameters. Evaluation assembles all three blocks.
+`block_holders = [[0,1],[0],[1]]`, so each worker owns 49,090,944 of the
+59,299,968 unique parameters. Evaluation assembles all three blocks.
 
 The separate examples in `configs/` illustrate other architectures and data recipes.
 
 | File | Model and corpus | Workers |
 |---|---|---|
-| `r_wikitext.json` | Original tiny LM, WikiText | One full replica on one GPU |
+| `r_wikitext.json` | Tiny LM, WikiText | One full replica on one GPU |
 | `r_c4.json` | Eight blocks, width 256, context 512; bounded C4 English prefix | One full replica on one GPU |
 | `c8_local.json` | Six blocks, width 192, context 256; your JSONL files | Three explicitly assigned overlapping workers |
-| `../example.json` | Original tiny C32/WikiText settings | Four CUDA workers |
+| `../example.json` | Tiny C32/WikiText settings | Four CUDA workers |
 
 The single-GPU R examples above use a batch of eight sequences on one worker. The historical
 four-worker setup uses two sequences each. This preserves total sequences per
@@ -50,6 +50,12 @@ warmup lasts 128 steps. The schedule duration is independent of run.steps.
   "n_layer": 8,
   "n_embd": 256,
   "n_head": 8,
+  "position_encoding": "rope",
+  "rope_theta": 10000.0,
+  "norm": "rmsnorm",
+  "activation": "swiglu",
+  "linear_bias": false,
+  "residual_init": "global_depth",
   "mlp_ratio": 4,
   "block_size": 512
 }
@@ -63,18 +69,65 @@ warmup lasts 128 steps. The schedule duration is independent of run.steps.
 | `n_embd` | Residual-stream width throughout the model; defaults to 128/512 for LM or 32 for residual |
 | `n_head` | Positive LM attention head count; divides `n_embd` when `head_dim` is omitted |
 | `head_dim` | Optional positive head width; attention width is `n_head * head_dim`, independent of residual width |
-| `mlp_ratio` | Positive integer expansion; hidden MLP width is `n_embd * mlp_ratio` |
+| `position_encoding` | LM only. Select `rope` (default) or `learned` absolute positions. RoPE requires an even head dimension. |
+| `rope_theta` | Positive finite rotary base, default 10,000. Ignored for learned positions. |
+| `norm` | LM only. Select `rmsnorm` (default) or `layernorm` for both pre-norms and the final norm. |
+| `activation` | LM only. Select `swiglu` (default) or `gelu`. |
+| `linear_bias` | LM only. Enable biases on the QKV, attention output and both MLP projections. Defaults to `false`. The tied vocabulary head always has no bias. |
+| `residual_init` | LM only. Use `global_depth` (default) or `standard` for both residual output projections. |
+| `mlp_ratio` | Positive integer expansion for the reference GELU width, `n_embd * mlp_ratio`. SwiGLU uses the rule below. |
 | `block_size` | Any positive LM context length, in tokenizer IDs (bytes by default); defaults to 128 |
-| `layer_norm_eps` | Positive finite LayerNorm epsilon; defaults to 1e-5 |
+| `layer_norm_eps` | Positive finite epsilon for either normalization, default 1e-5 |
 | `vocab_size` | Must match dataset vocabulary: 256 for bytes, or `dataset.tokenizer.vocab_size` |
 | `input_dim`, `output_dim` | Residual classifier features/classes; configurable, defaults 16/2; runner requires at least two classes |
 
-The residual width is uniform across blocks so residual additions and skipped
-blocks retain compatible shapes. Per-block width transitions are not supported.
-Changing dimensions retains the same block computation: pre-norm residual
-branches, causal multi-head attention for LM, GELU MLPs, learned positions, no
-dropout, and tied LM input/output embeddings. There is no RoPE/GQA/activation
-selector or pretrained-weight loader. The `small` preset only changes LM defaults.
+The [DiLoCo catalog](diloco.json) supplies `common.model` to the comparison
+generator. Per-size model fields override the common ones. To customize an
+existing plan, edit its own `model` section. All methods in a matched comparison
+should use the same choices. Omitted fields select the new defaults, including
+in older JSON files. To select the previous LM architecture and initialization,
+use these values in the model section.
+
+```json
+{
+  "position_encoding": "learned",
+  "norm": "layernorm",
+  "activation": "gelu",
+  "linear_bias": true,
+  "residual_init": "standard"
+}
+```
+
+Resuming a historical checkpoint still requires its exact source and plan.
+The synthetic residual classifier retains LayerNorm and GELU.
+
+RoPE rotates adjacent query and key channels in each head before causal attention.
+The model builds one FP32 sine/cosine table and shares it across the active blocks.
+The table is derived locally and excluded from checkpoints, optimizer state and
+holder reductions. RMSNorm has a learned scale only. LayerNorm includes both a
+scale and a shift, independent of the linear bias option.
+
+The training factory seeds each tensor by its global name and the run seed.
+With `global_depth`, `proj.weight` and `fc2.weight` use a normal distribution
+with standard deviation `0.02 / sqrt(2 * n_layer)`. The two residual branches
+per block give 0.00408248 for a 12-block model, including on a worker that owns
+only six blocks. All other matrices use 0.02. With `standard`, the residual
+projections also use 0.02. Normalization scales start at one and biases at zero.
+
+SwiGLU packs gate and up weights into `fc1` and uses `fc2` for the down projection.
+The hidden width is two thirds of the reference GELU width rounded up to a multiple of 128 for model widths of 512 or more, or 8
+for smaller models. The three matrices then have approximately the parameter
+budget of the two GELU matrices. The FLOP estimate counts these matrix products
+and omits elementwise operations such as gating, rotations and normalization.
+
+| Catalog model | SwiGLU hidden width | Packed output width | Full parameters | Per GPU at 4 workers, 50% coverage |
+|---|---:|---:|---:|---:|
+| 150M | 2,432 | 4,864 | 151,181,184 | 89,927,040 |
+| 400M | 4,096 | 8,192 | 388,929,024 | 219,041,280 |
+
+These are parameter counts for the default architecture and balanced assignment. All LM configurations
+retain pre-norm blocks, causal multi-head attention, tied input/output embeddings
+and zero dropout. Skipped blocks preserve the residual width.
 
 The corpus contains byte or SentencePiece IDs and does not contain a context length. A run with
 context `T` views each split as non-overlapping segments of `T+1` IDs, taking

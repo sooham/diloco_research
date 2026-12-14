@@ -1,21 +1,39 @@
 {
+  "block_holders": [
+    [
+      0,
+      1
+    ],
+    [
+      0
+    ],
+    [
+      1
+    ]
+  ],
   "files": {
-    "c50.json": "51dbd6e2ad68ad1593fe1f8dc95d61b7d21638c5b130c2c2bd3673f0e91a8c34",
-    "d50.json": "2143a825c25a8e9a1281f267aa10a5bf152374da1db1df75c2c1d62732b82044",
-    "o.json": "3d6b8f1a7fe5e51fed67221c0779bd7591d89a6635aa8ddf0f46482411724c18",
-    "r.json": "1d347d8de6d128daaaa7348a5d81e733fac6d9b56e438720c8a09cba3f8f5601"
+    "c50.json": "c03823d5cae721641331fed95b5eaab0d609ae517222a25d9f5046de79fb3798",
+    "d50.json": "9917dbe7ed6c1c361bdcc3aa6f7893662344787f8be807477b1562f900078a0c",
+    "o.json": "8a1171c397d7e74211ded52149faa00370e6e623fde62d0a7298b202fd1a6e8e",
+    "r.json": "819d312694d4ab7bb0405fb6a5778c4f66a78863136ff933d7e97212fb95f60e"
   },
   "global_target_tokens_per_arm": 419430400,
-  "hardware_scope": "Two-worker adaptation. Larger model sizes require a separate memory/throughput check.",
+  "hardware_scope": "2 workers on one host",
   "holdout_policy": "Prepared separately; training automatically evaluates monitor only. Final once-only evaluation requires a separate gate.",
   "model": {
+    "activation": "swiglu",
     "block_size": 1024,
     "head_dim": 64,
     "kind": "lm",
+    "linear_bias": false,
     "mlp_ratio": 4,
     "n_embd": 896,
     "n_head": 16,
     "n_layer": 3,
+    "norm": "rmsnorm",
+    "position_encoding": "rope",
+    "residual_init": "global_depth",
+    "rope_theta": 10000.0,
     "vocab_size": 32000
   },
   "purpose": "proposed equal-data comparison; not run authorization",

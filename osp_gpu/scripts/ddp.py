@@ -43,6 +43,16 @@ def has_5090_pair():
     return output.splitlines() == ['NVIDIA GeForce RTX 5090'] * 2
 
 
+def profile_depth(model):
+    """Identify the two profiled C4 shapes independently of positions and norms."""
+    if (model.get('kind') == 'lm' and model['n_embd'] == 896 and model['n_head'] == 16
+            and model['head_dim'] == 64 and model['mlp_ratio'] == 4
+            and model['block_size'] == 1024 and model['vocab_size'] == 32000
+            and model['n_layer'] in (3, 12)):
+        return model['n_layer']
+    return None
+
+
 def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *,
                fused_ce=None, bench=False, preset=False, rtx5090=False, ddp_monitor=None):
     spec = deepcopy(plan)
@@ -52,12 +62,12 @@ def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *
     if preset:
         _, base, _ = resolve(plan)
         # Restrict larger batches to the model and hardware used for profiling.
-        profiles = {59905024: (128, 8), 150846208: (48, 8)} if rtx5090 else {59905024: (64, 4)}
-        if (base['P'] in profiles and base['num_workers'] == 2 and base['batch_size'] == 512
-                and base['model'].get('block_size') == 1024 and base['model'].get('vocab_size') == 32000
+        profiles = {3: (128, 8), 12: (48, 8)} if rtx5090 else {3: (64, 4)}
+        depth = profile_depth(base['model'])
+        if (depth in profiles and base['num_workers'] == 2 and base['batch_size'] == 512
                 and base['dataset'].get('path') == 'allenai/c4' and base['precision'] == 'bfloat16'
                 and base['attention_backend'] == 'flash'):
-            train_batch, eval_batch = profiles[base['P']]
+            train_batch, eval_batch = profiles[depth]
             if compile_ddp is None:
                 compile_ddp = True
             if fused_ce is None:

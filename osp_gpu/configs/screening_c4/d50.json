@@ -76,13 +76,19 @@
     "workers": 2
   },
   "model": {
+    "activation": "swiglu",
     "block_size": 1024,
     "head_dim": 64,
     "kind": "lm",
+    "linear_bias": false,
     "mlp_ratio": 4,
     "n_embd": 896,
     "n_head": 16,
     "n_layer": 3,
+    "norm": "rmsnorm",
+    "position_encoding": "rope",
+    "residual_init": "global_depth",
+    "rope_theta": 10000.0,
     "vocab_size": 32000
   },
   "run": {
