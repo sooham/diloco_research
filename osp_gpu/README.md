@@ -24,6 +24,12 @@ depth. [Model configuration](CONFIGURATION.md#model-architecture) covers the
 independent switches and the previous architecture. Historical
 checkpoints require their original source. Checkpoint and ledger records use format 4.
 
+## Four-GPU adversarial study
+
+Use [the staged C4 runbook](STRESS.md) for the 150M and 400M DiLoCo,
+SDP and combined experiment. Start with `make stress-preview` and
+`make stress-plan` for offline setup. It has its own cache, budget and ledgers.
+
 ## Makefile quick start
 
 See [DDP performance](DDP_PERFORMANCE.md) for two-worker C4 presets.

@@ -37,7 +37,7 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
                   microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
                   compile_ddp=False, fused_ce=False, ddp_monitor=False,
-                  compile_local=False, parallel_monitor=False):
+                  compile_local=False, parallel_monitor=False, research_metrics=False, checkpoint_layout='full'):
     """Resolve architecture and experiment settings for a fixed set of workers.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
@@ -118,6 +118,14 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                     or precision != 'bfloat16' or architecture['vocab_size'] > 32768):
                 raise ValueError(name + ' requires a BF16 NCCL D/O/C language model with vocabulary <= 32768')
             policy[name] = True
+    if type(research_metrics) is not bool or (research_metrics and not (parallel_monitor or ddp_monitor)):
+        raise ValueError('research_metrics requires parallel LM monitoring')
+    if research_metrics:
+        policy['research_metrics'] = True
+    if checkpoint_layout != 'full':
+        if checkpoint_layout not in ('weights', 'shared') or not research_metrics:
+            raise ValueError('compact checkpoints require research_metrics and weights or shared layout')
+        policy['checkpoint_layout'] = checkpoint_layout
     if precision not in ('float32', 'bfloat16') or attention_backend not in ('math', 'flash'):
         raise ValueError('unsupported precision or attention backend')
     if attention_backend == 'flash' and (precision != 'bfloat16' or any(d == 'cpu' for d in devices)):

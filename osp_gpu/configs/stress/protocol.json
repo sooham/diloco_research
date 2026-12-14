@@ -1,0 +1,39 @@
+{
+  "models": {
+    "B": {"scale": "150M", "microbatch": 16, "seconds": 1080, "steps": {"100": 2400, "75": 3200, "50": 4200}, "controls": ["R", "O"]},
+    "C": {"scale": "400M", "microbatch": 8, "seconds": 2100, "steps": {"100": 2400, "75": 3200, "50": 4400}, "controls": []}
+  },
+  "intervals": [50, 100, 200],
+  "coverages_percent": [100, 75, 50],
+  "screen_seed": 101,
+  "confirmation_seeds": [202, 303, 404],
+  "permutation_seed": 61739,
+  "train_shards": [0, 1],
+  "sequences_per_gpu": 16,
+  "evaluation": {"interval": 200, "segments": 512, "microbatch": 4},
+  "calibration": {"step": 1600, "offset": 0.02},
+  "analysis": {
+    "flop_fractions": [0.5, 0.75, 1.0],
+    "flop_rounding_relative": 0.00001,
+    "communication_steps": [1200, 2400],
+    "token_steps": [400, 800, 1200, 1600, 2000, 2400],
+    "sensitivity_intervals": [400, 800],
+    "max_median_bytes_ratio": 0.8,
+    "max_median_flops_ratio": 1.1,
+    "max_median_wall_ratio": 1.1,
+    "max_median_tokens_ratio": 1.8,
+    "max_peak_allocated_ratio": 1.0,
+    "t90": 1.8856,
+    "max_upper_loss": 0.02,
+    "max_paired_loss": 0.04
+  },
+  "stage_a": {
+    "seed": 17, "fixture_seconds": 540, "probe_seconds": 270,
+    "probe_rounds": 4, "probe_interval": 4,
+    "equivalence_atol": 0.0, "assembly_loss_atol": 0.002
+  },
+  "rss_bytes": 68719476736,
+  "reserve_bytes": 10737418240,
+  "holdout_seconds": 240,
+  "minutes": {"prepare": 45, "a": 45, "b": 198, "c": 315, "d-150": 216, "d-400": 420, "holdout": 96, "export": 24}
+}

@@ -34,7 +34,7 @@ def resolve(spec):
                      'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
                       'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend',
-                      'compile_ddp', 'fused_ce', 'ddp_monitor', 'compile_local', 'parallel_monitor'},
+                      'compile_ddp', 'fused_ce', 'ddp_monitor', 'compile_local', 'parallel_monitor', 'research_metrics', 'checkpoint_layout'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target', 'allow_data_reuse'},
     }
     for section, keys in permitted.items():
@@ -71,6 +71,8 @@ def resolve(spec):
     limits.setdefault('max_sessions', 2)
     limits.setdefault('quality_target', None)
     limits.setdefault('allow_data_reuse', True)
+    if cfg.get('checkpoint_layout') == 'weights' and limits['max_sessions'] != 1:
+        raise ValueError('weights-only endpoints cannot resume')
     if type(limits['allow_data_reuse']) is not bool:
         raise ValueError('allow_data_reuse must be boolean')
     for key in ('steps', 'evaluation_interval', 'checkpoint_interval', 'rss_bytes', 'max_sessions'):
@@ -239,6 +241,9 @@ def run_child(root, resume=False):
         value['estimated_evaluation_flops'] = evaluation_flops(cfg, value['target_count'])
         evaluations.append(value)
         observe()
+        if cfg.get('research_metrics'):
+            value['resources'] = report['resources']
+            value['elapsed_run_seconds'] = verification['seconds'] + time.time() - ledger['sessions'][-1]['started_unix']
         value['communication'] = report['communication']
         value['elapsed_child_seconds'] = report['elapsed_child_seconds']
         value['estimated_training_flops'] = report['estimated_training_flops']
@@ -249,7 +254,12 @@ def run_child(root, resume=False):
         name = f'checkpoint-{train.step}'
         path = root / name
         if report.get('checkpoint') != name:
+            start_save = time.monotonic()
             record = train.save(path, {})
+            if cfg.get('research_metrics'):
+                report.setdefault('checkpoints', []).append(dict(
+                    step=train.step, seconds=time.monotonic()-start_save,
+                    bytes=sum(v['bytes'] for v in record['files'].values())))
             report.update(checkpoint=name, checkpoint_manifest_hash=file_hash(path / 'complete.json'))
             report['checkpoint_bytes_written'] = report.get('checkpoint_bytes_written', 0) + sum(
                 value['bytes'] for value in record['files'].values()) + (path / 'complete.json').stat().st_size
@@ -261,6 +271,8 @@ def run_child(root, resume=False):
                                 checkpoint=checkpoint, verified_data=verified)
         if train.cfg != cfg:
             raise ValueError('runtime plan changed')
+        if cfg.get('research_metrics'):
+            report['initialization_seconds'] = time.monotonic() - started
         if not evaluations:
             evaluate()
             events.observation(report)
@@ -270,7 +282,19 @@ def run_child(root, resume=False):
             result = train.advance()
             report['last_round'] = result
             round_seconds = time.monotonic() - round_start
+            if cfg.get('research_metrics'):
+                from .optim import schedule
+                from .diagnostics import summarize
+                result['summary'] = summarize(
+                    result['workers'], cfg['H'], round_seconds, result['synchronization_seconds'],
+                    cfg['H'] * cfg['num_workers'] * cfg['batch_size'] * cfg['model']['block_size'],
+                    schedule(cfg['lr'], train.step - 1, cfg['compute_schedule'], cfg['lr_schedule']))
             report['training_round_wall_seconds'] = report.get('training_round_wall_seconds', 0) + round_seconds
+            if cfg.get('research_metrics'):
+                cold = report.setdefault('first_round_seconds', round_seconds)
+                if train.round > 1:
+                    report['warm_targets_per_second'] = ((train.round - 1) * result['summary']['tokens']
+                                                         / (report['training_round_wall_seconds'] - cold))
             report['local_compute_seconds_sum'] = report.get('local_compute_seconds_sum', 0) + sum(
                 value['seconds'] for value in result['workers'].values())
             report['synchronization_seconds'] = report.get('synchronization_seconds', 0) + result['synchronization_seconds']

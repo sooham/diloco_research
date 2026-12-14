@@ -20,6 +20,11 @@ SHARD_WORKERS ?= auto
 help:
 	@printf '%s\n' \
 	  'Study: $(STUDY)    Workspace: $(WORKSPACE)' \
+	  'make stress-plan / stress-preview / stress-check / stress-test   Offline four-GPU study setup' \
+	  'make stress-prepare   Start study clock and prepare bounded cache separately from full C4' \
+	  'Study stages          stress-a, stress-b, stress-c, stress-select, stress-d, stress-holdout-select' \
+	  '                      stress-holdout, stress-analyze, stress-export, stress-status' \
+	  'GPU stages require STRESS_EXECUTE=1. See osp_gpu/STRESS.md for gates and budgets.' \
 	  'make venv            Create or repair the Python 3.12 Blackwell environment' \
 	  'make download-c4     Set up the environment and download or resume full English C4' \
 	  'C4 options           C4_ROOT, SHARD_WORKERS, TOKENIZER_THREADS (per worker)' \
@@ -110,3 +115,17 @@ clean clean-preview clean-tensorboard clean-logs:
 clean-all-preview: options = --preview
 clean-all clean-all-preview:
 	@"$(PYTHON)" osp_gpu/scripts/archive_logs.py --workspace "$(WORKSPACE)" --all $(options)
+
+# Separate from the historical pilots and the full-C4 unpacker. No target
+# implicitly schedules an earlier GPU stage. The study also locks across makes.
+STRESS_ROOT ?= $(CURDIR)/.stress
+stress_commands := plan preview check status prepare a b-calibrate b c-calibrate c select \
+                   d-150 d-400 d holdout-select holdout analyze export
+stress_targets := $(addprefix stress-,$(stress_commands))
+.PHONY: $(stress_targets) stress-test
+$(stress_targets):
+	"$(PYTHON)" -m osp_gpu.stress $(patsubst stress-%,%,$@) --root "$(STRESS_ROOT)" \
+	  --full-c4 "$(C4_ROOT)" --threads "$(TOKENIZER_THREADS)" $(if $(filter 1,$(STRESS_EXECUTE)),--execute)
+
+stress-test:
+	"$(PYTHON)" -m unittest osp_gpu.tests.test_stress

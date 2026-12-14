@@ -18,7 +18,7 @@ CONTROLS = {
     'INIT': {'shapes', 'pid'}, 'LOCAL': {'count'},
     'LOCAL_DONE': {'losses', 'norms', 'seconds', 'step'}, 'REDUCE': set(),
     'NORM': {'squares'}, 'FACTOR': {'norm', 'factor'},
-    'PREPARED': {'step'}, 'RELEASE': {'step', 'workers'}, 'RELEASED': {'step'},
+    'PREPARED': {'step'}, 'PREPARED_METRICS': {'step', 'diagnostics'}, 'RELEASE': {'step', 'workers'}, 'RELEASED': {'step'},
     'EVALUATE': {'split', 'step'}, 'SNAPSHOT_REQUEST': {'component'},
     'EVALUATION_DONE': set(), 'EVAL_RESULT': {'metrics'},
     'SAVE': {'path'}, 'SAVED': {'file', 'hash', 'bytes', 'state_hash'},

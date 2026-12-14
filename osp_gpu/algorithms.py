@@ -94,6 +94,11 @@ def synchronize_round(worker, transport):
     """
     cfg = worker.cfg
     next_momentum, squares = {}, {}
+    diagnostics = cfg.get('research_metrics')
+    if diagnostics:
+        from .diagnostics import Changes
+        changes = Changes()
+        worker.sync_norm = None
 
     def contribution(name):
         parameter = worker.params[name]
@@ -108,6 +113,10 @@ def synchronize_round(worker, transport):
             continue
         parameter = worker.params[name]
         value = contribution(name)
+        if diagnostics and cfg['local_updates']:
+            # transport.mean overwrites its input in place.
+            changes.record(name, 'delta', value)
+            changes.record(name, 'reference', worker.x[name])
         # Native DDP has already averaged accumulated gradients in backward.
         mean = value if cfg['gradient_backend'] == 'ddp' else transport.mean(
             name, value, 'DELTA' if cfg['local_updates'] else 'GRAD')
@@ -116,12 +125,18 @@ def synchronize_round(worker, transport):
                 momentum = cfg['mu'] * worker.b[name] + mean
                 parameter.copy_(worker.x[name] - cfg['eta'] * (mean + cfg['mu'] * momentum))
                 next_momentum[name] = momentum
+                if diagnostics:
+                    changes.record(name, 'mean_delta', mean)
+                    changes.record(name, 'momentum', momentum)
+                    changes.record(name, 'update', worker.x[name] - parameter)
             else:
                 parameter.copy_(worker.x[name] - mean)
         elif worker.worker_id == holders[0]:
             squares[name] = mean.double().square().sum()
     if not cfg['local_updates']:
         clipping = transport.clipping_factor(squares)
+        if diagnostics:
+            worker.sync_norm = clipping['norm']
         for parameter in worker.params.values():
             parameter.grad.mul_(clipping['factor'])
         worker.clipped += int(cfg['grad_clip_norm'] is not None and clipping['norm'] > cfg['grad_clip_norm'])
@@ -129,4 +144,6 @@ def synchronize_round(worker, transport):
         worker.opt.zero_grad(set_to_none=True)
     finite(worker)
     check_finite(next_momentum.values(), 'nonfinite outer momentum')
+    if diagnostics:
+        worker.changes = changes.export()
     return next_momentum

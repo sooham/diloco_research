@@ -5,6 +5,7 @@ the same order everywhere; collectives finish before entering another group.
 Control messages and separate-evaluator snapshots use bounded socket frames.
 The parallel subnetwork monitor broadcasts temporary evaluation copies via NCCL.
 """
+from collections import Counter
 from datetime import timedelta
 import math
 import time
@@ -25,6 +26,7 @@ def counted_ddp_allreduce(transport, bucket):
     tensor = bucket.buffer()
     transport.operand_bytes += tensor.numel() * tensor.element_size()
     transport.calls += 1
+    transport.count_size(tensor)
     return allreduce_hook(dist.group.WORLD, bucket)
 
 
@@ -117,6 +119,7 @@ class NCCLTransport:
         self.device = cfg['devices'][rank]
         self.operand_bytes = self.calls = 0
         self.monitor_bytes = self.monitor_calls = 0
+        self.sizes = Counter()
         dist.init_process_group('nccl', init_method=rendezvous, rank=rank, world_size=cfg['num_workers'],
                                 timeout=timedelta(seconds=timeout))
         all_ranks = tuple(range(cfg['num_workers']))
@@ -125,7 +128,12 @@ class NCCLTransport:
             if holders != all_ranks:
                 self.groups[holders] = dist.new_group(list(holders), timeout=timedelta(seconds=timeout))
 
+    def count_size(self, tensor):
+        if self.cfg.get('research_metrics'):
+            self.sizes[str(tensor.numel() * tensor.element_size())] += 1
+
     def _sum(self, tensor, group):
+        self.count_size(tensor)
         self.operand_bytes += tensor.numel() * tensor.element_size()
         self.calls += 1
         work = dist.all_reduce(tensor, op=dist.ReduceOp.SUM, group=group, async_op=True)
@@ -135,6 +143,7 @@ class NCCLTransport:
     def broadcast_monitor(self, tensor, owner):
         size = tensor.numel() * tensor.element_size()
         self.operand_bytes += size
+        self.count_size(tensor)
         self.monitor_bytes += size
         self.calls += 1
         self.monitor_calls += 1
@@ -171,6 +180,8 @@ class NCCLTransport:
         # Operand volume is NOT an estimate of the NCCL algorithm's wire traffic.
         result = {'backend': 'nccl', 'collective_operand_bytes': self.operand_bytes,
                   'collective_calls': self.calls, 'physical_link_bytes': None}
+        if self.cfg.get('research_metrics'):
+            result['size_histogram'] = dict(self.sizes)
         if self.cfg.get('parallel_monitor'):
             result.update(monitor_operand_bytes=self.monitor_bytes, monitor_calls=self.monitor_calls)
         return result

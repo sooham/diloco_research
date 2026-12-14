@@ -31,6 +31,11 @@ def communication(train, inspections):
             'payload_by_category': dict(payload), 'nccl_collective_operand_bytes': operands,
             'nccl_collective_calls': collectives, 'peer_h2d_bytes': staging_in, 'peer_d2h_bytes': staging_out,
             'physical_link_bytes': None}
+    if train.cfg.get('research_metrics'):
+        sizes = Counter()
+        for item in stats:
+            sizes.update(item.get('collectives', {}).get('size_histogram', {}))
+        result['nccl_size_histogram'] = dict(sizes)
     if train.cfg.get('parallel_monitor'):
         # Included in the NCCL totals above, exposed separately for attribution.
         for key in ('monitor_operand_bytes', 'monitor_calls'):
@@ -41,6 +46,10 @@ def communication(train, inspections):
 
 def add_communication(left, right):
     result = dict(right)
+    if 'nccl_size_histogram' in right:
+        sizes = Counter(left.get('nccl_size_histogram', {}))
+        sizes.update(right['nccl_size_histogram'])
+        result['nccl_size_histogram'] = dict(sizes)
     for key in ('by_category', 'payload_by_category'):
         counter = Counter(left.get(key, {}))
         counter.update(right[key])

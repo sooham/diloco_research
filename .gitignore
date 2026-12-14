@@ -25,4 +25,5 @@ research/phase4/*.tmp
 .phase6-local/
 phase6-artifacts*.tar.gz
 .phase6-direct/
+.stress/
 gpu-bc-results*.tar.gz

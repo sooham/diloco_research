@@ -49,6 +49,12 @@ def local_monitor(worker, stream, transport):
     synchronize(worker.device)
     assembly = time.monotonic() - start
     result = replica_monitor(full, stream, cfg, rank)
+    if cfg.get('research_metrics'):
+        # Same disjoint monitor slices, evaluated once more with each rank's own mask.
+        del full, target
+        started = time.monotonic()
+        local = replica_monitor(worker.model, stream, cfg, rank)
+        result.update(subnetwork_loss_sum=local['loss_sum'], diagnostic_seconds=time.monotonic() - started)
     return dict(result, assembly_seconds=assembly)
 
 

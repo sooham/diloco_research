@@ -12,7 +12,7 @@ import socket
 import tempfile
 import time
 
-from .checkpoint import read_record
+from .checkpoint import read_record, verify_holders
 from .config import configuration
 from .data import data_identity, validate_capacity
 from .data_verification import verify_data
@@ -32,7 +32,7 @@ class ProcessTraining:
                  lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
                  verified_data=None, compile_ddp=False, fused_ce=False, ddp_monitor=False,
-                 compile_local=False, parallel_monitor=False):
+                 compile_local=False, parallel_monitor=False, research_metrics=False, checkpoint_layout='full'):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError('timeout must be positive')
         if type(concurrent) is not bool:
@@ -47,7 +47,8 @@ class ProcessTraining:
                                  microbatch_size=microbatch_size, precision=precision, attention_backend=attention_backend,
                                  gradient_backend=gradient_backend, compile_ddp=compile_ddp, fused_ce=fused_ce,
                                  ddp_monitor=ddp_monitor, compile_local=compile_local,
-                                 parallel_monitor=parallel_monitor)
+                                 parallel_monitor=parallel_monitor, research_metrics=research_metrics,
+                                 checkpoint_layout=checkpoint_layout)
         if parallel_monitor and not concurrent:
             raise ValueError('parallel_monitor requires concurrent workers')
         if gradient_backend == 'ddp' and not concurrent:
@@ -138,7 +139,11 @@ class ProcessTraining:
         for peer in self.workers: self.endpoint.send(peer, 'REDUCE')
         # Release only after every participant has finished its reduction.
         for peer in self.workers:
-            if self.endpoint.receive(peer, 'PREPARED')[0]['step'] != next_step:
+            phase = 'PREPARED_METRICS' if self.cfg.get('research_metrics') else 'PREPARED'
+            info = self.endpoint.receive(peer, phase)[0]
+            if 'diagnostics' in info:
+                results[peer]['diagnostics'] = info['diagnostics']
+            if info['step'] != next_step:
                 raise ValueError('prepared step mismatch')
         self.phase = 'PREPARED'
         for peer in self.workers + ['evaluator']:
@@ -169,6 +174,7 @@ class ProcessTraining:
         for peer in self.workers:
             self.endpoint.send(peer, 'EVALUATE', {'split': 'monitor', 'step': self.step})
         total, targets, assembly = 0., 0, 0.
+        local, full, extra = [], [], 0.
         for rank, peer in enumerate(self.workers):
             part = self.endpoint.receive(peer, 'EVAL_RESULT')[0]['metrics']
             lo, hi = monitor_range(self.cfg, rank)
@@ -178,13 +184,23 @@ class ProcessTraining:
                 raise ValueError('invalid DDP monitor result' if self.cfg.get('ddp_monitor')
                                  else 'invalid parallel monitor result')
             assembly = max(assembly, part.get('assembly_seconds', 0.))
+            if 'subnetwork_loss_sum' in part:
+                full.append(part['loss_sum'] / count)
+                local.append(part['subnetwork_loss_sum'] / count)
+                extra = max(extra, part['diagnostic_seconds'])
             total += part['loss_sum']
             targets += count
         if self.cfg.get('parallel_monitor') and self.cfg['P_shared'] < self.cfg['P']:
             self.snapshot_count += 1
         loss = total / targets
         tokens = 'tokenizer' in self.cfg['dataset']
-        return dict(step=self.step, split='monitor', loss=loss, target_count=targets,
+        diagnostic = {}
+        if local:
+            from .metrics import _forward_flops
+            depth = sum(0 in group for group in self.cfg['block_holders'])
+            diagnostic = dict(subnetwork_slice_losses=local, full_slice_losses=full, diagnostic_seconds_max=extra,
+                              estimated_diagnostic_flops=_forward_flops(self.cfg, targets, depth))
+        return dict(step=self.step, split='monitor', loss=loss, target_count=targets, **diagnostic,
                     evaluation_seconds=time.monotonic() - start, assembly_seconds=assembly,
                     device=','.join(self.cfg['devices']), target_unit='token' if tokens else 'byte',
                     perplexity=math.exp(loss), bits_per_byte=None if tokens else loss / math.log(2))
@@ -224,6 +240,8 @@ class ProcessTraining:
         for peer in self.workers:
             info, _ = self.endpoint.receive(peer, 'SAVED')
             states[peer] = {'state_hash': info.pop('state_hash')}; name = info.pop('file'); files[name] = info
+        if self.cfg.get('checkpoint_layout'):
+            verify_holders(self.cfg, states)
         record = {'format': 4, 'config': self.cfg, 'step': self.step, 'round': self.round,
                   'snapshot_count': self.snapshot_count,
                   'files': files, 'state_hash': self.state_hash(states), 'extra': extra}

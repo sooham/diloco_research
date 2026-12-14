@@ -1,6 +1,7 @@
 """One training process: execute commands and expose only released state."""
 from hashlib import sha256
 import os
+import time
 import torch
 from torch.nn.parallel import DistributedDataParallel
 
@@ -57,6 +58,9 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             restore_worker(worker, step, checkpoint)
         validate(worker, step)
         transport = make_transport(rank, cfg, endpoint, rendezvous, timeout)
+        if cfg.get('research_metrics'):
+            from .diagnostics import CompileTimer
+            compile_timer = CompileTimer()
         if cfg['gradient_backend'] == 'ddp':
             # Keep the original parameter identities for optimizer, snapshots and restart.
             module = worker.model
@@ -80,15 +84,24 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                 if phase != 'RELEASED':
                     raise ValueError('local work before release')
                 phase = 'LOCAL'
+                previous_clips = worker.clipped
                 result = local_steps(worker, stream, step, command['count'])
                 step = result['step']
+                local_end = time.monotonic()
                 endpoint.send('coordinator', 'LOCAL_DONE', result)
             elif action == 'REDUCE':
                 if phase != 'LOCAL':
                     raise ValueError('reduction before local work')
+                wait = time.monotonic() - local_end
                 candidate = synchronize_round(worker, transport)
                 phase = 'PREPARED'
-                endpoint.send('coordinator', 'PREPARED', {'step': step})
+                if cfg.get('research_metrics'):
+                    diagnostics = dict(wait_seconds=wait, clips=worker.clipped - previous_clips,
+                                       cumulative_dynamo_seconds=compile_timer.seconds,
+                                       global_gradient_norm=worker.sync_norm, norms=worker.changes)
+                    endpoint.send('coordinator', 'PREPARED_METRICS', dict(step=step, diagnostics=diagnostics))
+                else:
+                    endpoint.send('coordinator', 'PREPARED', {'step': step})
             elif action == 'RELEASE':
                 if phase != 'PREPARED' or command['workers'] != workers or command['step'] != step:
                     raise ValueError('incomplete release')
