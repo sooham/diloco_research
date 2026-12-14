@@ -1,0 +1,6 @@
+test_fused_gradients_and_tail_with_tied_weight (osp_gpu.tests.test_ddp_performance.CompiledCUDA.test_fused_gradients_and_tail_with_tied_weight) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 2.702s
+
+OK

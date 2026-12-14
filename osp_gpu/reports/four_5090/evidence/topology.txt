@@ -1,0 +1,102 @@
+Mon Dec 14 21:03:32 UTC 2026
+        GPU0    GPU1    GPU2    GPU3    CPU Affinity    NUMA Affinity   GPU NUMA ID
+GPU0     X      NODE    NODE    NODE    32-63,96-127    1               N/A
+GPU1    NODE     X      NODE    NODE    32-63,96-127    1               N/A
+GPU2    NODE    NODE     X      NODE    32-63,96-127    1               N/A
+GPU3    NODE    NODE    NODE     X      32-63,96-127    1               N/A
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+        GPU0    GPU1    GPU2    GPU3
+ GPU0   X       CNS     CNS     CNS
+ GPU1   CNS     X       CNS     CNS
+ GPU2   CNS     CNS     X       CNS
+ GPU3   CNS     CNS     CNS     X
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+        GPU0    GPU1    GPU2    GPU3
+ GPU0   X       CNS     CNS     CNS
+ GPU1   CNS     X       CNS     CNS
+ GPU2   CNS     CNS     X       CNS
+ GPU3   CNS     CNS     CNS     X
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  U    = Unknown
+index, pci.bus_id, name, pcie.link.gen.current, pcie.link.gen.max, pcie.link.width.current, pcie.link.width.max, power.limit [W], utilization.gpu [%], temperature.gpu, clocks.current.sm [MHz], power.draw [W], driver_version
+0, 00000000:98:00.0, NVIDIA GeForce RTX 5090, 5, 5, 16, 16, 575.00 W, 99 %, 55, 2190 MHz, 317.52 W, 580.95.05
+1, 00000000:A8:00.0, NVIDIA GeForce RTX 5090, 5, 5, 16, 16, 575.00 W, 99 %, 55, 2055 MHz, 304.64 W, 580.95.05
+2, 00000000:B8:00.0, NVIDIA GeForce RTX 5090, 5, 5, 8, 16, 575.00 W, 99 %, 55, 2085 MHz, 305.82 W, 580.95.05
+3, 00000000:D8:00.0, NVIDIA GeForce RTX 5090, 5, 5, 8, 16, 575.00 W, 99 %, 57, 2175 MHz, 313.97 W, 580.95.05
+model name      : INTEL(R) XEON(R) GOLD 6530
+Cpus_allowed_list:      0-127
+Mems_allowed_list:      0-1
+/sys/devices/pci0000:97/0000:97:01.0/0000:98:00.0
+current_link_width 16
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:97/0000:97:01.0
+current_link_width 16
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:a7/0000:a7:01.0/0000:a8:00.0
+current_link_width 16
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:a7/0000:a7:01.0
+current_link_width 16
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:b7/0000:b7:01.0/0000:b8:00.0
+current_link_width 8
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:b7/0000:b7:01.0
+current_link_width 8
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:d7/0000:d7:01.0/0000:d8:00.0
+current_link_width 8
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1
+/sys/devices/pci0000:d7/0000:d7:01.0
+current_link_width 8
+max_link_width 16
+current_link_speed 32.0 GT/s PCIe
+max_link_speed 32.0 GT/s PCIe
+numa_node 1

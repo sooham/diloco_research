@@ -1,0 +1,37 @@
+{
+  "cache_layout": "sharded",
+  "format": "jsonl",
+  "path": "allenai/c4",
+  "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+  "separator": "\n",
+  "source": "huggingface",
+  "splits": {
+    "train": {
+      "files": [
+        "en/c4-train.00000-of-01024.json.gz",
+        "en/c4-train.00256-of-01024.json.gz",
+        "en/c4-train.00512-of-01024.json.gz",
+        "en/c4-train.00768-of-01024.json.gz"
+      ],
+      "max_bytes": 134217728,
+      "max_documents": null,
+      "offset": 0
+    },
+    "monitor": {
+      "files": [
+        "en/c4-validation.00000-of-00008.json.gz"
+      ],
+      "max_bytes": 8388608,
+      "max_documents": null,
+      "offset": 0
+    }
+  },
+  "text_column": "text",
+  "tokenizer": {
+    "add_eos": true,
+    "sha256": "d60acb128cf7b7f2536e8f38a5b18a05535c9e14c7a355904270e15b0945ea86",
+    "type": "sentencepiece",
+    "url": "https://huggingface.co/google-t5/t5-small/resolve/df1b051c49625cf57a3d0d8d3863ed4d13564fe4/spiece.model",
+    "vocab_size": 32000
+  }
+}
