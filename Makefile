@@ -37,6 +37,7 @@ ddp_action = run
 ddp_options = $(if $(DDP_MICROBATCH),--microbatch "$(DDP_MICROBATCH)") \
               $(if $(DDP_EVAL_BATCH),--eval-batch "$(DDP_EVAL_BATCH)") \
               $(if $(DDP_COMPILE),--compile "$(DDP_COMPILE)") \
+              $(if $(DDP_FUSED_CE),--fused-ce "$(DDP_FUSED_CE)") \
               $(if $(filter 1,$(DDP_PREVIEW)),--preview)
 ddp: plan = r
 ifeq ($(strip $(ddp_options)),)

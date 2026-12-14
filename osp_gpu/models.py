@@ -250,7 +250,8 @@ class Model(nn.Module):
         if self.kind == "lm":
             self.head.weight = self.embedding.weight
 
-    def forward(self, x):
+    def forward_features(self, x):
+        """Normalized hidden states before the output projection."""
         if self.kind == "lm":
             time = x.shape[1]
             if time > self.position.num_embeddings:
@@ -264,8 +265,10 @@ class Model(nn.Module):
 
         for block in self.blocks.values():
             x = block(x)
-        x = self.norm(x)
-        return self.head(x)
+        return self.norm(x)
+
+    def forward(self, x):
+        return self.head(self.forward_features(x))
 
 
 def make_model(config=None, worker=0, coverage=1.0, seed=0, model_size=None, device="cpu", *, kind=None,

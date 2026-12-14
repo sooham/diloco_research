@@ -25,6 +25,20 @@ class DDPObjective(torch.nn.Module):
         return torch.nn.functional.cross_entropy(logits.flatten(0, 1), targets.reshape(-1))
 
 
+class FusedDDPObjective(torch.nn.Module):
+    """Keep the tiled loss outside Inductor, inside the DDP forward."""
+    def __init__(self, model, compile_ddp):
+        super().__init__()
+        from .fused_ce import fused_linear_ce
+        self.model = model
+        self.features = (torch.compile(model.forward_features, dynamic=False)
+                         if compile_ddp else model.forward_features)
+        self.loss = fused_linear_ce
+
+    def forward(self, tokens, targets):
+        return self.loss(self.features(tokens), self.model.head.weight, targets)
+
+
 def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, rendezvous, verified_data=None):
     workers = cfg['workers']
     endpoint = transport = None
@@ -45,7 +59,9 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
         if cfg['gradient_backend'] == 'ddp':
             # Keep the original parameter identities for optimizer, snapshots and restart.
             module = worker.model
-            if cfg.get('compile_ddp'):
+            if cfg.get('fused_ce'):
+                module = FusedDDPObjective(module, cfg.get('compile_ddp', False))
+            elif cfg.get('compile_ddp'):
                 module = torch.compile(DDPObjective(module), dynamic=False)
             worker.training_model = DistributedDataParallel(module,
                 device_ids=[int(worker.device.split(':')[1])], broadcast_buffers=False)
@@ -82,7 +98,7 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
                     raise ValueError('unreleased snapshot')
                 # The evaluator is a separate process. It cannot use this rank's
                 # cached activation buffers, even while the rank is paused.
-                if cfg.get('compile_ddp') and worker.device == cfg['evaluation_device']:
+                if (cfg.get('compile_ddp') or cfg.get('fused_ce')) and worker.device == cfg['evaluation_device']:
                     torch.cuda.empty_cache()
                 endpoint.accepted.clear()
                 for name, holders in cfg['holders'].items():

@@ -32,7 +32,7 @@ def profile_launch(spec, **kwargs):
         return result
 
 
-def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *, bench=False):
+def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *, fused_ce=None, bench=False):
     spec = deepcopy(plan)
     execution = spec['execution']
     if spec['experiment']['arm'] != 'R' or execution.get('gradient_backend') != 'ddp':
@@ -43,6 +43,8 @@ def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *
         execution['evaluation_batch_size'] = evaluation_batch
     if compile_ddp is not None:
         execution['compile_ddp'] = compile_ddp
+    if fused_ce is not None:
+        execution['fused_ce'] = fused_ce
     if bench:
         limits = spec['run']
         if limits['steps'] < 8 or limits.get('quality_target') is not None:
@@ -92,18 +94,22 @@ def main():
     parser.add_argument('--microbatch', type=int)
     parser.add_argument('--eval-batch', type=int)
     parser.add_argument('--compile', type=int, choices=(0, 1))
+    parser.add_argument('--fused-ce', type=int, choices=(0, 1))
     parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     bench = args.action == 'bench'
     spec, cfg = tuned_spec(json.loads(args.config.read_text()), args.microbatch,
-                           args.eval_batch, None if args.compile is None else bool(args.compile), bench=bench)
+                           args.eval_batch, None if args.compile is None else bool(args.compile),
+                           fused_ce=None if args.fused_ce is None else bool(args.fused_ce), bench=bench)
     compiled = cfg.get('compile_ddp', False)
     if compiled:
         os.environ.setdefault('TORCHINDUCTOR_COMPILE_THREADS', '2')
     suffix = 'bench' if bench else 'tuned'
     group = (f"{args.experiment_dir.name}-ddp-{suffix}-mb{cfg['microbatch_size']}"
              f"-eval{cfg['evaluation_batch_size']}-{'compiled' if compiled else 'eager'}")
+    if cfg.get('fused_ce'):
+        group += '-fused-ce'
     directory = args.experiment_dir.with_name(group)
     if args.preview:
         print(json.dumps({'experiment_dir': str(directory), 'spec': spec}, indent=2))

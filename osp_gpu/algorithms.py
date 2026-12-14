@@ -42,8 +42,8 @@ def local_steps(worker, stream, step, count):
             context = model.no_sync() if cfg['gradient_backend'] == 'ddp' and end_index < len(x) else nullcontext()
             with context, autocast(cfg, worker.device):
                 targets = y[start_index:end_index]
-                if cfg.get('compile_ddp'):
-                    logits = None  # The compiled objective returns only the scalar loss.
+                if cfg.get('compile_ddp') or cfg.get('fused_ce'):
+                    logits = None  # The DDP objective returns only the scalar loss.
                     loss = model(x[start_index:end_index], targets)
                 else:
                     logits = model(x[start_index:end_index])
