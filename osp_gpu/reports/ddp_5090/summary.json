@@ -1,0 +1,829 @@
+{
+  "device": "2 x GeForce RTX 5090, 32607 MiB each, 450 W per GPU",
+  "driver": "615.71.09",
+  "base": "81bb8ed",
+  "data_hash": "d105a5a62e78fb03beb5423aa79a4dd7563704cf06c0682bc1c484010b535993",
+  "trials": {
+    "base60": {
+      "id": "DDP-20261214-065631Z",
+      "parameters": 59905024,
+      "microbatch": 64,
+      "eval_batch": 4,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": false,
+      "step_seconds": [
+        19.125669591827318,
+        1.2408570209518075,
+        1.2437824259977788,
+        1.2444530241191387,
+        1.2461715340614319,
+        1.2457357391249388,
+        1.249500396894291,
+        1.248232478974387
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562243282794952,
+      "initial_monitor_seconds": 12.69726944505237,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "fdb4ac8078677c3befaee64b90fb9f2a46aa9a6cc2fb6278eaaafcd2a1444331",
+      "runtime_sources_digest": "639d9efefa899d46427edd2f26df699def0a6386f5435e90d75bdc4a12b3480b",
+      "report_sha256": "94391dea91226417cdbac913f584fd92b5b0656652293e53882101a722f05b4f",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 479907996,
+      "monitor_payload_bytes": 479240192,
+      "assembly_seconds": 0.7385907599236816,
+      "evaluation_seconds": 1.8933824279811233,
+      "final_monitor_loss": 10.367700815200806,
+      "first_step_seconds": 19.125669591827318,
+      "median_step_seconds": 1.2459536365931854,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 1376.19580078125,
+        "worker-0": 9376.42138671875,
+        "worker-1": 9376.42138671875
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 11505,
+        "1": 10806
+      },
+      "supervised_seconds": 56.96712939394638,
+      "training_targets_per_second": 841342.6937319819
+    },
+    "base150": {
+      "id": "DDP-20261214-065730Z",
+      "parameters": 150846208,
+      "microbatch": 8,
+      "eval_batch": 1,
+      "compiled": false,
+      "fused_ce": false,
+      "ddp_monitor": false,
+      "step_seconds": [
+        9.050710438052192,
+        4.279759438941255,
+        4.247429978102446,
+        4.255636194022372,
+        4.257332467008382,
+        4.258683396037668,
+        4.262517516035587,
+        4.2592794669326395
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.57661548256874,
+      "initial_monitor_seconds": 7.592201295075938,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "6e0490778f3ba8ee0a05aed7f175b44a3c4d39cde94016e8c2e681dbb91db129",
+      "runtime_sources_digest": "639d9efefa899d46427edd2f26df699def0a6386f5435e90d75bdc4a12b3480b",
+      "report_sha256": "b5e61b4429188bac806ceed7fc9757d4a7a24aef9683e31b536673142f77f0b4",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 1208491406,
+      "monitor_payload_bytes": 1206769664,
+      "assembly_seconds": 1.774273653049022,
+      "evaluation_seconds": 5.815766067942604,
+      "final_monitor_loss": 10.144612193107605,
+      "first_step_seconds": 9.050710438052192,
+      "median_step_seconds": 4.258007931523025,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 1149.71142578125,
+        "worker-0": 9425.677734375,
+        "worker-1": 9425.677734375
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 12741,
+        "1": 10836
+      },
+      "supervised_seconds": 63.01713881990872,
+      "training_targets_per_second": 246328.87519383407
+    },
+    "fused60x128": {
+      "id": "DDP-20261214-065835Z",
+      "parameters": 59905024,
+      "microbatch": 128,
+      "eval_batch": 4,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": false,
+      "step_seconds": [
+        9.136982491007075,
+        1.2307227859273553,
+        1.2398963740561157,
+        1.2405905209016055,
+        1.2404293329454958,
+        1.2413681889884174,
+        1.24124483182095,
+        1.2426106501370668
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562243282794952,
+      "initial_monitor_seconds": 3.7027959551196545,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "1ba34963dbabb3b8a6917d5675e2caaea4e82e1a283fb4872090979b8d6fd1fc",
+      "runtime_sources_digest": "639d9efefa899d46427edd2f26df699def0a6386f5435e90d75bdc4a12b3480b",
+      "report_sha256": "c34111a0797235f20b2bf73a415461dc107b584e1012477086452d69782a11f5",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 479907993,
+      "monitor_payload_bytes": 479240192,
+      "assembly_seconds": 0.6883756939787418,
+      "evaluation_seconds": 1.848887976957485,
+      "final_monitor_loss": 10.367705434560776,
+      "first_step_seconds": 9.136982491007075,
+      "median_step_seconds": 1.2409176763612777,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 1376.19580078125,
+        "worker-0": 16299.267578125,
+        "worker-1": 16299.267578125
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 19211,
+        "1": 18512
+      },
+      "supervised_seconds": 35.454371500061825,
+      "training_targets_per_second": 844928.5247745564
+    },
+    "fused150x32": {
+      "id": "DDP-20261214-065913Z",
+      "parameters": 150846208,
+      "microbatch": 32,
+      "eval_batch": 4,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": false,
+      "step_seconds": [
+        12.832782631041482,
+        3.4803418470546603,
+        3.4843292981386185,
+        3.488362015923485,
+        3.49706064700149,
+        3.4927059567999095,
+        3.4985552260186523,
+        3.5009741350077093
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.57661548256874,
+      "initial_monitor_seconds": 6.320022362982854,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "3a2e17e6b377caa3973f95fef5b6e3bfcb6d71e4e6474811326c96e972d02930",
+      "runtime_sources_digest": "639d9efefa899d46427edd2f26df699def0a6386f5435e90d75bdc4a12b3480b",
+      "report_sha256": "4b694a998fe4805328c169fcdc77ed8533ab3bc57dea73177326c0375eb78a48",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 1208491448,
+      "monitor_payload_bytes": 1206769664,
+      "assembly_seconds": 1.7241683278698474,
+      "evaluation_seconds": 4.495355454040691,
+      "final_monitor_loss": 10.14460238814354,
+      "first_step_seconds": 12.832782631041482,
+      "median_step_seconds": 3.4948833019006997,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 1899.13330078125,
+        "worker-0": 17213.66064453125,
+        "worker-1": 17214.50439453125
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 20263,
+        "1": 19608
+      },
+      "supervised_seconds": 61.9672515320126,
+      "training_targets_per_second": 300136.4286837403
+    },
+    "opt60x128": {
+      "id": "DDP-20261214-070204Z",
+      "parameters": 59905024,
+      "microbatch": 128,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        3.2986974779050797,
+        1.2265584331471473,
+        1.2377693830057979,
+        1.2359483919572085,
+        1.236375842941925,
+        1.237442186800763,
+        1.2410534939263016,
+        1.2384413301479071
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562276944719997,
+      "initial_monitor_seconds": 0.8739465540274978,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "1ba34963dbabb3b8a6917d5675e2caaea4e82e1a283fb4872090979b8d6fd1fc",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "71b3670726ebefa3f0c3642d8ec04b671fd09ccf2b3971de45ec65fe02399707",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 107468,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 0.4036050718277693,
+      "final_monitor_loss": 10.367710857066413,
+      "first_step_seconds": 3.2986974779050797,
+      "median_step_seconds": 1.2376057849032804,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 16298.603515625,
+        "worker-1": 16298.603515625
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 18283,
+        "1": 17780
+      },
+      "supervised_seconds": 24.771387164946645,
+      "training_targets_per_second": 847102.4712918879
+    },
+    "opt150x32": {
+      "id": "DDP-20261214-070231Z",
+      "parameters": 150846208,
+      "microbatch": 32,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        7.7890929388813674,
+        3.476532245054841,
+        3.48513238504529,
+        3.4912474651355296,
+        3.491733049042523,
+        3.4979573879390955,
+        3.48978354386054,
+        3.497242819983512
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.576579318720633,
+      "initial_monitor_seconds": 1.5528214091900736,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "3a2e17e6b377caa3973f95fef5b6e3bfcb6d71e4e6474811326c96e972d02930",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "704bed7102cf9072ffb84bc0e0cb6652c06b418fac667885f40107e35319cdd8",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 190196,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 1.1032970550004393,
+      "final_monitor_loss": 10.144863816045017,
+      "first_step_seconds": 7.7890929388813674,
+      "median_step_seconds": 3.4914902570890263,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 17212.22802734375,
+        "worker-1": 17212.22802734375
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 20095,
+        "1": 19592
+      },
+      "supervised_seconds": 48.29762022383511,
+      "training_targets_per_second": 300263.77985030616
+    },
+    "opt60x64": {
+      "id": "DDP-20261214-070322Z",
+      "parameters": 59905024,
+      "microbatch": 64,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        2.9698220058344305,
+        1.247856172034517,
+        1.254754088819027,
+        1.2564374569337815,
+        1.2572486181743443,
+        1.2564181010238826,
+        1.2577575368341058,
+        1.2600971879437566
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562276944719997,
+      "initial_monitor_seconds": 0.8658888950012624,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "fdb4ac8078677c3befaee64b90fb9f2a46aa9a6cc2fb6278eaaafcd2a1444331",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "61be90adf79ef97f645cc864b71f8a3c3ced3a532cb5d546e979dd0119b77ad0",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 107461,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 0.4054488521069288,
+      "final_monitor_loss": 10.367709529269632,
+      "first_step_seconds": 2.9698220058344305,
+      "median_step_seconds": 1.256843037554063,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 9373.728515625,
+        "worker-1": 9373.728515625
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 11457,
+        "1": 10954
+      },
+      "supervised_seconds": 24.20028844801709,
+      "training_targets_per_second": 834110.4863153661
+    },
+    "opt150x16": {
+      "id": "DDP-20261214-070348Z",
+      "parameters": 150846208,
+      "microbatch": 16,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        12.43978222203441,
+        3.603220779914409,
+        3.598430321086198,
+        3.6020671299193054,
+        3.6091588200069964,
+        3.6110312489327043,
+        3.614414924988523,
+        3.616845266893506
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.576579318720633,
+      "initial_monitor_seconds": 1.5662345138844103,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "e1551275a4fb83021bde159586b40ee2ec430e6d5ddc9d4edd208d7f69056d51",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "3f0f163242857fbb23abd133784018b879e20a0999eda7f3912f7a80d5beea3c",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 190195,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 1.110116007970646,
+      "final_monitor_loss": 10.14486264280913,
+      "first_step_seconds": 12.43978222203441,
+      "median_step_seconds": 3.6100950344698504,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 10784.55810546875,
+        "worker-1": 10784.55810546875
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 12683,
+        "1": 12180
+      },
+      "supervised_seconds": 53.88740545907058,
+      "training_targets_per_second": 290572.2886335687
+    },
+    "opt60x32": {
+      "id": "DDP-20261214-070444Z",
+      "parameters": 59905024,
+      "microbatch": 32,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        3.023748976876959,
+        1.2736857011914253,
+        1.2792493819724768,
+        1.279384050052613,
+        1.27993179904297,
+        1.2819087179377675,
+        1.282937522046268,
+        1.2833373609464616
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562276944719997,
+      "initial_monitor_seconds": 0.8697892490308732,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "a30c7ec9d45cd6a6dd2e829444dc5595091dc0bacd115277f69de773831a1580",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "2e20e402eeac5f51c422a34d994c094f8dee4ed47188872f3def5e7ea375fd79",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 107456,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 0.4035107579547912,
+      "final_monitor_loss": 10.367709054297393,
+      "first_step_seconds": 3.023748976876959,
+      "median_step_seconds": 1.2809202584903687,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 5910.267578125,
+        "worker-1": 5910.267578125
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 7929,
+        "1": 7424
+      },
+      "supervised_seconds": 24.64562377310358,
+      "training_targets_per_second": 818480.7566249331
+    },
+    "opt150x48": {
+      "id": "DDP-20261214-070511Z",
+      "parameters": 150846208,
+      "microbatch": 48,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        15.635080161970109,
+        3.426563977031037,
+        3.435335866175592,
+        3.438399081118405,
+        3.443726679077372,
+        3.446384809911251,
+        3.4483977667987347,
+        3.4500674719456583
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.576579318720633,
+      "initial_monitor_seconds": 1.5605055931955576,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "b274a7f48013158ee9334f94762e4696e008b534b594ab26575dcda1d2ee8246",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "dd6a18b060e918debd356d745019962ffad56727061562df7676c76fe5b9fea7",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 190206,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 1.1075358539819717,
+      "final_monitor_loss": 10.14486045349986,
+      "first_step_seconds": 15.635080161970109,
+      "median_step_seconds": 3.4450557444943115,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 23636.86181640625,
+        "worker-1": 23636.86181640625
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 26535,
+        "1": 26032
+      },
+      "supervised_seconds": 56.60522159305401,
+      "training_targets_per_second": 304489.45398515166
+    },
+    "opt60x192": {
+      "id": "DDP-20261214-070751Z",
+      "parameters": 59905024,
+      "microbatch": 192,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        8.539348936872557,
+        1.226926086936146,
+        1.2359840138815343,
+        1.2378202199470252,
+        1.2350082350894809,
+        1.2381921708583832,
+        1.240559290861711,
+        1.2392192869447172
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562276944719997,
+      "initial_monitor_seconds": 0.8731024998705834,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "21865c7c8b896625c6ccfa60ce81e6896e9fe97c0656a898e34d97fc4c92aaee",
+      "runtime_sources_digest": "e715b520a4a116d3ff0f4fb332a3eff9e5f240d2326d35eb0a74be1874adc295",
+      "report_sha256": "919d8df289954c7f3771f41fbfdfa36519af55b47d5fd74d9a0d8cc5f3ac105e",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 107480,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 0.40321062901057303,
+      "final_monitor_loss": 10.367713954443843,
+      "first_step_seconds": 8.539348936872557,
+      "median_step_seconds": 1.2380061954027042,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 23228.96142578125,
+        "worker-1": 23228.96142578125
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 26997,
+        "1": 26494
+      },
+      "supervised_seconds": 30.139461203012615,
+      "training_targets_per_second": 847130.6911322019
+    },
+    "repeat150": {
+      "id": "DDP-20261214-070824Z",
+      "parameters": 150846208,
+      "microbatch": 48,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        11.0734677859582,
+        3.4206192039418966,
+        3.428057526005432,
+        3.4371322989463806,
+        3.432457698043436,
+        3.436131573980674,
+        3.44005416193977,
+        3.442958502098918
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 8805484728291328,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.576579318720633,
+      "initial_monitor_seconds": 1.748226205818355,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "b274a7f48013158ee9334f94762e4696e008b534b594ab26575dcda1d2ee8246",
+      "runtime_sources_digest": "f1a71e38f0180c41aef6291f01ee49daa0ff06548226e51f613dc404e6885eac",
+      "report_sha256": "ee203ecaf1dae83ff970b3c4969f9b39150b63756317c98d2359a5b4bc5262da",
+      "nccl_operand_bytes": 9654157440,
+      "socket_application_bytes": 190211,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 1.1035351818427444,
+      "final_monitor_loss": 10.14486045349986,
+      "first_step_seconds": 11.0734677859582,
+      "median_step_seconds": 3.4366319364635274,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 23636.86181640625,
+        "worker-1": 23636.86181640625
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 26535,
+        "1": 26032
+      },
+      "supervised_seconds": 51.86071934388019,
+      "training_targets_per_second": 305161.737719874
+    },
+    "repeat60": {
+      "id": "DDP-20261214-070918Z",
+      "parameters": 59905024,
+      "microbatch": 128,
+      "eval_batch": 8,
+      "compiled": true,
+      "fused_ce": true,
+      "ddp_monitor": true,
+      "step_seconds": [
+        2.883151387097314,
+        1.2327764581423253,
+        1.2416267730295658,
+        1.2416574980597943,
+        1.2425894080661237,
+        1.2437555890064687,
+        1.2429090980440378,
+        1.2435478349216282
+      ],
+      "training_targets": 8388608,
+      "estimated_training_flops": 3283709687480320,
+      "monitor_targets_per_pass": 1048576,
+      "initial_monitor_loss": 10.562276944719997,
+      "initial_monitor_seconds": 0.8719642329961061,
+      "rank_weights_and_optimizer_equal": true,
+      "checkpoint_state_hash": "1ba34963dbabb3b8a6917d5675e2caaea4e82e1a283fb4872090979b8d6fd1fc",
+      "runtime_sources_digest": "f1a71e38f0180c41aef6291f01ee49daa0ff06548226e51f613dc404e6885eac",
+      "report_sha256": "af2fed9cc4e33ba081feb3fdd4a228354230bfa246aa94517ef5c85836c170ef",
+      "nccl_operand_bytes": 3833921664,
+      "socket_application_bytes": 107468,
+      "monitor_payload_bytes": 0,
+      "assembly_seconds": 0.0,
+      "evaluation_seconds": 0.4031645520590246,
+      "final_monitor_loss": 10.367710857066413,
+      "first_step_seconds": 2.883151387097314,
+      "median_step_seconds": 1.2427492530550808,
+      "peak_allocated_mib_by_process": {
+        "evaluator": 0.0,
+        "worker-0": 16298.603515625,
+        "worker-1": 16298.603515625
+      },
+      "sampled_peak_mib_by_physical_gpu": {
+        "0": 18283,
+        "1": 17780
+      },
+      "supervised_seconds": 24.218624002067372,
+      "training_targets_per_second": 843801.4033486515
+    }
+  },
+  "runtime": {
+    "cuda": "12.8",
+    "dependency_lock_sha256": "af7ec5184120534ae860226d7b4f50c9b43d8e002989b4ae4000e3eb052de532",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "python": "3.12.16",
+    "torch": "2.9.1+cu128",
+    "torch_git": "5811a8d7da873dd699ff6687092c225caffcf1bb"
+  },
+  "sweep60": {
+    "4": {
+      "times": [
+        0.4240298718214035,
+        0.42463226499967277,
+        0.4266575451474637,
+        0.4267182170879096
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 648,
+      "median": 0.4256449050735682
+    },
+    "8": {
+      "times": [
+        0.4040037919767201,
+        0.40393037209287286,
+        0.4055105100851506,
+        0.4055189329665154
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 918,
+      "median": 0.40475715103093535
+    },
+    "16": {
+      "times": [
+        0.41935981693677604,
+        0.41924177785404027,
+        0.4207353889942169,
+        0.4206844500731677
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 1460,
+      "median": 0.42002213350497186
+    },
+    "32": {
+      "times": [
+        0.4267786650452763,
+        0.4267439669929445,
+        0.4281577509827912,
+        0.4281912720762193
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 1516,
+      "median": 0.42746820801403373
+    },
+    "64": {
+      "times": [
+        0.42474748101085424,
+        0.42503163195215166,
+        0.42522547394037247,
+        0.4250881040934473
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 1948,
+      "median": 0.4250598680227995
+    },
+    "128": {
+      "times": [
+        0.42310143588110805,
+        0.42321511707268655,
+        0.42324538016691804,
+        0.42332389182411134
+      ],
+      "reference": 10.561488151550293,
+      "loss": 10.561505395537097,
+      "allocated_mib": 3517,
+      "median": 0.4232302486198023
+    }
+  },
+  "sweep150": {
+    "4": {
+      "times": [
+        1.1709049900528044,
+        1.1706027369946241,
+        1.1753603818360716,
+        1.1754952832125127
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 1172,
+      "median": 1.173132685944438
+    },
+    "8": {
+      "times": [
+        1.0912038630340248,
+        1.0911850531119853,
+        1.0963574899360538,
+        1.096673137973994
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 1442,
+      "median": 1.0937806764850393
+    },
+    "16": {
+      "times": [
+        1.1466593611985445,
+        1.147056870860979,
+        1.1512084431014955,
+        1.151634972076863
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 1984,
+      "median": 1.1491326569812372
+    },
+    "32": {
+      "times": [
+        1.1702355900779366,
+        1.1700996689032763,
+        1.1723216080572456,
+        1.1724148180801421
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 2039,
+      "median": 1.1712785990675911
+    },
+    "64": {
+      "times": [
+        1.157409517094493,
+        1.1577236580196768,
+        1.1593566378578544,
+        1.159173215040937
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 2471,
+      "median": 1.158448436530307
+    },
+    "128": {
+      "times": [
+        1.150090989191085,
+        1.1506943909917027,
+        1.150752779096365,
+        1.1508698600810021
+      ],
+      "reference": 10.576685965061188,
+      "loss": 10.576678046440975,
+      "allocated_mib": 4040,
+      "median": 1.1507235850440338
+    }
+  },
+  "check60": {
+    "source": "DDP-20261214-070204Z",
+    "native": {
+      "seconds": [
+        1.0647374209947884,
+        1.065633090911433,
+        1.066018559038639
+      ],
+      "loss": 10.367705434560776
+    },
+    "fused": {
+      "seconds": [
+        0.8094174161087722,
+        0.8097528910730034,
+        0.8100557739380747
+      ],
+      "loss": 10.367710857066413
+    },
+    "fp32": {
+      "seconds": [
+        1.15894525218755,
+        1.1590163770597428,
+        1.1593028251081705
+      ],
+      "loss": 10.367710918188095
+    }
+  },
+  "check150": {
+    "source": "DDP-20261214-070231Z",
+    "native": {
+      "seconds": [
+        2.4580880659632385,
+        2.457952097058296,
+        2.458636601921171
+      ],
+      "loss": 10.14460238814354
+    },
+    "fused": {
+      "seconds": [
+        2.193204448092729,
+        2.193181784125045,
+        2.1947757320012897
+      ],
+      "loss": 10.144863816045017
+    },
+    "fp32": {
+      "seconds": [
+        2.5550767011009157,
+        2.5591922709718347,
+        2.560333438916132
+      ],
+      "loss": 10.144863866269588
+    }
+  }
+}

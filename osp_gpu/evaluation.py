@@ -18,6 +18,38 @@ from .transport import Endpoint
 from .utils import canonical
 
 
+def monitor_range(cfg, rank):
+    """Contiguous, non-overlapping pieces of the original fixed monitor prefix."""
+    n, workers = cfg['evaluation_segments'], cfg['num_workers']
+    return n * rank // workers, n * (rank + 1) // workers
+
+
+@torch.no_grad()
+def replica_monitor(model, stream, cfg, rank):
+    """Read the released DDP replica directly. Preserve the training module's mode."""
+    lo, hi = monitor_range(cfg, rank)
+    device = cfg['devices'][rank]
+    batches = stream.evaluation_batches('monitor', segments=hi, start_segment=lo)
+    training = model.training
+    model.eval()
+    try:
+        total = torch.zeros((), dtype=torch.float64, device=device)
+        targets = 0
+        if cfg.get('fused_ce'):
+            from .fused_ce import monitor_nll_sum
+        with autocast(cfg, device):
+            for x, y in batches:
+                x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
+                if cfg.get('fused_ce'):
+                    total.add_(monitor_nll_sum(model.forward_features(x), model.head.weight, y))
+                else:
+                    total.add_(F.cross_entropy(model(x).flatten(0, 1), y.reshape(-1), reduction='sum'))
+                targets += y.numel()
+        return {'loss_sum': total.item(), 'target_count': targets}
+    finally:
+        model.train(training)
+
+
 @torch.no_grad()
 def evaluation_loss(model, batches, cfg, device):
     """Accumulate batch sums in order, reading the device only at the split boundary."""

@@ -11,10 +11,11 @@ PYTHON ?= $(if $(wildcard $(WORKSPACE)/osp-env/bin/python),$(WORKSPACE)/osp-env/
 help:
 	@printf '%s\n' \
 	  'Study: $(STUDY)    Workspace: $(WORKSPACE)' \
-	  'make ddp             Tuned DDP for 60M C4 (also make ddp-fast)' \
+	  'make ddp             Tuned DDP for C4 (also make ddp-fast)' \
 	  'make ddp-matched     Original matched DDP baseline (r.json)' \
 	  'make ddp-bench       Eight DDP steps, including initial and final evaluation' \
-	  '60M C4 defaults      DDP_MICROBATCH=64 DDP_EVAL_BATCH=4 DDP_COMPILE=1 DDP_FUSED_CE=1' \
+	  'DDP_HARDWARE=auto    Detect two RTX 5090s for the 60M and 150M C4 presets' \
+	  'DDP options          DDP_MICROBATCH, DDP_EVAL_BATCH, DDP_COMPILE, DDP_FUSED_CE, DDP_MONITOR' \
 	  'make diloco          Pure DiLoCo, H=50 (d50.json)' \
 	  'make sdp             Synchronous SDP (o.json)' \
 	  'make c50             DiLoCo + SDP, H=50 (c50.json)' \
@@ -35,6 +36,8 @@ ddp_options = $(if $(DDP_MICROBATCH),--microbatch "$(DDP_MICROBATCH)") \
               $(if $(DDP_EVAL_BATCH),--eval-batch "$(DDP_EVAL_BATCH)") \
               $(if $(DDP_COMPILE),--compile "$(DDP_COMPILE)") \
               $(if $(DDP_FUSED_CE),--fused-ce "$(DDP_FUSED_CE)") \
+              $(if $(DDP_HARDWARE),--hardware "$(DDP_HARDWARE)") \
+              $(if $(DDP_MONITOR),--ddp-monitor "$(DDP_MONITOR)") \
               $(if $(filter 1,$(DDP_PREVIEW)),--preview)
 
 ddp ddp-fast ddp-bench:

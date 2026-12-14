@@ -8,6 +8,7 @@ from .algorithms import local_steps, synchronize_round
 from .checkpoint import restore_worker, save_worker
 from .data import Stream
 from .device import setup, memory
+from .evaluation import replica_monitor
 from .messages import CHUNK
 from .state import Worker, state_hash, inventory, validate
 from .transport import Endpoint, make_transport, counted_ddp_allreduce
@@ -96,6 +97,10 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             elif action == 'EVALUATE':
                 if phase != 'RELEASED' or command['step'] != step:
                     raise ValueError('unreleased snapshot')
+                if cfg.get('ddp_monitor') and command['split'] == 'monitor':
+                    metrics = replica_monitor(worker.model, stream, cfg, rank)
+                    endpoint.send('coordinator', 'EVAL_RESULT', {'metrics': {**metrics, 'step': step}})
+                    continue
                 # The evaluator is a separate process. It cannot use this rank's
                 # cached activation buffers, even while the rank is paused.
                 if (cfg.get('compile_ddp') or cfg.get('fused_ce')) and worker.device == cfg['evaluation_device']:

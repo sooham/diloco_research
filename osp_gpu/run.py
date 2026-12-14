@@ -34,7 +34,7 @@ def resolve(spec):
                      'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
                       'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend',
-                      'compile_ddp', 'fused_ce'},
+                      'compile_ddp', 'fused_ce', 'ddp_monitor'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target', 'allow_data_reuse'},
     }
     for section, keys in permitted.items():

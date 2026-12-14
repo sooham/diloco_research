@@ -23,10 +23,11 @@ and algorithm level; new checkpoint and ledger records use format 4.
 
 ## Makefile quick start
 
-See [DDP performance](DDP_PERFORMANCE.md) for the two-worker 60M C4 preset.
-`make ddp` and `make ddp-fast` use compiled features, fused linear cross-entropy,
-microbatch 64 and evaluation batch 4. Use `make ddp-matched` for the original
-matched comparison. `make ddp-bench` runs one eight-step trial of the selected settings.
+See [DDP performance](DDP_PERFORMANCE.md) for two-worker C4 presets.
+`make ddp` and `make ddp-fast` detect a pair of RTX 5090s and tune the
+60M and 150M recipes. The original 60M preset remains available on other
+hosts. Use `make ddp-matched` for the original matched comparison.
+`make ddp-bench` runs one eight-step trial of the selected settings.
 
 On the GPU server, run the [Makefile](../Makefile) from the repository root.
 It uses the existing screening plans and prepared C4 cache. For a new host,
@@ -44,7 +45,7 @@ TensorBoard logging enabled. The runner starts both workers.
 
 | Command | Method | Plan | Synchronization |
 |---|---|---|---|
-| `make ddp` | Tuned DDP | `r.json` with 60M preset | Full gradients every update |
+| `make ddp` | Tuned DDP | `r.json` with hardware-specific settings | Full gradients every update |
 | `make ddp-matched` | Matched DDP | `r.json` | Full gradients every update |
 | `make diloco` | Pure DiLoCo | `d50.json` | Full-model changes every 50 updates |
 | `make sdp` | SDP | `o.json` | Shared gradients every update |

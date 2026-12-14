@@ -185,7 +185,7 @@ class Stream:
     def unique_segments(self, steps):
         return len({int(v) for s in range(steps) for i in range(self.num_workers) for v in self.ids(s, i)})
 
-    def evaluation_batches(self, split, segments=1024):
+    def evaluation_batches(self, split, segments=1024, *, start_segment=0):
         if self.kind == 'lm':
             check_verification(self.root, self.verified)
             if split not in ('tune', 'monitor', 'holdout') or split not in self.splits:
@@ -193,7 +193,7 @@ class Stream:
             data = self.splits[split]
             if len(data) < segments:
                 raise ValueError('evaluation prefix is too short')
-            for start in range(0, segments, self.eval_batch):
+            for start in range(start_segment, segments, self.eval_batch):
                 b = torch.from_numpy(np.array(data[start:min(start + self.eval_batch, segments)], copy=True)).long()
                 yield b[:, :-1], b[:, 1:]
         else:

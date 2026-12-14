@@ -7,9 +7,13 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import Mock, patch
 
+from osp_gpu.evaluation import monitor_range
 from osp_gpu.run import resolve
-from osp_gpu.scripts.ddp import benchmark_metrics, tuned_spec
+from osp_gpu.runtime import ProcessTraining
+from osp_gpu.scripts.ddp import benchmark_metrics, has_5090_pair, tuned_spec
+from osp_gpu.scripts.prepare_ddp_profile import plans
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -91,7 +95,8 @@ class Controls(unittest.TestCase):
     def test_make_targets_keep_matched_launches_isolated(self):
         def make(*args):
             return subprocess.check_output(['make', '-n', *args], cwd=ROOT, text=True)
-        overrides = ('DDP_MICROBATCH=12', 'DDP_EVAL_BATCH=4', 'DDP_COMPILE=1', 'DDP_FUSED_CE=0')
+        overrides = ('DDP_MICROBATCH=12', 'DDP_EVAL_BATCH=4', 'DDP_COMPILE=1', 'DDP_FUSED_CE=0',
+                     'DDP_HARDWARE=5090', 'DDP_MONITOR=1')
         for target in ('ddp-matched', 'diloco', 'sdp', 'c50'):
             self.assertEqual(make(target), make(target, *overrides))
         self.assertIn('-m osp_gpu run', make('ddp-matched'))
@@ -100,6 +105,8 @@ class Controls(unittest.TestCase):
         self.assertIn('scripts.ddp bench', make('ddp-bench'))
         self.assertIn('--microbatch "12"', make('ddp', *overrides))
         self.assertIn('--fused-ce "0"', make('ddp', *overrides))
+        self.assertIn('--hardware "5090"', make('ddp', *overrides))
+        self.assertIn('--ddp-monitor "1"', make('ddp', *overrides))
 
     def test_preset_overrides_and_other_models(self):
         self.assertEqual(tuned_spec(self.plan, preset=True, compile_ddp=False)[1]['microbatch_size'], 8)
@@ -109,12 +116,75 @@ class Controls(unittest.TestCase):
         self.plan['model']['n_layer'] = 12
         self.assertEqual(tuned_spec(self.plan, preset=True), tuned_spec(self.plan))
 
+    def test_5090_pair_detection(self):
+        card = 'NVIDIA GeForce RTX 5090\n'
+        with patch('subprocess.check_output', return_value=card * 2):
+            self.assertTrue(has_5090_pair())
+        with patch('subprocess.check_output', return_value=card + 'NVIDIA GeForce RTX 5070\n'):
+            self.assertFalse(has_5090_pair())
+        with patch('subprocess.check_output', side_effect=FileNotFoundError):
+            self.assertFalse(has_5090_pair())
+
+    def test_profile_plans_are_bounded_and_use_the_same_cache(self):
+        profiles = list(plans(Path('/workspace')))
+        self.assertEqual([resolve(s)[1]['P'] for _, s in profiles], [59905024, 150846208])
+        self.assertEqual(profiles[0][1]['dataset'], profiles[1][1]['dataset'])
+        for path, spec in profiles:
+            self.assertEqual(path.name, 'r.json')
+            self.assertEqual(set(spec['dataset']['splits']), {'train', 'monitor'})
+            self.assertEqual(spec['dataset']['splits']['train']['max_bytes'], 128 * 2**20)
+            self.assertEqual(spec['run']['steps'], 8)
+            self.assertEqual(spec['run']['seconds'], 300)
+            self.assertFalse(spec['run']['allow_data_reuse'])
+
+    def test_5090_controls_are_ddp_only(self):
+        for layers, expected in [(3, 128), (12, 48)]:
+            self.plan['model']['n_layer'] = layers
+            _, cfg = tuned_spec(self.plan, preset=True, rtx5090=True)
+            self.assertEqual(cfg['microbatch_size'], expected)
+            self.assertEqual(cfg['evaluation_batch_size'], 8)
+            self.assertTrue(cfg['ddp_monitor'] and cfg['compile_ddp'] and cfg['fused_ce'])
+            self.assertEqual(cfg['batch_size'], 512)
+            self.assertEqual(cfg['evaluation_segments'], 1024)
+            _, override = tuned_spec(self.plan, 8, 2, preset=True, rtx5090=True, ddp_monitor=False)
+            self.assertEqual((override['microbatch_size'], override['evaluation_batch_size']), (8, 2))
+            self.assertNotIn('ddp_monitor', override)
+        self.plan['execution']['evaluation_segments'] = 1
+        self.assertNotIn('ddp_monitor', tuned_spec(self.plan, preset=True, rtx5090=True)[1])
+        with self.assertRaisesRegex(ValueError, 'segment for every rank'):
+            tuned_spec(self.plan, ddp_monitor=True)
+        for filename in ('o.json', 'd50.json', 'c50.json'):
+            other = json.loads((PLANS / filename).read_text())
+            other['execution']['ddp_monitor'] = True
+            with self.assertRaisesRegex(ValueError, 'ddp_monitor'):
+                resolve(other)
+
+    def test_monitor_exact_coverage_and_weighted_mean(self):
+        train = ProcessTraining.__new__(ProcessTraining)
+        train.cfg = dict(num_workers=2, evaluation_segments=5, ddp_monitor=True,
+                         model={'block_size': 4}, dataset={'tokenizer': {}}, devices=['cuda:0', 'cuda:1'])
+        train.phase, train.step = 'RELEASED', 8
+        train.workers = ['worker-0', 'worker-1']
+        self.assertEqual([monitor_range(train.cfg, r) for r in range(2)], [(0, 2), (2, 5)])
+        train.endpoint = Mock()
+        parts = [({'metrics': dict(step=8, loss_sum=total, target_count=n)}, None)
+                 for total, n in ((8., 8), (24., 12))]
+        train.endpoint.receive.side_effect = parts
+        value = train.evaluate('monitor')
+        self.assertEqual(value['loss'], 32 / 20)
+        self.assertEqual(value['target_count'], 20)
+        self.assertEqual(value['assembly_seconds'], 0)
+        self.assertEqual(train.endpoint.send.call_count, 2)
+        train.endpoint.receive.side_effect = parts[:1] * 2
+        with self.assertRaisesRegex(ValueError, 'invalid DDP monitor'):
+            train.evaluate('monitor')
+
     def test_preview_creates_no_run(self):
         with tempfile.TemporaryDirectory() as tmp:
             plan = Path(tmp) / 'osp-plans/study'
             plan.mkdir(parents=True)
             (plan / 'r.json').write_text(json.dumps(self.plan))
-            text = subprocess.check_output(['make', '-s', 'ddp', 'DDP_PREVIEW=1', 'STUDY=study',
+            text = subprocess.check_output(['make', '-s', 'ddp', 'DDP_PREVIEW=1', 'DDP_HARDWARE=original', 'STUDY=study',
                                              f'PYTHON={sys.executable}', f'WORKSPACE={tmp}'], cwd=ROOT, text=True)
             actual = json.loads(text)
             self.assertTrue(actual['spec']['execution']['compile_ddp'])
@@ -130,7 +200,7 @@ class CompiledCUDA(unittest.TestCase):
     def test_fused_gradients_and_tail_with_tied_weight(self):
         import torch
         from torch.nn import functional as F
-        from osp_gpu.fused_ce import fused_linear_ce
+        from osp_gpu.fused_ce import fused_linear_ce, monitor_nll_sum
         # Uneven final tile, non-power-of-two vocab, shifted noncontiguous labels.
         torch.manual_seed(7)
         w = (torch.randn(1000, 128, device='cuda') * 0.1).requires_grad_()
@@ -153,6 +223,9 @@ class CompiledCUDA(unittest.TestCase):
             return loss.detach(), *torch.autograd.grad(loss * 0.125, (h, w))
 
         reference, actual = compute('fp32'), compute('fused')
+        with torch.autocast('cuda', dtype=torch.bfloat16):
+            monitor = monitor_nll_sum(h + F.embedding(x, w), w, y) / y.numel()
+        torch.testing.assert_close(monitor.float(), reference[0], atol=2e-5, rtol=0)
         torch.testing.assert_close(actual[0], reference[0], atol=2e-5, rtol=0)
         eager = compute('eager')
         torch.testing.assert_close(actual[0], eager[0], atol=0.002, rtol=0)
@@ -184,20 +257,25 @@ class CompiledCUDA(unittest.TestCase):
             prepare(root / 'cache', data)
             options = dict(kind='lm', arm='R', workers=2, batch_size=4, microbatch_size=2,
                            model={'n_layer': 1, 'n_embd': 64, 'n_head': 1, 'head_dim': 64, 'block_size': 32},
-                           dataset=data, data_root=root / 'cache', evaluation_segments=4, evaluation_batch_size=2,
+                           dataset=data, data_root=root / 'cache', evaluation_segments=5, evaluation_batch_size=2,
                            precision='bfloat16', attention_backend='flash', devices=['cuda:0', 'cuda:1'],
                            transport='nccl', gradient_backend='ddp', timeout=150)
             with ProcessTraining(**options) as eager:
                 eager.advance()
                 reference = eager.evaluate('monitor')['loss']
-            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused) as train:
+            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused, ddp_monitor=True) as train:
                 train.advance()
-                self.assertAlmostEqual(train.evaluate('monitor')['loss'], reference, delta=0.002)
+                before = train.state_hash()
+                result = train.evaluate('monitor')
+                self.assertEqual(result['target_count'], 5 * 32)
+                self.assertAlmostEqual(result['loss'], reference, delta=0.002)
+                self.assertEqual(before, train.state_hash())
                 train.save(root / 'checkpoint', {})
                 train.advance()
                 states = train.inspect(include_state=True)
                 self.assertEqual(states['worker-0']['state_hash'], states['worker-1']['state_hash'])
                 expected = train.state_hash(states)
-            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused, checkpoint=root / 'checkpoint') as resumed:
+            with ProcessTraining(**options, compile_ddp=True, fused_ce=fused, ddp_monitor=True,
+                                 checkpoint=root / 'checkpoint') as resumed:
                 resumed.advance()
                 self.assertEqual(resumed.state_hash(), expected)
