@@ -1,0 +1,5 @@
+index, utilization.gpu [%], memory.used [MiB], clocks.current.sm [MHz], power.draw [W], pcie.link.gen.current, pcie.link.width.current
+0, 100 %, 11377 MiB, 2377 MHz, 321.39 W, 4, 16
+1, 100 %, 10872 MiB, 2400 MHz, 311.34 W, 4, 16
+2, 100 %, 10872 MiB, 2392 MHz, 306.64 W, 4, 16
+3, 100 %, 10872 MiB, 2392 MHz, 281.85 W, 4, 16

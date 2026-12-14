@@ -1,0 +1,19 @@
+test_streaming_finite_checks_and_cpu_counters (osp_gpu.tests.test_cuda.CUDA.test_streaming_finite_checks_and_cpu_counters) ... ok
+test_fused_gradients_and_tail_with_tied_weight (osp_gpu.tests.test_ddp_performance.CompiledCUDA.test_fused_gradients_and_tail_with_tied_weight) ... ok
+test_batch_finite_check_and_rejection_before_transport (osp_gpu.tests.test_synchronization.Synchronization.test_batch_finite_check_and_rejection_before_transport) ... ok
+test_evaluation_reads_once_and_weights_by_target_count (osp_gpu.tests.test_synchronization.Synchronization.test_evaluation_reads_once_and_weights_by_target_count) ... ok
+test_local_norm_and_clipping_counts (osp_gpu.tests.test_synchronization.Synchronization.test_local_norm_and_clipping_counts) ... ok
+test_nccl_wait_and_clipping_no_device_barrier (osp_gpu.tests.test_synchronization.Synchronization.test_nccl_wait_and_clipping_no_device_barrier) ... ok
+test_nonfinite_microbatch_and_gradient_stop_before_step (osp_gpu.tests.test_synchronization.Synchronization.test_nonfinite_microbatch_and_gradient_stop_before_step) ... ok
+test_reads_scale_with_updates_instead_of_microbatches (osp_gpu.tests.test_synchronization.Synchronization.test_reads_scale_with_updates_instead_of_microbatches) ... ok
+test_release_requires_all_workers_at_the_expected_step (osp_gpu.tests.test_synchronization.Synchronization.test_release_requires_all_workers_at_the_expected_step) ... ok
+test_worker_release_and_monitoring_without_tensor_hashes (osp_gpu.tests.test_synchronization.Synchronization.test_worker_release_and_monitoring_without_tensor_hashes) ... ok
+test_compare_execution_only (osp_gpu.tests.test_profile_four.FourGPUProfile.test_compare_execution_only) ... ok
+test_compiled_graph_ranges_do_not_double_count_cuda_time (osp_gpu.tests.test_profile_four.FourGPUProfile.test_compiled_graph_ranges_do_not_double_count_cuda_time) ... ok
+test_local_metrics_exclude_only_cold_round (osp_gpu.tests.test_profile_four.FourGPUProfile.test_local_metrics_exclude_only_cold_round) ... ok
+test_warm_local_uses_same_token_budget_and_assignment (osp_gpu.tests.test_profile_four.FourGPUProfile.test_warm_local_uses_same_token_budget_and_assignment) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 5.212s
+
+OK

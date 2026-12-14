@@ -1,0 +1,73 @@
+Mon Dec 14 21:15:10 UTC 2026
+index, name, driver_version, pcie.link.gen.max, pcie.link.width.current, power.limit [W], memory.total [MiB]
+0, NVIDIA GeForce RTX 5090, 615.71.09, 4, 16, 575.00 W, 32607 MiB
+1, NVIDIA GeForce RTX 5090, 615.71.09, 4, 16, 575.00 W, 32607 MiB
+2, NVIDIA GeForce RTX 5090, 615.71.09, 4, 16, 575.00 W, 32607 MiB
+3, NVIDIA GeForce RTX 5090, 615.71.09, 4, 16, 575.00 W, 32607 MiB
+        GPU0    GPU1    GPU2    GPU3    NIC0    CPU Affinity    NUMA Affinity   GPU NUMA ID
+GPU0     X      NODE    NODE    NODE    NODE    0-127   0               N/A
+GPU1    NODE     X      NODE    NODE    NODE    0-127   0               N/A
+GPU2    NODE    NODE     X      PHB     NODE    0-127   0               N/A
+GPU3    NODE    NODE    PHB      X      NODE    0-127   0               N/A
+NIC0    NODE    NODE    NODE    NODE     X
+
+Legend:
+
+  X    = Self
+  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)
+  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node
+  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)
+  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)
+  PIX  = Connection traversing at most a single PCIe bridge
+  NV#  = Connection traversing a bonded set of # NVLinks
+
+NIC Legend:
+
+  NIC0: mlx4_0
+
+        GPU0    GPU1    GPU2    GPU3
+ GPU0   X       GNS     GNS     GNS
+ GPU1   GNS     X       GNS     GNS
+ GPU2   GNS     GNS     X       GNS
+ GPU3   GNS     GNS     GNS     X
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+        GPU0    GPU1    GPU2    GPU3
+ GPU0   X       GNS     GNS     GNS
+ GPU1   GNS     X       GNS     GNS
+ GPU2   GNS     GNS     X       GNS
+ GPU3   GNS     GNS     GNS     X
+
+Legend:
+
+  X    = Self
+  OK   = Status Ok
+  CNS  = Chipset not supported
+  GNS  = GPU not supported
+  TNS  = Topology not supported
+  NS   = Not supported
+  DR   = Disabled by regkey
+  U    = Unknown
+GPU 0: NVIDIA GeForce RTX 5090
+Device does not have or support Nvlink
+GPU 1: NVIDIA GeForce RTX 5090
+Device does not have or support Nvlink
+GPU 2: NVIDIA GeForce RTX 5090
+Device does not have or support Nvlink
+GPU 3: NVIDIA GeForce RTX 5090
+Device does not have or support Nvlink
+CPU(s):                                  128
+On-line CPU(s) list:                     0-127
+Model name:                              AMD EPYC 7742 64-Core Processor
+CPU(s) scaling MHz:                      72%
+NUMA node(s):                            1
+NUMA node0 CPU(s):                       0-127

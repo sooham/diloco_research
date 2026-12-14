@@ -7,13 +7,24 @@ BF16 FlashAttention presets. The batch sizes in the table are **per GPU**.
 |---|---|---:|---:|---:|---:|
 | 2 × RTX 5090 | 60M | 128 | 4 | 8 | 2 |
 | 2 × RTX 5090 | 150M | 48 | 11 | 8 | 2 |
+| 4 × RTX 5090 | 150M | 8 | 64 | 4 | 4 |
+| 4 × RTX 5090 | 400M | 16 | 32 | 4 | 4 |
 | Original preset, profiled on 2 × RTX 5070 | 60M | 64 | 8 | 4 | 1 |
 
-All three use compiled features and fused linear cross-entropy. Each update
-still uses 512 sequences per GPU × 1,024 tokens × 2 GPUs = 1,048,576 targets.
-The 150M preset processes ten groups of 48 and one of 32. Losses are weighted
+All use compiled features and fused linear cross-entropy. Each update uses
+512 sequences per GPU × 1,024 tokens, or 1,048,576 targets across two GPUs
+and 2,097,152 across four. The two-GPU 150M preset processes ten groups
+of 48 and one of 32. Losses are weighted
 by the number of sequences, and only the final backward pass averages gradients
-across ranks. The monitor still scores 1,024 sequences in total.
+across ranks. The monitor keeps the plan's total sequence count.
+
+For existing four-worker plans from `osp_gpu.comparison`, use `make ddp`
+or `make c50-fast` with `STUDY` set to the plan directory name. The latter
+selects microbatch 8, monitor batch 4, compiled features and the parallel
+monitor for both sizes with the balanced 50% assignment. It keeps the
+plan's effective batch and sync interval. See the [four-GPU measurements
+and short benchmark commands](reports/four_5090_pcie/README.md). The
+two-worker commands below use a separate set of plans.
 
 ## Commands
 
@@ -61,17 +72,17 @@ directories have distinct names under `osp-runs` and `osp-tensorboard`.
 Use the original matched runs for cross-method comparisons. Changes in
 batching and compiled arithmetic can produce small rounding differences.
 
-The launcher checks for exactly two GeForce RTX 5090s via `nvidia-smi`.
-It checks the C4 dimensions (3 or 12 blocks, width 896, 16 heads of width
-64 and MLP ratio 4), context, vocabulary, precision, attention backend, worker
-count and batch size. The same presets are available for RoPE, RMSNorm and
-SwiGLU. The original measurements used learned positions, LayerNorm and GELU.
-Recheck memory and throughput on the new architecture.
-On other hardware or when detection fails, it uses the original 60M preset
-and leaves the 150M plan alone. `DDP_HARDWARE=original` forces that behavior.
+The launcher matches the GeForce RTX 5090 count from `nvidia-smi` to the
+worker count. It checks the C4 dimensions, precision, attention backend
+and batch size. The four-worker presets require the 12-block RoPE, RMSNorm,
+bias-free SwiGLU architectures with global depth initialization. The historical
+two-worker profiles used learned positions, LayerNorm and GELU.
+If detection fails, DDP keeps the original two-worker 60M preset where
+applicable and leaves 150M and 400M alone. `DDP_HARDWARE=original` forces that behavior.
 `DDP_HARDWARE=5090` explicitly selects the 5090 presets on compatible plans.
 `DDP_COMPILE=0` disables the compiled defaults. `DDP_FUSED_CE=0` selects
-the compiled PyTorch loss and defaults to microbatch 32. Explicit sizes win.
+the compiled PyTorch loss with microbatch 32 on two GPUs or the plan's
+microbatch on four. Explicit sizes win.
 `DDP_MONITOR=0` restores the separate evaluator for monitoring.
 
 ## Training and evaluation
@@ -94,7 +105,7 @@ sharing the evaluation GPU releases unused allocator buffers before a
 snapshot. This gives the separate evaluator space for its model and logits.
 Compiler initialization affects the first update, especially with a cold cache.
 
-On the 5090 pair, each released replica reads a disjoint contiguous part of
+With parallel DDP monitoring, each released replica reads a disjoint contiguous part of
 the original monitor prefix under `no_grad`. The coordinator combines loss sums
 and target counts, including uneven splits. With fused CE enabled, the monitor
 uses the same FP32 loss kernel and skips gradient writes. Training state is
