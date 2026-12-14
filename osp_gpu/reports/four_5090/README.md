@@ -30,8 +30,10 @@ GPUs 0 and 1 respectively. The comparison used the existing compiled Transformer
 and fused linear cross-entropy. Relative gradient L2 differences from stock
 were 0.44% and 0.74%. Use the CUDA event timings in the [150M](evidence/initial-150M.json)
 and [400M](evidence/initial-400M.json) records. Profiler event totals include
-overlapping compiled graph annotations. These checks establish neither training
-quality nor performance on different hardware.
+overlapping compiled graph annotations. The original profiling scripts are
+preserved in commit `c39a65e`. The revised profiler excludes those annotations
+from future event totals. The saved reports and CUDA event timings are unchanged.
+These checks establish neither training quality nor performance on different hardware.
 
 ## Interconnect
 

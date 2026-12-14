@@ -23,12 +23,21 @@ def cuda_breakdown(step):
     with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as prof:
         step()
         torch.cuda.synchronize()
+    return summarize_cuda_events(prof.events())
+
+
+def summarize_cuda_events(events):
+    """Count CUDA work once, excluding annotations that span the same operations."""
     kernels = Counter()
     calls = Counter()
-    for event in prof.events():
-        if event.device_type == torch.autograd.DeviceType.CUDA:
-            kernels[event.name] += event.self_device_time_total
-            calls[event.name] += 1
+    for event in events:
+        if event.device_type != torch.autograd.DeviceType.CUDA:
+            continue
+        # Compiled graph ranges can also appear as CUDA events in Kineto.
+        if getattr(event, 'is_user_annotation', False) or event.name.startswith('## Call CompiledFxGraph'):
+            continue
+        kernels[event.name] += event.self_device_time_total
+        calls[event.name] += 1
     return dict(total_kernel_us=sum(kernels.values()), launches=sum(calls.values()),
                 top=[dict(name=k, us=v, count=calls[k]) for k, v in kernels.most_common(20)])
 
