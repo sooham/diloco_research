@@ -3,6 +3,7 @@
 .NOTPARALLEL:
 .PHONY: help ddp ddp-bench ddp-fast ddp-matched diloco sdp c50 clean clean-preview clean-tensorboard clean-logs
 .PHONY: clean-all clean-all-preview
+.PHONY: diloco-fast sdp-fast c50-fast diloco-bench sdp-bench c50-bench
 
 WORKSPACE ?= /workspace
 STUDY ?= screening-60m-seed7
@@ -19,6 +20,9 @@ help:
 	  'make diloco          Pure DiLoCo, H=50 (d50.json)' \
 	  'make sdp             Synchronous SDP (o.json)' \
 	  'make c50             DiLoCo + SDP, H=50 (c50.json)' \
+	  'make diloco-fast, sdp-fast, c50-fast     Tuned C4 runs for two RTX 5090s' \
+	  'make diloco-bench, sdp-bench, c50-bench   One local interval or eight SDP steps' \
+	  'Tuned options        LM_MICROBATCH, LM_EVAL_BATCH, LM_MONITOR, LM_PREVIEW' \
 	  'make clean-preview   List logs eligible for archiving' \
 	  'make clean           Archive TensorBoard events and session logs' \
 	  'make clean-tensorboard  Archive only TensorBoard events' \
@@ -55,6 +59,18 @@ ddp-matched diloco sdp c50:
 	  --config "$(WORKSPACE)/osp-plans/$(STUDY)/$(plan).json" \
 	  --experiment-dir "$(WORKSPACE)/osp-runs/$(STUDY)" \
 	  --tensorboard --tensorboard-dir "$(WORKSPACE)/osp-tensorboard"
+
+# Keep the original matched commands and their outputs separate from tuning.
+diloco-fast diloco-bench: plan = d50
+sdp-fast sdp-bench: plan = o
+c50-fast c50-bench: plan = c50
+diloco-fast sdp-fast c50-fast diloco-bench sdp-bench c50-bench:
+	"$(PYTHON)" -m osp_gpu.scripts.methods $(if $(filter %-bench,$@),bench,run) \
+	  --config "$(WORKSPACE)/osp-plans/$(STUDY)/$(plan).json" \
+	  --experiment-dir "$(WORKSPACE)/osp-runs/$(STUDY)" \
+	  --tensorboard-dir "$(WORKSPACE)/osp-tensorboard" \
+	  $(if $(LM_MICROBATCH),--microbatch "$(LM_MICROBATCH)") $(if $(LM_EVAL_BATCH),--eval-batch "$(LM_EVAL_BATCH)") \
+	  $(if $(LM_MONITOR),--monitor "$(LM_MONITOR)") $(if $(filter 1,$(LM_PREVIEW)),--preview)
 
 clean-preview:     options = --preview
 clean-tensorboard: options = --only events

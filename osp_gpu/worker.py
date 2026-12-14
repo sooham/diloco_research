@@ -8,7 +8,7 @@ from .algorithms import local_steps, synchronize_round
 from .checkpoint import restore_worker, save_worker
 from .data import Stream
 from .device import setup, memory
-from .evaluation import replica_monitor
+from .evaluation import replica_monitor, local_monitor
 from .messages import CHUNK
 from .state import Worker, state_hash, inventory, validate
 from .transport import Endpoint, make_transport, counted_ddp_allreduce
@@ -26,14 +26,14 @@ class DDPObjective(torch.nn.Module):
         return torch.nn.functional.cross_entropy(logits.flatten(0, 1), targets.reshape(-1))
 
 
-class FusedDDPObjective(torch.nn.Module):
-    """Keep the tiled loss outside Inductor, inside the DDP forward."""
-    def __init__(self, model, compile_ddp):
+class FusedLMObjective(torch.nn.Module):
+    """Compile the owned Transformer blocks and keep the tiled loss outside Inductor."""
+    def __init__(self, model, compile_features):
         super().__init__()
         from .fused_ce import fused_linear_ce
         self.model = model
         self.features = (torch.compile(model.forward_features, dynamic=False)
-                         if compile_ddp else model.forward_features)
+                         if compile_features else model.forward_features)
         self.loss = fused_linear_ce
 
     def forward(self, tokens, targets):
@@ -61,12 +61,15 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             # Keep the original parameter identities for optimizer, snapshots and restart.
             module = worker.model
             if cfg.get('fused_ce'):
-                module = FusedDDPObjective(module, cfg.get('compile_ddp', False))
+                module = FusedLMObjective(module, cfg.get('compile_ddp', False))
             elif cfg.get('compile_ddp'):
                 module = torch.compile(DDPObjective(module), dynamic=False)
             worker.training_model = DistributedDataParallel(module,
                 device_ids=[int(worker.device.split(':')[1])], broadcast_buffers=False)
             worker.training_model.register_comm_hook(transport, counted_ddp_allreduce)
+        elif cfg.get('compile_local'):
+            # Gradient and delta reductions remain in synchronize_round.
+            worker.training_model = FusedLMObjective(worker.model, True)
         endpoint.send('coordinator', 'INIT', {
             'shapes': {n: list(p.shape) for n, p in worker.params.items()}, 'pid': os.getpid()})
         phase, candidate = 'RELEASED', None
@@ -97,13 +100,15 @@ def worker_main(rank, peers, run_id, cfg, timeout, data_root, checkpoint, step, 
             elif action == 'EVALUATE':
                 if phase != 'RELEASED' or command['step'] != step:
                     raise ValueError('unreleased snapshot')
-                if cfg.get('ddp_monitor') and command['split'] == 'monitor':
-                    metrics = replica_monitor(worker.model, stream, cfg, rank)
+                if command['split'] == 'monitor' and (cfg.get('ddp_monitor') or cfg.get('parallel_monitor')):
+                    metrics = (local_monitor(worker, stream, transport) if cfg.get('parallel_monitor')
+                               else replica_monitor(worker.model, stream, cfg, rank))
                     endpoint.send('coordinator', 'EVAL_RESULT', {'metrics': {**metrics, 'step': step}})
                     continue
                 # The evaluator is a separate process. It cannot use this rank's
                 # cached activation buffers, even while the rank is paused.
-                if (cfg.get('compile_ddp') or cfg.get('fused_ce')) and worker.device == cfg['evaluation_device']:
+                optimized = cfg.get('compile_ddp') or cfg.get('fused_ce') or cfg.get('compile_local')
+                if optimized and worker.device == cfg['evaluation_device']:
                     torch.cuda.empty_cache()
                 endpoint.accepted.clear()
                 for name, holders in cfg['holders'].items():

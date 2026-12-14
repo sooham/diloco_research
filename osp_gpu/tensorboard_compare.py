@@ -141,6 +141,8 @@ def export(paths, output, through_step):
     for key in keys:
         if any(c.get(key) != configs[0].get(key) for c in configs[1:]):
             raise ValueError(f'incompatible runs: {key}')
+    if len({bool(c.get('parallel_monitor') or c.get('ddp_monitor')) for c in configs}) != 1:
+        raise ValueError('incompatible runs: monitor transport')
     intervals = [json.loads((p / 'run.json').read_text())['run']['evaluation_interval'] for p in paths]
     interval = intervals[0]
     if (len(set(intervals)) != 1 or through_step <= 0 or through_step % interval

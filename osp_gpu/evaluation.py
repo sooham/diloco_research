@@ -1,8 +1,7 @@
-"""A separate full-model evaluator; training workers remain owned-only.
+"""Full-model evaluation at released boundaries.
 
-Evaluation runs only at released barriers, so its GPU may be time-shared with a
-paused worker. It never joins the workers' NCCL groups. Snapshot frames are host
-staged and measured, including when training reductions use NCCL.
+The separate evaluator uses host-staged snapshots. Optional parallel monitoring
+runs a temporary evaluator on each paused rank and counts its NCCL broadcasts.
 """
 from hashlib import sha256
 import math
@@ -13,7 +12,7 @@ from torch.nn import functional as F
 from .data import Stream
 from .device import setup, memory, synchronize, autocast
 from .messages import CHUNK
-from .models import make_model, parameter_map
+from .models import Model, make_model, parameter_map
 from .transport import Endpoint
 from .utils import canonical
 
@@ -25,8 +24,38 @@ def monitor_range(cfg, rank):
 
 
 @torch.no_grad()
+def local_monitor(worker, stream, transport):
+    """Score the released union, never a subnetwork or an unsynchronized local iterate."""
+    cfg, rank = worker.cfg, worker.worker_id
+    if cfg['P_shared'] == cfg['P']:
+        # Release has copied the synchronized weights into every reference.
+        return replica_monitor(worker.model, stream, cfg, rank)
+
+    start = time.monotonic()
+    # Allocate only for this observation. No initialization, optimizer or changes
+    # to the owned model. Both ranks visit all unique parameters in name order.
+    with torch.device('meta'):
+        full = Model(cfg['model'], 0, 1, num_workers=cfg['num_workers'])
+    full.to_empty(device=worker.device)
+    full.tie_weights()
+    full.requires_grad_(False)
+    source = worker.x or worker.params
+    for name, target in parameter_map(full).items():
+        holders = cfg['holders'][name]
+        shared = len(holders) == cfg['num_workers']
+        if shared or rank == holders[0]:
+            target.copy_(source[name])
+        if not shared:
+            transport.broadcast_monitor(target, holders[0])
+    synchronize(worker.device)
+    assembly = time.monotonic() - start
+    result = replica_monitor(full, stream, cfg, rank)
+    return dict(result, assembly_seconds=assembly)
+
+
+@torch.no_grad()
 def replica_monitor(model, stream, cfg, rank):
-    """Read the released DDP replica directly. Preserve the training module's mode."""
+    """Evaluate one monitor slice with a full model, preserving its mode."""
     lo, hi = monitor_range(cfg, rank)
     device = cfg['devices'][rank]
     batches = stream.evaluation_batches('monitor', segments=hi, start_segment=lo)
@@ -35,12 +64,13 @@ def replica_monitor(model, stream, cfg, rank):
     try:
         total = torch.zeros((), dtype=torch.float64, device=device)
         targets = 0
-        if cfg.get('fused_ce'):
+        fused = cfg.get('fused_ce') or cfg.get('parallel_monitor')
+        if fused:
             from .fused_ce import monitor_nll_sum
         with autocast(cfg, device):
             for x, y in batches:
                 x, y = x.to(device, non_blocking=True), y.to(device, non_blocking=True)
-                if cfg.get('fused_ce'):
+                if fused:
                     total.add_(monitor_nll_sum(model.forward_features(x), model.head.weight, y))
                 else:
                     total.add_(F.cross_entropy(model(x).flatten(0, 1), y.reshape(-1), reduction='sum'))

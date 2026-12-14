@@ -1,8 +1,8 @@
-"""DDP linear cross-entropy for a bias-free BF16 language model.
+"""Tiled linear cross-entropy for a bias-free BF16 language model.
 
 Project bounded token chunks with cuBLAS. A Triton program per token computes
 the NLL. Training reuses the scores for their gradient and computes both matrix
-gradients immediately. The DDP monitor skips all gradient work.
+gradients immediately. The parallel monitor skips all gradient work.
 """
 import torch
 import triton

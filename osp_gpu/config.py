@@ -35,7 +35,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
                   batch_size=None, evaluation_batch_size=None, shuffle_block_segments=None,
                   optimizer=None, lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
                   microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
-                  compile_ddp=False, fused_ce=False, ddp_monitor=False):
+                  compile_ddp=False, fused_ce=False, ddp_monitor=False,
+                  compile_local=False, parallel_monitor=False):
     """Defaults preserve the original architecture and four-worker experiment.
 
     Depth, residual width, context, batch sizes, workers, and fixed assignments
@@ -102,6 +103,14 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
         raise ValueError('ddp_monitor requires native language-model DDP')
     if ddp_monitor:
         policy['ddp_monitor'] = True
+    for name, enabled in (('compile_local', compile_local), ('parallel_monitor', parallel_monitor)):
+        if type(enabled) is not bool:
+            raise ValueError(name + ' must be a boolean')
+        if enabled:
+            if (policy['family'] not in ('D', 'O', 'C') or kind != 'lm' or transport != 'nccl'
+                    or precision != 'bfloat16' or architecture['vocab_size'] > 32768):
+                raise ValueError(name + ' requires a BF16 NCCL D/O/C language model with vocabulary <= 32768')
+            policy[name] = True
     if precision not in ('float32', 'bfloat16') or attention_backend not in ('math', 'flash'):
         raise ValueError('unsupported precision or attention backend')
     if attention_backend == 'flash' and (precision != 'bfloat16' or any(d == 'cpu' for d in devices)):
@@ -121,8 +130,8 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
             raise ValueError(name + ' must be a positive integer')
     if microbatch_size > batch_size:
         raise ValueError('microbatch_size cannot exceed effective batch_size')
-    if ddp_monitor and evaluation_segments < workers:
-        raise ValueError('ddp_monitor needs a monitor segment for every rank')
+    if (ddp_monitor or parallel_monitor) and evaluation_segments < workers:
+        raise ValueError('parallel evaluation needs a monitor segment for every rank')
     if shuffle_block_segments is not None and (type(shuffle_block_segments) is not int or shuffle_block_segments <= 0):
         raise ValueError('shuffle_block_segments must be a positive integer or null')
     if compute_schedule is not None:

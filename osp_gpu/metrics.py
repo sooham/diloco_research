@@ -15,10 +15,15 @@ def communication(train, inspections):
         staging = value.get('peer_tensor_staging', {})
         staging_in += staging.get('h2d_tensor_bytes', 0)
         staging_out += staging.get('d2h_tensor_bytes', 0)
-    return {'socket_application_bytes': sum(categories.values()), 'by_category': dict(categories),
+    result = {'socket_application_bytes': sum(categories.values()), 'by_category': dict(categories),
             'payload_by_category': dict(payload), 'nccl_collective_operand_bytes': operands,
             'nccl_collective_calls': collectives, 'peer_h2d_bytes': staging_in, 'peer_d2h_bytes': staging_out,
             'physical_link_bytes': None}
+    if train.cfg.get('parallel_monitor'):
+        # Included in the NCCL totals above, exposed separately for attribution.
+        for key in ('monitor_operand_bytes', 'monitor_calls'):
+            result['nccl_' + key] = sum(v.get('collectives', {}).get(key, 0) for v in stats)
+    return result
 
 
 def add_communication(left, right):
@@ -30,6 +35,9 @@ def add_communication(left, right):
     for key in ('socket_application_bytes', 'nccl_collective_operand_bytes', 'nccl_collective_calls',
                 'peer_h2d_bytes', 'peer_d2h_bytes'):
         result[key] = left.get(key, 0) + right[key]
+    for key in ('nccl_monitor_operand_bytes', 'nccl_monitor_calls'):
+        if key in left or key in right:
+            result[key] = left.get(key, 0) + right.get(key, 0)
     return result
 
 

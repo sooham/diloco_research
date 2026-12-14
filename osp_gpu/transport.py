@@ -2,7 +2,8 @@
 
 All ranks visit components in global-name order. NCCL groups are created once in
 the same order everywhere; collectives finish before entering another group.
-Control messages and evaluation snapshots retain bounded, measured socket frames.
+Control messages and separate-evaluator snapshots use bounded socket frames.
+The parallel subnetwork monitor broadcasts temporary evaluation copies via NCCL.
 """
 from datetime import timedelta
 import math
@@ -115,6 +116,7 @@ class NCCLTransport:
         self.rank, self.cfg = rank, cfg
         self.device = cfg['devices'][rank]
         self.operand_bytes = self.calls = 0
+        self.monitor_bytes = self.monitor_calls = 0
         dist.init_process_group('nccl', init_method=rendezvous, rank=rank, world_size=cfg['num_workers'],
                                 timeout=timedelta(seconds=timeout))
         all_ranks = tuple(range(cfg['num_workers']))
@@ -130,8 +132,22 @@ class NCCLTransport:
         # Order consumers and the next group on this stream without a device-wide barrier.
         work.wait()
 
+    def broadcast_monitor(self, tensor, owner):
+        size = tensor.numel() * tensor.element_size()
+        self.operand_bytes += size
+        self.monitor_bytes += size
+        self.calls += 1
+        self.monitor_calls += 1
+        dist.broadcast(tensor, src=owner)
+
     def mean(self, name, value, phase):
         holders = tuple(self.cfg['holders'][name])
+        if self.cfg.get('compile_local'):
+            # Reduce directly in the existing gradient or delta storage.
+            if len(holders) > 1:
+                self._sum(value, self.groups[holders])
+                value.div_(len(holders))
+            return value
         if len(holders) > 1:
             # Bound communication buffers independently of the full tensor size.
             flat = value.view(-1)
@@ -153,8 +169,11 @@ class NCCLTransport:
 
     def stats(self):
         # Operand volume is NOT an estimate of the NCCL algorithm's wire traffic.
-        return {'backend': 'nccl', 'collective_operand_bytes': self.operand_bytes,
-                'collective_calls': self.calls, 'physical_link_bytes': None}
+        result = {'backend': 'nccl', 'collective_operand_bytes': self.operand_bytes,
+                  'collective_calls': self.calls, 'physical_link_bytes': None}
+        if self.cfg.get('parallel_monitor'):
+            result.update(monitor_operand_bytes=self.monitor_bytes, monitor_calls=self.monitor_calls)
+        return result
 
     def close(self):
         if dist.is_initialized():

@@ -34,7 +34,7 @@ def resolve(spec):
                      'optimizer', 'lr_schedule', 'outer_optimizer', 'grad_clip_norm', 'microbatch_size'},
         'execution': {'devices', 'transport', 'evaluation_device', 'evaluation_segments', 'evaluation_batch_size',
                       'concurrent', 'timeout', 'precision', 'attention_backend', 'gradient_backend',
-                      'compile_ddp', 'fused_ce', 'ddp_monitor'},
+                      'compile_ddp', 'fused_ce', 'ddp_monitor', 'compile_local', 'parallel_monitor'},
         'run': {'steps', 'evaluation_interval', 'checkpoint_interval', 'seconds', 'rss_bytes', 'max_sessions', 'quality_target', 'allow_data_reuse'},
     }
     for section, keys in permitted.items():
@@ -53,6 +53,8 @@ def resolve(spec):
     cfg = configuration(**arguments)
     if cfg['gradient_backend'] == 'ddp' and not execution['concurrent']:
         raise ValueError('DDP backward requires concurrent workers')
+    if cfg.get('parallel_monitor') and not execution['concurrent']:
+        raise ValueError('parallel_monitor requires concurrent workers')
     spec['dataset'] = cfg['dataset']
     arguments['dataset'] = cfg['dataset']
     # Store the effective optimizer/schedule values even when the input omitted defaults.

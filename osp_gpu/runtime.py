@@ -31,7 +31,8 @@ class ProcessTraining:
                  evaluation_batch_size=None, shuffle_block_segments=None, optimizer=None,
                  lr_schedule=None, outer_optimizer=None, grad_clip_norm=1.0,
                  microbatch_size=None, precision='float32', attention_backend='math', gradient_backend='manual',
-                 verified_data=None, compile_ddp=False, fused_ce=False, ddp_monitor=False):
+                 verified_data=None, compile_ddp=False, fused_ce=False, ddp_monitor=False,
+                 compile_local=False, parallel_monitor=False):
         if type(timeout) not in (int, float) or not math.isfinite(timeout) or timeout <= 0:
             raise ValueError('timeout must be positive')
         if type(concurrent) is not bool:
@@ -45,7 +46,10 @@ class ProcessTraining:
                                  lr_schedule=lr_schedule, outer_optimizer=outer_optimizer, grad_clip_norm=grad_clip_norm,
                                  microbatch_size=microbatch_size, precision=precision, attention_backend=attention_backend,
                                  gradient_backend=gradient_backend, compile_ddp=compile_ddp, fused_ce=fused_ce,
-                                 ddp_monitor=ddp_monitor)
+                                 ddp_monitor=ddp_monitor, compile_local=compile_local,
+                                 parallel_monitor=parallel_monitor)
+        if parallel_monitor and not concurrent:
+            raise ValueError('parallel_monitor requires concurrent workers')
         if gradient_backend == 'ddp' and not concurrent:
             raise ValueError('DDP backward requires concurrent workers')
         if self.cfg['kind'] == 'lm' and verified_data is None:
@@ -150,8 +154,8 @@ class ProcessTraining:
 
     def evaluate(self, split):
         if self.phase != 'RELEASED': raise ValueError('evaluation before release')
-        if split == 'monitor' and self.cfg.get('ddp_monitor'):
-            return self._ddp_monitor()
+        if split == 'monitor' and (self.cfg.get('ddp_monitor') or self.cfg.get('parallel_monitor')):
+            return self._parallel_monitor()
         for peer in self.workers + ['evaluator']:
             self.endpoint.send(peer, 'EVALUATE', {'split': split, 'step': self.step})
         metrics, _ = self.endpoint.receive('evaluator', 'EVAL_RESULT')
@@ -159,25 +163,29 @@ class ProcessTraining:
         self.snapshot_count += 1
         return dict(metrics['metrics'], step=self.step, split=split)
 
-    def _ddp_monitor(self):
-        """Each released rank already owns the entire model. Only return scalars."""
+    def _parallel_monitor(self):
+        """Combine disjoint full-model loss sums at the released boundary."""
         start = time.monotonic()
         for peer in self.workers:
             self.endpoint.send(peer, 'EVALUATE', {'split': 'monitor', 'step': self.step})
-        total, targets = 0., 0
+        total, targets, assembly = 0., 0, 0.
         for rank, peer in enumerate(self.workers):
             part = self.endpoint.receive(peer, 'EVAL_RESULT')[0]['metrics']
             lo, hi = monitor_range(self.cfg, rank)
             count = (hi - lo) * self.cfg['model']['block_size']
             if (part['step'] != self.step or part['target_count'] != count
                     or not math.isfinite(part['loss_sum'])):
-                raise ValueError('invalid DDP monitor result')
+                raise ValueError('invalid DDP monitor result' if self.cfg.get('ddp_monitor')
+                                 else 'invalid parallel monitor result')
+            assembly = max(assembly, part.get('assembly_seconds', 0.))
             total += part['loss_sum']
             targets += count
+        if self.cfg.get('parallel_monitor') and self.cfg['P_shared'] < self.cfg['P']:
+            self.snapshot_count += 1
         loss = total / targets
         tokens = 'tokenizer' in self.cfg['dataset']
         return dict(step=self.step, split='monitor', loss=loss, target_count=targets,
-                    evaluation_seconds=time.monotonic() - start, assembly_seconds=0.,
+                    evaluation_seconds=time.monotonic() - start, assembly_seconds=assembly,
                     device=','.join(self.cfg['devices']), target_unit='token' if tokens else 'byte',
                     perplexity=math.exp(loss), bits_per_byte=None if tokens else loss / math.log(2))
 
