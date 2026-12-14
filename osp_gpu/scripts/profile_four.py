@@ -11,7 +11,7 @@ from ..utils import write
 from .ddp import benchmark_metrics, profile_launch
 
 
-def plan(cache, scale, arm, variant, microbatch=8):
+def plan(cache, scale, arm, variant, microbatch=8, *, warm_local=False):
     """Use the same C4 prefix, initialization, assignment and monitor in each pair."""
     spec = specifications('screening', 50, 600, cache, workers=4, model_scale=scale)[arm]
     data = spec['dataset']
@@ -19,9 +19,14 @@ def plan(cache, scale, arm, variant, microbatch=8):
     data['splits']['train']['max_bytes'] = 128 * 2**20
     ddp = arm == 'R'
     local = arm in ('D50', 'C50')
-    steps = 50 if local else 8
-    # One local interval fits the same cache at a smaller effective batch.
-    spec['training'].update(batch_size=64 if local else 512, microbatch_size=microbatch)
+    if warm_local and not local:
+        raise ValueError('warm_local requires D50 or C50')
+    # Both local profiles use 13,107,200 targets. The four-interval profile
+    # trades effective batch size for three observations after compilation.
+    steps, batch = (50, 64) if local else (8, 512)
+    if warm_local:
+        steps, batch = 200, 16
+    spec['training'].update(batch_size=batch, microbatch_size=microbatch)
     spec['run'].update(steps=steps, evaluation_interval=steps, checkpoint_interval=steps)
     execution = spec['execution']
     execution.update(evaluation_segments=128, evaluation_batch_size=4,
@@ -36,6 +41,23 @@ def plan(cache, scale, arm, variant, microbatch=8):
     return resolve(spec)[0]
 
 
+def local_metrics(output):
+    report = json.loads((output / 'report.json').read_text())
+    rows = [json.loads(line) for line in (output / 'rounds.jsonl').read_text().splitlines()]
+    expected = list(range(50, report['steps'] + 1, 50))
+    if (report['status'] != 'complete' or report['steps'] not in (50, 200)
+            or [row['step'] for row in rows] != expected
+            or [e['step'] for e in report['evaluations']] != [0, report['steps']]):
+        raise ValueError('incomplete local benchmark')
+    result = dict(training_targets_per_second_including_startup=(
+        report['training_targets'] / report['training_round_wall_seconds']),
+        final_monitor_loss=report['evaluations'][-1]['loss'])
+    if len(rows) > 1:
+        seconds = sum(row['round_wall_seconds'] for row in rows[1:])
+        result['training_targets_per_second'] = report['training_targets'] * (len(rows) - 1) / len(rows) / seconds
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=('prepare', 'preview', 'bench'))
@@ -44,9 +66,12 @@ def main():
     parser.add_argument('--arm', choices=('R', 'O', 'C50', 'D50'), default='R')
     parser.add_argument('--variant', choices=('stock', 'compiled'), default='stock')
     parser.add_argument('--microbatch', type=int, default=8)
+    parser.add_argument('--warm-local', action='store_true',
+                        help='D50/C50 only, use four intervals at batch 16 per worker and time intervals 2–4')
     parser.add_argument('--output', type=Path)
     args = parser.parse_args()
-    spec = plan(args.cache, args.scale, args.arm, args.variant, args.microbatch)
+    spec = plan(args.cache, args.scale, args.arm, args.variant, args.microbatch,
+                warm_local=args.warm_local)
     if args.action == 'preview':
         print(json.dumps(spec, indent=2))
         return
@@ -65,10 +90,7 @@ def main():
     if args.arm in ('R', 'O'):
         summary = benchmark_metrics(args.output)
     else:
-        report = json.loads((args.output / 'report.json').read_text())
-        summary = dict(training_targets_per_second_including_startup=(
-            report['training_targets'] / report['training_round_wall_seconds']),
-            final_monitor_loss=report['evaluations'][-1]['loss'])
+        summary = local_metrics(args.output)
     write(args.output / 'benchmark.json', summary)
     print(json.dumps(summary, indent=2))
 

@@ -27,15 +27,28 @@ class Worker:
             momentum.copy_(next_momentum[name])
 
 
+@torch.no_grad()
 def check_finite(values, message):
-    """Read one flag per device, including Adam's separate CPU step counters."""
-    flags = {}
+    """Reject missing/invalid state, reading one flag per device."""
+    summaries, flags = {}, {}
     for value in values:
         if value is None:
             raise ValueError(message)
-        flags.setdefault(value.device, []).append(torch.isfinite(value).all())
+        if value.dtype == torch.float32 and value.ndim == 0:
+            # Adam's CPU step counters can all be checked together.
+            summaries.setdefault(value.device, []).append(value)
+        elif value.is_cuda and value.dtype == torch.float32 and value.numel():
+            # aminmax propagates NaNs. Either infinity also survives in an
+            # extremum. Stream one tensor at a time so temporary DiLoCo deltas
+            # can be released without allocating model-sized boolean masks.
+            summaries.setdefault(value.device, []).extend(torch.aminmax(value))
+        else:
+            flags.setdefault(value.device, []).append(torch.isfinite(value).all())
+    for device, group in summaries.items():
+        flags.setdefault(device, []).append(torch.isfinite(torch.stack(group)).all())
     for group in flags.values():
-        if not torch.stack(group).all():
+        valid = group[0] if len(group) == 1 else torch.stack(group).all()
+        if not valid:
             raise ValueError(message)
 
 

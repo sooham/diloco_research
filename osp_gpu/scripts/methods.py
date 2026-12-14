@@ -9,27 +9,35 @@ from ..comparison import subnetwork_assignment
 from ..ownership import assignment_for
 from ..run import launch, resolve
 from ..utils import write
-from .ddp import has_5090_pair, profile_depth, profile_launch
+from .ddp import four_gpu_profile, has_5090s, profile_depth, profile_launch
 
 
-def tuned_spec(plan, *, microbatch=None, evaluation_batch=8, parallel_monitor=True, bench=False):
+def tuned_spec(plan, *, microbatch=None, evaluation_batch=None, parallel_monitor=True, bench=False):
     """Keep the matched plan, synchronization interval and effective batch intact."""
     _, base, _ = resolve(plan)
     layers = profile_depth(base['model'])
-    if (layers is None or base['family'] not in ('D', 'O', 'C') or base['num_workers'] != 2
-            or base['batch_size'] != 512 or base['dataset'].get('path') != 'allenai/c4'
-            or base['precision'] != 'bfloat16' or base['attention_backend'] != 'flash'
-            or base['transport'] != 'nccl' or not plan['execution'].get('concurrent', True)):
-        raise ValueError('expected a two-worker 60M/150M C4 DiLoCo, SDP or combined plan')
+    pair = (layers is not None and base['family'] in ('D', 'O', 'C') and base['num_workers'] == 2
+            and base['batch_size'] == 512 and base['dataset'].get('path') == 'allenai/c4'
+            and base['precision'] == 'bfloat16' and base['attention_backend'] == 'flash'
+            and base['transport'] == 'nccl')
+    four = (four_gpu_profile(base) and base['arm'] == 'C50' and base['batch_size'] in (16, 512))
+    if not (pair or four) or not plan['execution'].get('concurrent', True):
+        raise ValueError('expected a two-worker C4 method or four-worker 150M/400M C50 plan')
+    layers = base['model']['n_layer']
     if base['family'] != 'D':
-        expected = subnetwork_assignment(layers)['block_holders']
+        expected = subnetwork_assignment(layers, base['num_workers'])['block_holders']
         # Preserve the original two-GPU 150M profile with shared endpoints.
-        legacy = layers == 12 and base['block_holders'] == assignment_for(layers, workers=2)
+        legacy = pair and layers == 12 and base['block_holders'] == assignment_for(layers, workers=2)
         if not legacy and base['block_holders'] != expected:
             raise ValueError('expected the matched or profiled C4 block assignment')
     spec = deepcopy(plan)
+    if evaluation_batch is None:
+        evaluation_batch = 4 if four else 8
     if microbatch is None:
-        microbatch = 128 if layers == 3 else (48 if base['family'] == 'D' else 64)
+        if four:
+            microbatch = 8
+        else:
+            microbatch = 128 if layers == 3 else (48 if base['family'] == 'D' else 64)
     spec['training']['microbatch_size'] = microbatch
     spec['execution'].update(compile_local=True, parallel_monitor=parallel_monitor,
                              evaluation_batch_size=evaluation_batch)
@@ -73,7 +81,7 @@ def main():
     parser.add_argument('--experiment-dir', type=Path, required=True)
     parser.add_argument('--tensorboard-dir', type=Path, required=True)
     parser.add_argument('--microbatch', type=int)
-    parser.add_argument('--eval-batch', type=int, default=8)
+    parser.add_argument('--eval-batch', type=int)
     parser.add_argument('--monitor', type=int, choices=(0, 1), default=1)
     parser.add_argument('--preview', action='store_true')
     args = parser.parse_args()
@@ -87,8 +95,8 @@ def main():
     if args.preview:
         print(json.dumps({'experiment_dir': str(directory), 'spec': spec}, indent=2))
         return
-    if not has_5090_pair() and args.microbatch is None:
-        parser.error('these presets target two RTX 5090s. Specify a tested microbatch on other GPUs')
+    if args.microbatch is None and not has_5090s(cfg['num_workers']):
+        parser.error('expected one RTX 5090 per worker. Specify a tested microbatch on other GPUs')
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     os.environ.setdefault('TORCHINDUCTOR_COMPILE_THREADS', '2')
     runner = profile_launch if bench else launch

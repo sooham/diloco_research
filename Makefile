@@ -25,12 +25,12 @@ help:
 	  'make ddp             Tuned DDP for C4 (also make ddp-fast)' \
 	  'make ddp-matched     Original matched DDP baseline (r.json)' \
 	  'make ddp-bench       Eight DDP steps, including initial and final evaluation' \
-	  'DDP_HARDWARE=auto    Detect two RTX 5090s for the 60M and 150M C4 presets' \
+	  'DDP_HARDWARE=auto    Detect two RTX 5090s (60M/150M) or four (150M/400M)' \
 	  'DDP options          DDP_MICROBATCH, DDP_EVAL_BATCH, DDP_COMPILE, DDP_FUSED_CE, DDP_MONITOR' \
 	  'make diloco          Pure DiLoCo, H=50 (d50.json)' \
 	  'make sdp             Synchronous SDP (o.json)' \
 	  'make c50             DiLoCo + SDP, H=50 (c50.json)' \
-	  'make diloco-fast, sdp-fast, c50-fast     Tuned C4 runs for two RTX 5090s' \
+	  'make diloco-fast, sdp-fast, c50-fast     Two RTX 5090s, or four for 150M/400M C50' \
 	  'make diloco-bench, sdp-bench, c50-bench   One local interval or eight SDP steps' \
 	  'Tuned options        LM_MICROBATCH, LM_EVAL_BATCH, LM_MONITOR, LM_PREVIEW' \
 	  'make clean-preview   List logs eligible for archiving' \

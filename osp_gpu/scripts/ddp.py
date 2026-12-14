@@ -32,7 +32,7 @@ def profile_launch(spec, **kwargs):
         return result
 
 
-def has_5090_pair():
+def has_5090s(count):
     """Keep previews CUDA-free and fall back to the original preset on unknown hosts."""
     try:
         output = subprocess.check_output(
@@ -40,7 +40,24 @@ def has_5090_pair():
             text=True, stderr=subprocess.DEVNULL, timeout=5)
     except (OSError, subprocess.SubprocessError):
         return False
-    return output.splitlines() == ['NVIDIA GeForce RTX 5090'] * 2
+    return count in (2, 4) and output.splitlines() == ['NVIDIA GeForce RTX 5090'] * count
+
+
+def has_5090_pair():
+    return has_5090s(2)
+
+
+def four_gpu_profile(cfg):
+    """Only the two measured C4 shapes. No assumptions about the interconnect."""
+    m = cfg['model']
+    if (cfg['num_workers'] != 4 or cfg['kind'] != 'lm'
+            or cfg['dataset'].get('path') != 'allenai/c4' or cfg['precision'] != 'bfloat16'
+            or cfg['attention_backend'] != 'flash' or cfg['transport'] != 'nccl'
+            or m['n_layer'] != 12 or m['block_size'] != 1024 or m['vocab_size'] != 32000
+            or m['mlp_ratio'] != 4 or m['position_encoding'] != 'rope' or m['norm'] != 'rmsnorm'
+            or m['activation'] != 'swiglu' or m['linear_bias'] or m['residual_init'] != 'global_depth'):
+        return False
+    return (m['n_embd'], m['n_head'], m['head_dim']) in ((896, 16, 64), (1536, 12, 128))
 
 
 def profile_depth(model):
@@ -64,19 +81,27 @@ def tuned_spec(plan, microbatch=None, evaluation_batch=None, compile_ddp=None, *
         # Restrict larger batches to the model and hardware used for profiling.
         profiles = {3: (128, 8), 12: (48, 8)} if rtx5090 else {3: (64, 4)}
         depth = profile_depth(base['model'])
-        if (depth in profiles and base['num_workers'] == 2 and base['batch_size'] == 512
+        settings = None
+        if rtx5090 and four_gpu_profile(base) and base['batch_size'] == 512:
+            settings = (16 if base['model']['n_embd'] == 1536 else 8, 4)
+        elif (depth in profiles and base['num_workers'] == 2 and base['batch_size'] == 512
                 and base['dataset'].get('path') == 'allenai/c4' and base['precision'] == 'bfloat16'
                 and base['attention_backend'] == 'flash'):
-            train_batch, eval_batch = profiles[depth]
+            settings = profiles[depth]
+        if settings is not None:
+            train_batch, eval_batch = settings
             if compile_ddp is None:
                 compile_ddp = True
             if fused_ce is None:
                 fused_ce = compile_ddp
             if compile_ddp and microbatch is None:
-                microbatch = train_batch if fused_ce else 32
+                if fused_ce:
+                    microbatch = train_batch
+                elif base['num_workers'] == 2:
+                    microbatch = 32
             if evaluation_batch is None and compile_ddp:
                 evaluation_batch = eval_batch
-            if rtx5090 and ddp_monitor is None and compile_ddp and base['evaluation_segments'] >= 2:
+            if rtx5090 and ddp_monitor is None and compile_ddp and base['evaluation_segments'] >= base['num_workers']:
                 ddp_monitor = True
     if microbatch is not None:
         spec['training']['microbatch_size'] = microbatch
@@ -145,8 +170,10 @@ def main():
     args = parser.parse_args()
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
     bench = args.action == 'bench'
-    rtx5090 = args.hardware == '5090' or (args.preset and args.hardware == 'auto' and has_5090_pair())
-    spec, cfg = tuned_spec(json.loads(args.config.read_text()), args.microbatch,
+    plan = json.loads(args.config.read_text())
+    rtx5090 = args.hardware == '5090' or (args.preset and args.hardware == 'auto'
+                                        and has_5090s(plan['experiment'].get('workers', 4)))
+    spec, cfg = tuned_spec(plan, args.microbatch,
                            args.eval_batch, None if args.compile is None else bool(args.compile),
                            fused_ce=None if args.fused_ce is None else bool(args.fused_ce),
                            ddp_monitor=None if args.ddp_monitor is None else bool(args.ddp_monitor),

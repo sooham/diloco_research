@@ -17,6 +17,23 @@ class CUDA(unittest.TestCase):
     def setUpClass(cls):
         os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
 
+    def test_streaming_finite_checks_and_cpu_counters(self):
+        from osp_gpu.state import check_finite
+        x = torch.full((129, 1025), torch.finfo(torch.float32).max, device='cuda')
+        x[0, 0] *= -1
+        counter = torch.tensor(1.)
+        group = [x.T, torch.empty(0, device='cuda'), counter, x[0].bfloat16().zero_()]
+        check_finite(iter(group), 'invalid')
+        for value in (x[0, 1], x[64, 512], x[-1, -1], counter, group[-1][-1]):
+            for bad in (float('nan'), float('inf'), -float('inf')):
+                value.fill_(bad)
+                with self.assertRaisesRegex(ValueError, 'invalid'):
+                    check_finite(iter(group), 'invalid')
+                value.zero_()
+        check_finite(iter(group), 'invalid')
+        with self.assertRaisesRegex(ValueError, 'invalid'):
+            check_finite([x, None], 'invalid')
+
     @torch.inference_mode()
     def test_bf16_flash_cached_decoding_at_catalog_widths(self):
         from torch.nn.attention import SDPBackend, sdpa_kernel
