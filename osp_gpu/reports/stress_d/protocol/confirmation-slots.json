@@ -1,0 +1,242 @@
+[
+  {
+    "holdout_seconds": 240,
+    "parent": "B1",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B3",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B2",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B2",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B3",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B1",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B1",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B3",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "B2",
+    "scale": "150M",
+    "seconds": 1080,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "B",
+    "target": "gates/B-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C1",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C3",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C2",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 202,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C1",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C3",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C2",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 303,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C1",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C3",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "C2",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  },
+  {
+    "holdout_seconds": 240,
+    "parent": "selected",
+    "scale": "400M",
+    "seconds": 2100,
+    "seed": 404,
+    "selection": "gates/selections.json",
+    "stage": "C",
+    "target": "gates/C-Q.json"
+  }
+]

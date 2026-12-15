@@ -1,0 +1,216 @@
+{
+  "choices": {
+    "B": {
+      "candidates": {
+        "B4": {
+          "flops": 98687899303054848,
+          "loss": 4.140208802140979,
+          "operands_training": 69439168512,
+          "rounds": 36,
+          "step": 1800,
+          "tokens": 117964800,
+          "training": 95338156032
+        },
+        "B5": {
+          "flops": 109653141269583360,
+          "loss": 4.130120563276104,
+          "operands_training": 38577315840,
+          "rounds": 20,
+          "step": 2000,
+          "tokens": 131072000,
+          "training": 52965642240
+        },
+        "B6": {
+          "flops": 120618411298501248,
+          "loss": 4.130324594051779,
+          "operands_training": 21217523712,
+          "rounds": 11,
+          "step": 2200,
+          "tokens": 144179200,
+          "training": 29131103232
+        },
+        "B7": {
+          "flops": 104805451434198528,
+          "loss": 4.180105970639531,
+          "operands_training": 74819297280,
+          "rounds": 52,
+          "step": 2600,
+          "tokens": 170393600,
+          "training": 86747222016
+        },
+        "B8": {
+          "flops": 112867324429128192,
+          "loss": 4.182570147891887,
+          "operands_training": 40287313920,
+          "rounds": 28,
+          "step": 2800,
+          "tokens": 183500800,
+          "training": 46710042624
+        },
+        "B9": {
+          "flops": 112867282025277696,
+          "loss": 4.19395509000756,
+          "operands_training": 20143656960,
+          "rounds": 14,
+          "step": 2800,
+          "tokens": 183500800,
+          "training": 23355021312
+        }
+      },
+      "communication_basis": "modeled_training_tensor_bytes",
+      "order": [
+        "D-B-202-B1",
+        "D-B-202-B3",
+        "D-B-202-B2",
+        "D-B-202-B9",
+        "D-B-303-B2",
+        "D-B-303-B3",
+        "D-B-303-B9",
+        "D-B-303-B1",
+        "D-B-404-B1",
+        "D-B-404-B9",
+        "D-B-404-B3",
+        "D-B-404-B2"
+      ],
+      "q": 4.226128849794017,
+      "reports": {
+        "B1": "fb760197e191c75c879cbad247d16ddef978b01180b44a9161c17dc69abae151",
+        "B10": "429286bcb9b5893a6f00cc54e5828c654d9a9920250ee949f8335f9bfd1f63b7",
+        "B11": "07b9c174997f324ea92aa8d0e385ebcbc497fd7afc700a4f383337a0cfe286b4",
+        "B2": "32e427e97efd53c2b7191dda76cbd50959c80403de3eb66023f797ec7e02f2aa",
+        "B3": "e3d44847c966eb1c49d7bd133289cea9af36e62392918572a63d81ea336c2e50",
+        "B4": "1c8d498fa0604735a765bf9abd150661451db1cb289117e6be9997b34fc96c9b",
+        "B5": "788f148c08bf4f9eefce6442e80a1a5517f997af6cc141b63f3e7d0b78a1b322",
+        "B6": "d3664356cba94b6bcba3d15d75e81ec48e37dfcccdc14f85e1c06032147f37b7",
+        "B7": "0b7c4c92824fd96c396ee3e663e1d1171ed5f22b2b845e06ba990dedd3c4760a",
+        "B8": "4d0a5444127d884bdd277f6cec8b319eba27fc836a1532f403fc1d21fa80d57d",
+        "B9": "a5fbf2310a0b4da9dae9894cada286c0e4be69a5ca245ad3dc5cf78b04b46671"
+      },
+      "selection_order": [
+        "training",
+        "flops",
+        "tokens",
+        "slot"
+      ],
+      "winner": "B9"
+    },
+    "C": {
+      "candidates": {
+        "C4": {
+          "flops": 261345125046251520,
+          "loss": 4.035670922976108,
+          "operands_training": 194550497280,
+          "rounds": 40,
+          "step": 2000,
+          "tokens": 131072000,
+          "training": 264643706880
+        },
+        "C5": {
+          "flops": 261344922717173760,
+          "loss": 4.0573976154280125,
+          "operands_training": 97275248640,
+          "rounds": 20,
+          "step": 2000,
+          "tokens": 131072000,
+          "training": 132321853440
+        },
+        "C6": {
+          "flops": 287479303707898368,
+          "loss": 4.0563671407308535,
+          "operands_training": 53501386752,
+          "rounds": 11,
+          "step": 2200,
+          "tokens": 144179200,
+          "training": 72777019392
+        },
+        "C7": {
+          "flops": 411657638980718592,
+          "loss": 4.113107052030793,
+          "operands_training": 308410122240,
+          "rounds": 88,
+          "step": 4400,
+          "tokens": 288358400,
+          "training": 343014211584
+        },
+        "C8": {
+          "flops": 318098833126419456,
+          "loss": 4.08287680361364,
+          "operands_training": 119158456320,
+          "rounds": 34,
+          "step": 3400,
+          "tokens": 222822400,
+          "training": 132528218112
+        },
+        "C9": {
+          "flops": 336810396024179712,
+          "loss": 4.061777350405589,
+          "operands_training": 63083888640,
+          "rounds": 18,
+          "step": 3600,
+          "tokens": 235929600,
+          "training": 70161997824
+        }
+      },
+      "communication_basis": "modeled_training_tensor_bytes",
+      "order": [
+        "D-C-202-C1",
+        "D-C-202-C3",
+        "D-C-202-C2",
+        "D-C-202-C9",
+        "D-C-303-C9",
+        "D-C-303-C1",
+        "D-C-303-C3",
+        "D-C-303-C2",
+        "D-C-404-C1",
+        "D-C-404-C3",
+        "D-C-404-C2",
+        "D-C-404-C9"
+      ],
+      "q": 4.116970006999763,
+      "reports": {
+        "C1": "d40d72b113edebf05e9372720d5ec16657b2730379b97b1b3398056d38663856",
+        "C2": "74b79d897e7ce04c343d70a3e4158eee3cf4cd4a9356665291a6d30ab41f5430",
+        "C3": "bc9c6f7c56dd9e219911e12f2623a8d4f77366166aa85c9f48be939276c0ec62",
+        "C4": "ecf1cc1289cd2ceaec1d53d8e7a23cccffcdd2e11bd3a1e9ddd9f8349193b874",
+        "C5": "c8a1e092bff77c8fe1e938d7f4f1ec083ef2f37744dfaa28606ebe9da2e092de",
+        "C6": "3bfd5deb6acec9218083aca0c4730b6866586dc027f445311b9136a6099bd833",
+        "C7": "1eb32a25fec50ba195c2a3339d1be6a3db41a4b5514d10d9d4bd9d7f220329a9",
+        "C8": "b3502e82fc39ee0288fd8ebd778f9213a9de13af69889d96a9ce7e75339ed329",
+        "C9": "16c6289d98440839d90f6c9f48d773092d6a970ef67266f9120938980120daa0"
+      },
+      "selection_order": [
+        "training",
+        "flops",
+        "tokens",
+        "slot"
+      ],
+      "winner": "C9"
+    }
+  },
+  "configs": {
+    "D-B-202-B1": "dcd7b68fddab1bb701f41d01fa62e134f7f08ea9f203145a9aca020f1d263bd5",
+    "D-B-202-B2": "a00a9fbc37c3660c4e1c2b6291dff8ff240984fe45e03109ec680708dda76726",
+    "D-B-202-B3": "332187114cb0d8c3ca53348aee6283d54dfd3f45f1eb134c8a9bebd99ad65f5d",
+    "D-B-202-B9": "27036a628f20d6810902dabc19445d93ac553df221e11c40e1c5115b990eaa8d",
+    "D-B-303-B1": "07619eaae1ed0a0a990ad92401456c8f3884571bbc611bbd5cef9ee268a1c04f",
+    "D-B-303-B2": "f02e92cd1ef41cf3ed9671b8aa1259473ed3c4ad194092e4b2f572db0601b4e1",
+    "D-B-303-B3": "9af1c66c32e4496fb0a892d2a3f8a14e2e6ef173cdafb94e04a918e18def2612",
+    "D-B-303-B9": "4d5207fc462abba96bd5d9cba244e3c32b4fbd642e38118904d296249ed2ddec",
+    "D-B-404-B1": "1f7c180e9f9751bd43f22cdd3744d3747ae280c0e84b5ef94658c4aab07c3d6f",
+    "D-B-404-B2": "e9b658632fa53d61eeafd176e446db1a8b47481a321e855da66c8f67a6091cf5",
+    "D-B-404-B3": "ed53b8d3e585e34cd0d5ce13ad9ff88e0d2d684fc70db6a168b4a3b68d561634",
+    "D-B-404-B9": "671d51179ebc637e036c09940e4283a2ffdf9f73ac1f2356e20993af881c7292",
+    "D-C-202-C1": "7a83804ef304e79736ad43d1f9d4adcec2c31a89ee1a77b082e355d451819ec2",
+    "D-C-202-C2": "b008190a02e6008c612de0853156f7e495c5e92abd93c7b2baa719b27c33d3aa",
+    "D-C-202-C3": "b31ec3e13ef74795e9e5549a26c57dae71bbd61caaac8a7774edd66aefbdb549",
+    "D-C-202-C9": "69f14fbf6ce600af29ecaa30bd92c6d5510845680182af3397c401b6e72c447a",
+    "D-C-303-C1": "fe7919ff5e6de6d72516c735718b725ccf56f1d2173705864408f770647e9730",
+    "D-C-303-C2": "56fa2a6145895315440cb5339699560fe65b833aa171627cd120a9682c9c030a",
+    "D-C-303-C3": "bebcb04bbe4aa062f7cdbeb4a2e39f31e64fb83b7265d751c5b5f5d30fd3159b",
+    "D-C-303-C9": "39afcd3c5b70b1b90b60524f31b96d89e4776ad89709179e56a15a9ec9884961",
+    "D-C-404-C1": "48cd1c35aecb60f206b31fc74147d48e6472139cff21f6ed752c98ee47bad634",
+    "D-C-404-C2": "1a0fae7700925a2c284e65ae9e77fec7002f00ab761307a42ac788525cada6b1",
+    "D-C-404-C3": "4734e007c02572ce7596000fbfe9df3f9713980ecd5341c6f5e8157f30b082e8",
+    "D-C-404-C9": "12ee76a45d314cf303bfde1f58a1e32feb73136b760926da93034fd1e51f591d"
+  }
+}

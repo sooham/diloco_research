@@ -148,3 +148,10 @@ stress-report-b stress-verify-b:
 	"$(REPORT_PYTHON)" -m osp_gpu.scripts.stress_report --stage B --directory osp_gpu/reports/stress_b_150m $(if $(filter stress-verify-b,$@),--verify)
 stress-report-c stress-verify-c:
 	"$(REPORT_PYTHON)" -m osp_gpu.scripts.stress_report --stage C --directory osp_gpu/reports/stress_c_400m $(if $(filter stress-verify-c,$@),--verify)
+
+# Stage D reporting only. Holdout evaluation is a separate once-only operation.
+D_REPORT_DIR ?= osp_gpu/reports/stress_d
+.PHONY: stress-report-d stress-verify-d stress-report-d-holdout stress-verify-d-holdout
+stress-report-d stress-verify-d stress-report-d-holdout stress-verify-d-holdout:
+	"$(REPORT_PYTHON)" -m osp_gpu.scripts.confirmation_report --directory "$(D_REPORT_DIR)" \
+	  --stage $(if $(findstring holdout,$@),D-holdout,D) $(if $(findstring verify,$@),--verify)

@@ -1,0 +1,21 @@
+{
+  "plan_revision": "17dd135d7fa8b2a3f3aeda49a0e73cbcb8baf239",
+  "scales": ["150M", "400M"],
+  "screen_seed": 101,
+  "intervals": [50, 100, 200, 400],
+  "coverages_percent": [100, 75, 50],
+  "steps": 10000,
+  "seconds": 64800,
+  "train_shards": [0, 1, 2, 3],
+  "evaluation": {"interval": 400, "segments": 512, "microbatch": 4, "partial_model_rank": 0},
+  "calibration": {"steps": {"Q1": 2000, "Q2": 4000, "Q3": 6000, "Q4": 8000, "Q5": 9200}, "offset": 0.02},
+  "analysis": {
+    "primary_target": "Q4",
+    "flop_fractions": [0.25, 0.50, 0.75, 1.0],
+    "flop_rounding_relative": 0.00001,
+    "communication_rounds": [8, 16, 24, 48, 72, 96],
+    "max_bytes_ratio": 0.80,
+    "max_flops_ratio": 1.10,
+    "max_tokens_ratio": 1.80
+  }
+}
