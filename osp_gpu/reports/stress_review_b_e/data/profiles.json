@@ -1,0 +1,5086 @@
+{
+  "B1": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 166424237843245056,
+    "flops_per_round": 3467171621734272,
+    "flops_per_step": 69343432434685,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 6047247360,
+    "rounds": 48,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 174160723968,
+    "training_operands": 116107149312
+  },
+  "B10": {
+    "H": 1,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "R",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 166426901050982400,
+    "flops_per_round": 69344542104576,
+    "flops_per_step": 69344542104576,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348464,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898976,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 6047247360,
+    "rounds": 2400,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 8708036313600,
+    "training_operands": 5805357542400
+  },
+  "B11": {
+    "H": 1,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "O",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 96745662885888000,
+    "flops_per_round": 40310692869120,
+    "flops_per_step": 40310692869120,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215856,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832672,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 4087114752,
+    "rounds": 2400,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 4003718054400,
+    "training_operands": 3453198412800
+  },
+  "B2": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 166424118107747328,
+    "flops_per_round": 6934338254489472,
+    "flops_per_step": 69343382544894,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 6047247360,
+    "rounds": 24,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 87080361984,
+    "training_operands": 58053574656
+  },
+  "B3": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 166424058239998464,
+    "flops_per_round": 13868671519999872,
+    "flops_per_step": 69343357599999,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 6047247360,
+    "rounds": 12,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 43540180992,
+    "training_operands": 29026787328
+  },
+  "B4": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 175445154316541952,
+    "flops_per_round": 2741330536195968,
+    "flops_per_step": 54826610723919,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 5067181056,
+    "rounds": 64,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 169490055168,
+    "training_operands": 123447410688
+  },
+  "B5": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 175445026031333376,
+    "flops_per_round": 5482657063479168,
+    "flops_per_step": 54826570634791,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 5067181056,
+    "rounds": 32,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 84745027584,
+    "training_operands": 61723705344
+  },
+  "B6": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 175444961888729088,
+    "flops_per_round": 10965310118045568,
+    "flops_per_step": 54826550590227,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 5067181056,
+    "rounds": 16,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 42372513792,
+    "training_operands": 30861852672
+  },
+  "B7": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 169301113855243776,
+    "flops_per_round": 2015489450657664,
+    "flops_per_step": 40309789013153,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 4087114752,
+    "rounds": 84,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 4200,
+    "tokens": 275251200,
+    "tokens_per_step": 65536,
+    "training_bytes": 140130127872,
+    "training_operands": 120861941760
+  },
+  "B8": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 169300986643692288,
+    "flops_per_round": 4030975872468864,
+    "flops_per_step": 40309758724688,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 4087114752,
+    "rounds": 42,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 4200,
+    "tokens": 275251200,
+    "tokens_per_step": 65536,
+    "training_bytes": 70065063936,
+    "training_operands": 60430970880
+  },
+  "B9": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 169300923037916544,
+    "flops_per_round": 8061948716091264,
+    "flops_per_step": 40309743580456,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 4087114752,
+    "rounds": 21,
+    "scale": "150M",
+    "seconds": 1080,
+    "steps": 4200,
+    "tokens": 275251200,
+    "tokens_per_step": 65536,
+    "training_bytes": 35032531968,
+    "training_operands": 30215485440
+  },
+  "C1": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 402687769757884416,
+    "flops_per_round": 8389328536622592,
+    "flops_per_step": 167786570732451,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 15557160960,
+    "rounds": 48,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 448046235648,
+    "training_operands": 298697490432
+  },
+  "C2": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 402687461726097408,
+    "flops_per_round": 16778644238587392,
+    "flops_per_step": 167786442385873,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 15557160960,
+    "rounds": 24,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 224023117824,
+    "training_operands": 149348745216
+  },
+  "C3": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 402687307710203904,
+    "flops_per_round": 33557275642516992,
+    "flops_per_step": 167786378212584,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "restart_estimate": 15557160960,
+    "rounds": 12,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 2400,
+    "tokens": 157286400,
+    "tokens_per_step": 65536,
+    "training_bytes": 112011558912,
+    "training_operands": 74674372608
+  },
+  "C4": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 418152200074002432,
+    "flops_per_round": 6533628126156288,
+    "flops_per_step": 130672562523125,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 12838957056,
+    "rounds": 64,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 423429931008,
+    "training_operands": 311280795648
+  },
+  "C5": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 418151876347478016,
+    "flops_per_round": 13067246135858688,
+    "flops_per_step": 130672461358586,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 12838957056,
+    "rounds": 32,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 211714965504,
+    "training_operands": 155640397824
+  },
+  "C6": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 418151714484215808,
+    "flops_per_round": 26134482155263488,
+    "flops_per_step": 130672410776317,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "restart_estimate": 12838957056,
+    "rounds": 16,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 3200,
+    "tokens": 209715200,
+    "tokens_per_step": 65536,
+    "training_bytes": 105857482752,
+    "training_operands": 77820198912
+  },
+  "C7": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 411657638980718592,
+    "flops_per_round": 4677927715689984,
+    "flops_per_step": 93558554313799,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 10120753152,
+    "rounds": 88,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 4400,
+    "tokens": 288358400,
+    "tokens_per_step": 65536,
+    "training_bytes": 343014211584,
+    "training_operands": 308410122240
+  },
+  "C8": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 411657313457719296,
+    "flops_per_round": 9355848033129984,
+    "flops_per_step": 93558480331299,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 10120753152,
+    "rounds": 44,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 4400,
+    "tokens": 288358400,
+    "tokens_per_step": 65536,
+    "training_bytes": 171507105792,
+    "training_operands": 154205061120
+  },
+  "C9": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 411657150696219648,
+    "flops_per_round": 18711688668009984,
+    "flops_per_step": 93558443340049,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "restart_estimate": 10120753152,
+    "rounds": 22,
+    "scale": "400M",
+    "seconds": 2100,
+    "steps": 4400,
+    "tokens": 288358400,
+    "tokens_per_step": 65536,
+    "training_bytes": 85753552896,
+    "training_operands": 77102530560
+  },
+  "E-150M-01": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 693434324346854400,
+    "flops_per_round": 3467171621734272,
+    "flops_per_step": 69343432434685,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "B1",
+    "restart_estimate": 6047247360,
+    "rounds": 200,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 725669683200,
+    "training_operands": 483779788800
+  },
+  "E-150M-02": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 693433825448947200,
+    "flops_per_round": 6934338254489472,
+    "flops_per_step": 69343382544894,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "B2",
+    "restart_estimate": 6047247360,
+    "rounds": 100,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 362834841600,
+    "training_operands": 241889894400
+  },
+  "E-150M-03": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 693433575999993600,
+    "flops_per_round": 13868671519999872,
+    "flops_per_step": 69343357599999,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "B3",
+    "restart_estimate": 6047247360,
+    "rounds": 50,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 181417420800,
+    "training_operands": 120944947200
+  },
+  "E-150M-04": {
+    "H": 400,
+    "P": 151181184,
+    "P_i": [
+      151181184,
+      151181184,
+      151181184,
+      151181184
+    ],
+    "arm": "D400",
+    "checkpoint_estimate": 604724736,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 693433451275516800,
+    "flops_per_round": 27737338051020672,
+    "flops_per_step": 69343345127551,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 3628348416,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 2418898944,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "B3",
+    "restart_estimate": 6047247360,
+    "rounds": 25,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 90708710400,
+    "training_operands": 60472473600
+  },
+  "E-150M-05": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 548266107239193600,
+    "flops_per_round": 2741330536195968,
+    "flops_per_step": 54826610723919,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "B4",
+    "restart_estimate": 5067181056,
+    "rounds": 200,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 529656422400,
+    "training_operands": 385773158400
+  },
+  "E-150M-06": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 548265706347916800,
+    "flops_per_round": 5482657063479168,
+    "flops_per_step": 54826570634791,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "B5",
+    "restart_estimate": 5067181056,
+    "rounds": 100,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 264828211200,
+    "training_operands": 192886579200
+  },
+  "E-150M-07": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 548265505902278400,
+    "flops_per_round": 10965310118045568,
+    "flops_per_step": 54826550590227,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "B6",
+    "restart_estimate": 5067181056,
+    "rounds": 50,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 132414105600,
+    "training_operands": 96443289600
+  },
+  "E-150M-08": {
+    "H": 400,
+    "P": 151181184,
+    "P_i": [
+      120554112,
+      120554112,
+      120554112,
+      120554112
+    ],
+    "arm": "C400",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 548265405679459200,
+    "flops_per_round": 21930616227178368,
+    "flops_per_step": 54826540567945,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 122508288,
+    "modeled_per_sync": 2648282112,
+    "operands_per_monitor": 245016576,
+    "operands_per_sync": 1928865792,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "B6",
+    "restart_estimate": 5067181056,
+    "rounds": 25,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 66207052800,
+    "training_operands": 48221644800
+  },
+  "E-150M-09": {
+    "H": 50,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 403097890131532800,
+    "flops_per_round": 2015489450657664,
+    "flops_per_step": 40309789013153,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "B7",
+    "restart_estimate": 4087114752,
+    "rounds": 200,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 333643161600,
+    "training_operands": 287766528000
+  },
+  "E-150M-10": {
+    "H": 100,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 403097587246886400,
+    "flops_per_round": 4030975872468864,
+    "flops_per_step": 40309758724688,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "B8",
+    "restart_estimate": 4087114752,
+    "rounds": 100,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 166821580800,
+    "training_operands": 143883264000
+  },
+  "E-150M-11": {
+    "H": 200,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 403097435804563200,
+    "flops_per_round": 8061948716091264,
+    "flops_per_step": 40309743580456,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "B9",
+    "restart_estimate": 4087114752,
+    "rounds": 50,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 83410790400,
+    "training_operands": 71941632000
+  },
+  "E-150M-12": {
+    "H": 400,
+    "P": 151181184,
+    "P_i": [
+      89927040,
+      89927040,
+      89927040,
+      89927040
+    ],
+    "arm": "C400",
+    "checkpoint_estimate": 604724736,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 184889752158208,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 403097360083401600,
+    "flops_per_round": 16123894403336064,
+    "flops_per_step": 40309736008340,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 245016576,
+    "modeled_per_sync": 1668215808,
+    "operands_per_monitor": 490033152,
+    "operands_per_sync": 1438832640,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "B9",
+    "restart_estimate": 4087114752,
+    "rounds": 25,
+    "scale": "150M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 41705395200,
+    "training_operands": 35970816000
+  },
+  "E-400M-01": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1677865707324518400,
+    "flops_per_round": 8389328536622592,
+    "flops_per_step": 167786570732451,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "C1",
+    "restart_estimate": 15557160960,
+    "rounds": 200,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 1866859315200,
+    "training_operands": 1244572876800
+  },
+  "E-400M-02": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1677864423858739200,
+    "flops_per_round": 16778644238587392,
+    "flops_per_step": 167786442385873,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "C2",
+    "restart_estimate": 15557160960,
+    "rounds": 100,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 933429657600,
+    "training_operands": 622286438400
+  },
+  "E-400M-03": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1677863782125849600,
+    "flops_per_round": 33557275642516992,
+    "flops_per_step": 167786378212584,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "C3",
+    "restart_estimate": 15557160960,
+    "rounds": 50,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 466714828800,
+    "training_operands": 311143219200
+  },
+  "E-400M-04": {
+    "H": 400,
+    "P": 388929024,
+    "P_i": [
+      388929024,
+      388929024,
+      388929024,
+      388929024
+    ],
+    "arm": "D400",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 1.0,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1677863461259404800,
+    "flops_per_round": 67114538450376192,
+    "flops_per_step": 167786346125940,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 0,
+    "modeled_per_sync": 9334296576,
+    "operands_per_monitor": 0,
+    "operands_per_sync": 6222864384,
+    "overlap": [
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ],
+      [
+        12,
+        12,
+        12,
+        12
+      ]
+    ],
+    "parent": "C3",
+    "restart_estimate": 15557160960,
+    "rounds": 25,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 233357414400,
+    "training_operands": 155571609600
+  },
+  "E-400M-05": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1306725625231257600,
+    "flops_per_round": 6533628126156288,
+    "flops_per_step": 130672562523125,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "C4",
+    "restart_estimate": 12838957056,
+    "rounds": 200,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 1323218534400,
+    "training_operands": 972752486400
+  },
+  "E-400M-06": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1306724613585868800,
+    "flops_per_round": 13067246135858688,
+    "flops_per_step": 130672461358586,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "C5",
+    "restart_estimate": 12838957056,
+    "rounds": 100,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 661609267200,
+    "training_operands": 486376243200
+  },
+  "E-400M-07": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1306724107763174400,
+    "flops_per_round": 26134482155263488,
+    "flops_per_step": 130672410776317,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "C6",
+    "restart_estimate": 12838957056,
+    "rounds": 50,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 330804633600,
+    "training_operands": 243188121600
+  },
+  "E-400M-08": {
+    "H": 400,
+    "P": 388929024,
+    "P_i": [
+      303985152,
+      303985152,
+      303985152,
+      303985152
+    ],
+    "arm": "C400",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.75,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 1306723854851827200,
+    "flops_per_round": 52268954194073088,
+    "flops_per_step": 130672385485182,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 339775488,
+    "modeled_per_sync": 6616092672,
+    "operands_per_monitor": 679550976,
+    "operands_per_sync": 4863762432,
+    "overlap": [
+      [
+        9,
+        6,
+        6,
+        6
+      ],
+      [
+        6,
+        9,
+        6,
+        6
+      ],
+      [
+        6,
+        6,
+        9,
+        6
+      ],
+      [
+        6,
+        6,
+        6,
+        9
+      ]
+    ],
+    "parent": "C6",
+    "restart_estimate": 12838957056,
+    "rounds": 25,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 165402316800,
+    "training_operands": 121594060800
+  },
+  "E-400M-09": {
+    "H": 50,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C50",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 935585543137996800,
+    "flops_per_round": 4677927715689984,
+    "flops_per_step": 93558554313799,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "C7",
+    "restart_estimate": 10120753152,
+    "rounds": 200,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 779577753600,
+    "training_operands": 700932096000
+  },
+  "E-400M-10": {
+    "H": 100,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C100",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 935584803312998400,
+    "flops_per_round": 9355848033129984,
+    "flops_per_step": 93558480331299,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "C8",
+    "restart_estimate": 10120753152,
+    "rounds": 100,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 389788876800,
+    "training_operands": 350466048000
+  },
+  "E-400M-11": {
+    "H": 200,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C200",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 935584433400499200,
+    "flops_per_round": 18711688668009984,
+    "flops_per_step": 93558443340049,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "C9",
+    "restart_estimate": 10120753152,
+    "rounds": 50,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 194894438400,
+    "training_operands": 175233024000
+  },
+  "E-400M-12": {
+    "H": 400,
+    "P": 388929024,
+    "P_i": [
+      219041280,
+      219041280,
+      219041280,
+      219041280
+    ],
+    "arm": "C400",
+    "checkpoint_estimate": 1555716096,
+    "coverage": 0.5,
+    "evaluation_flops_per_monitor": 447363793551360,
+    "evaluation_tokens_per_monitor": 524288,
+    "flops": 935584248444249600,
+    "flops_per_round": 37423369937769984,
+    "flops_per_step": 93558424844424,
+    "masks": [
+      [
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        1,
+        1
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "modeled_per_monitor": 679550976,
+    "modeled_per_sync": 3897888768,
+    "operands_per_monitor": 1359101952,
+    "operands_per_sync": 3504660480,
+    "overlap": [
+      [
+        6,
+        2,
+        2,
+        2
+      ],
+      [
+        2,
+        6,
+        2,
+        2
+      ],
+      [
+        2,
+        2,
+        6,
+        2
+      ],
+      [
+        2,
+        2,
+        2,
+        6
+      ]
+    ],
+    "parent": "C9",
+    "restart_estimate": 10120753152,
+    "rounds": 25,
+    "scale": "400M",
+    "seconds": 64800,
+    "steps": 10000,
+    "tokens": 655360000,
+    "tokens_per_step": 65536,
+    "training_bytes": 97447219200,
+    "training_operands": 87616512000
+  }
+}

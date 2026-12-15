@@ -1,0 +1,83 @@
+{
+  "screens": {
+    "communication_basis": "modeled_training_tensor_bytes",
+    "communication_steps": [
+      1200,
+      2400
+    ],
+    "flop_fractions": [
+      0.5,
+      0.75,
+      1.0
+    ],
+    "flop_rounding_relative": 1e-05,
+    "max_median_bytes_ratio": 0.8,
+    "max_median_flops_ratio": 1.1,
+    "max_median_tokens_ratio": 1.8,
+    "max_paired_loss": 0.04,
+    "max_upper_loss": 0.02,
+    "selection_order": [
+      "training",
+      "flops",
+      "tokens",
+      "slot"
+    ],
+    "sensitivity_intervals": [
+      400,
+      800
+    ],
+    "t90": 1.8856,
+    "token_steps": [
+      400,
+      800,
+      1200,
+      1600,
+      2000,
+      2400
+    ]
+  },
+  "extension": {
+    "150M": {
+      "communication_rounds": [
+        8,
+        16,
+        24,
+        48,
+        72,
+        96
+      ],
+      "flop_fractions": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "flop_rounding_relative": 1e-05,
+      "max_bytes_ratio": 0.8,
+      "max_flops_ratio": 1.1,
+      "max_tokens_ratio": 1.8,
+      "primary_target": "Q4"
+    },
+    "400M": {
+      "communication_rounds": [
+        8,
+        16,
+        24,
+        48,
+        72,
+        96
+      ],
+      "flop_fractions": [
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "flop_rounding_relative": 1e-05,
+      "max_bytes_ratio": 0.8,
+      "max_flops_ratio": 1.1,
+      "max_tokens_ratio": 1.8,
+      "primary_target": "Q4"
+    }
+  }
+}
