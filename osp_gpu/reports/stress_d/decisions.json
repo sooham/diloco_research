@@ -1,0 +1,419 @@
+{
+  "B": {
+    "communication_pass": true,
+    "d200_dominates_all_seeds": false,
+    "medians": {
+      "flops": 0.8983827521285755,
+      "tokens": 1.5454545454545454,
+      "training": 0.7105579199350869
+    },
+    "paired_quality": {
+      "B1": {
+        "differences": [
+          0.1461958810687065,
+          0.12617355771362782,
+          0.09247286058962345
+        ],
+        "passed": false,
+        "upper": 0.15117118753506034
+      },
+      "B2": {
+        "differences": [
+          0.14101635105907917,
+          0.11852377280592918,
+          0.09119263477623463
+        ],
+        "passed": false,
+        "upper": 0.14407385087296568
+      },
+      "B3": {
+        "differences": [
+          0.11545731872320175,
+          0.10076126083731651,
+          0.07407240942120552
+        ],
+        "passed": false,
+        "upper": 0.11960364946443118
+      }
+    },
+    "resources_pass": true,
+    "savings": "threshold met",
+    "seeds": {
+      "202": {
+        "capped_misses": [],
+        "cheapest": "D-B-202-B3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-B-202-B1",
+          "D-B-202-B2",
+          "D-B-202-B3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-B-202-B1": {
+            "flops": 124818178382433792,
+            "loss": 4.062091807734028,
+            "operands_training": 87080361984,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 130620542976
+          },
+          "D-B-202-B2": {
+            "flops": 138686765089789440,
+            "loss": 4.067526574840253,
+            "operands_training": 48377978880,
+            "rounds": 20,
+            "step": 2000,
+            "tokens": 131072000,
+            "training": 72566968320
+          },
+          "D-B-202-B3": {
+            "flops": 152555386719998592,
+            "loss": 4.086863438151313,
+            "operands_training": 26607888384,
+            "rounds": 11,
+            "step": 2200,
+            "tokens": 144179200,
+            "training": 39911832576
+          },
+          "D-B-202-B9": {
+            "flops": 120929230741368960,
+            "loss": 4.205190249694272,
+            "operands_training": 21582489600,
+            "rounds": 15,
+            "step": 3000,
+            "tokens": 196608000,
+            "training": 25023237120
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 0.7926906636428608,
+          "tokens": 1.3636363636363635,
+          "training": 0.626962870530959
+        }
+      },
+      "303": {
+        "capped_misses": [],
+        "cheapest": "D-B-303-B3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-B-303-B1",
+          "D-B-303-B2",
+          "D-B-303-B3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-B-303-B1": {
+            "flops": 124818178382433792,
+            "loss": 4.060740119085289,
+            "operands_training": 87080361984,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 130620542976
+          },
+          "D-B-303-B2": {
+            "flops": 138686765089789440,
+            "loss": 4.068360247751989,
+            "operands_training": 48377978880,
+            "rounds": 20,
+            "step": 2000,
+            "tokens": 131072000,
+            "training": 72566968320
+          },
+          "D-B-303-B3": {
+            "flops": 152555386719998592,
+            "loss": 4.0835013809620575,
+            "operands_training": 26607888384,
+            "rounds": 11,
+            "step": 2200,
+            "tokens": 144179200,
+            "training": 39911832576
+          },
+          "D-B-303-B9": {
+            "flops": 145115076889642752,
+            "loss": 4.186093516143654,
+            "operands_training": 25898987520,
+            "rounds": 18,
+            "step": 3600,
+            "tokens": 235929600,
+            "training": 30027884544
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 0.951228796371433,
+          "tokens": 1.6363636363636365,
+          "training": 0.7523554446371508
+        }
+      },
+      "404": {
+        "capped_misses": [],
+        "cheapest": "D-B-404-B3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-B-404-B1",
+          "D-B-404-B2",
+          "D-B-404-B3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-B-404-B1": {
+            "flops": 124818178382433792,
+            "loss": 4.067662413612151,
+            "operands_training": 87080361984,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 130620542976
+          },
+          "D-B-404-B2": {
+            "flops": 138686765089789440,
+            "loss": 4.071682906353359,
+            "operands_training": 48377978880,
+            "rounds": 20,
+            "step": 2000,
+            "tokens": 131072000,
+            "training": 72566968320
+          },
+          "D-B-404-B3": {
+            "flops": 152555386719998592,
+            "loss": 4.08419863157641,
+            "operands_training": 26607888384,
+            "rounds": 11,
+            "step": 2200,
+            "tokens": 144179200,
+            "training": 39911832576
+          },
+          "D-B-404-B9": {
+            "flops": 137053128173551488,
+            "loss": 4.1562080864017,
+            "operands_training": 24460154880,
+            "rounds": 17,
+            "step": 3400,
+            "tokens": 222822400,
+            "training": 28359668736
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 0.8983827521285755,
+          "tokens": 1.5454545454545454,
+          "training": 0.7105579199350869
+        }
+      }
+    },
+    "status": "screen failed"
+  },
+  "C": {
+    "communication_pass": true,
+    "d200_dominates_all_seeds": false,
+    "medians": {
+      "flops": 0.9631350846766054,
+      "tokens": 1.7272727272727273,
+      "training": 0.7212880915118988
+    },
+    "paired_quality": {
+      "C1": {
+        "differences": [
+          0.0882363673299551,
+          0.057380398735404015,
+          0.07773549295961857
+        ],
+        "passed": false,
+        "upper": 0.09152957216796198
+      },
+      "C2": {
+        "differences": [
+          0.04821338132023811,
+          0.006435628980398178,
+          0.028598159551620483
+        ],
+        "passed": false,
+        "upper": 0.05050385261209636
+      },
+      "C3": {
+        "differences": [
+          0.03531084395945072,
+          0.03782212175428867,
+          0.061254801228642464
+        ],
+        "passed": false,
+        "upper": 0.060373445469039146
+      }
+    },
+    "resources_pass": true,
+    "savings": "threshold met",
+    "seeds": {
+      "202": {
+        "capped_misses": [],
+        "cheapest": "D-C-202-C3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-C-202-C1",
+          "D-C-202-C2",
+          "D-C-202-C3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-C-202-C1": {
+            "flops": 302015827318413312,
+            "loss": 3.9989120484170004,
+            "operands_training": 224023117824,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 336034676736
+          },
+          "D-C-202-C2": {
+            "flops": 302015596294573056,
+            "loss": 4.036496225075686,
+            "operands_training": 112011558912,
+            "rounds": 18,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 168017338368
+          },
+          "D-C-202-C3": {
+            "flops": 335572756425169920,
+            "loss": 4.0508505683930585,
+            "operands_training": 62228643840,
+            "rounds": 10,
+            "step": 2000,
+            "tokens": 131072000,
+            "training": 93342965760
+          },
+          "D-C-202-C9": {
+            "flops": 336810396024179712,
+            "loss": 4.081364387378571,
+            "operands_training": 63083888640,
+            "rounds": 18,
+            "step": 3600,
+            "tokens": 235929600,
+            "training": 70161997824
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 1.003688140873515,
+          "tokens": 1.8,
+          "training": 0.7516581164176629
+        }
+      },
+      "303": {
+        "capped_misses": [],
+        "cheapest": "D-C-303-C3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-C-303-C1",
+          "D-C-303-C2",
+          "D-C-303-C3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-C-303-C1": {
+            "flops": 302015827318413312,
+            "loss": 3.9867865516565955,
+            "operands_training": 224023117824,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 336034676736
+          },
+          "D-C-303-C2": {
+            "flops": 302015596294573056,
+            "loss": 4.037938705505097,
+            "operands_training": 112011558912,
+            "rounds": 18,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 168017338368
+          },
+          "D-C-303-C3": {
+            "flops": 369130032067686912,
+            "loss": 4.0027417429649095,
+            "operands_training": 68451508224,
+            "rounds": 11,
+            "step": 2200,
+            "tokens": 144179200,
+            "training": 102677262336
+          },
+          "D-C-303-C9": {
+            "flops": 355522084692189696,
+            "loss": 4.0425097378760935,
+            "operands_training": 66588549120,
+            "rounds": 19,
+            "step": 3800,
+            "tokens": 249036800,
+            "training": 74059886592
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 0.9631350846766054,
+          "tokens": 1.7272727272727273,
+          "training": 0.7212880915118988
+        }
+      },
+      "404": {
+        "capped_misses": [],
+        "cheapest": "D-C-404-C3",
+        "d200_dominates": false,
+        "eligible": [
+          "D-C-404-C1",
+          "D-C-404-C2",
+          "D-C-404-C3"
+        ],
+        "missing_holdouts": [],
+        "missing_runs": [],
+        "observations": {
+          "D-C-404-C1": {
+            "flops": 302015827318413312,
+            "loss": 3.980939216509766,
+            "operands_training": 224023117824,
+            "rounds": 36,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 336034676736
+          },
+          "D-C-404-C2": {
+            "flops": 302015596294573056,
+            "loss": 4.03533549132585,
+            "operands_training": 112011558912,
+            "rounds": 18,
+            "step": 1800,
+            "tokens": 117964800,
+            "training": 168017338368
+          },
+          "D-C-404-C3": {
+            "flops": 369130032067686912,
+            "loss": 4.001047373858626,
+            "operands_training": 68451508224,
+            "rounds": 11,
+            "step": 2200,
+            "tokens": 144179200,
+            "training": 102677262336
+          },
+          "D-C-404-C9": {
+            "flops": 336810396024179712,
+            "loss": 4.0592011011661295,
+            "operands_training": 63083888640,
+            "rounds": 18,
+            "step": 3600,
+            "tokens": 235929600,
+            "training": 70161997824
+          }
+        },
+        "ratios_vs_available": {
+          "flops": 0.9124437644304683,
+          "tokens": 1.6363636363636365,
+          "training": 0.6833255603796935
+        }
+      }
+    },
+    "status": "screen failed"
+  },
+  "decision": "Deprioritize this fixed-mask approach for the tested budgets."
+}
