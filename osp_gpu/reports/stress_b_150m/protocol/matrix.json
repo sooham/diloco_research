@@ -331,6 +331,8 @@
       "arm": "C4",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 161241942591360,
       "flops_per_step": 40310485647840,
       "masks": [
@@ -391,9 +393,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215808,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832640,
       "overlap": [
         [
@@ -426,7 +428,8 @@
         "B8",
         "B9"
       ],
-      "restart_estimate": 4087114752
+      "restart_estimate": 4087114752,
+      "tokens_per_step": 65536
     },
     "A-150M-C4-p75": {
       "H": 4,
@@ -440,6 +443,8 @@
       "arm": "C4",
       "checkpoint_estimate": 604724736,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 219310131095424,
       "flops_per_step": 54827532773856,
       "masks": [
@@ -500,9 +505,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 122508288,
       "modeled_per_sync": 2648282112,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 245016576,
       "operands_per_sync": 1928865792,
       "overlap": [
         [
@@ -535,7 +540,8 @@
         "B5",
         "B6"
       ],
-      "restart_estimate": 5067181056
+      "restart_estimate": 5067181056,
+      "tokens_per_step": 65536
     },
     "A-150M-D4-p100": {
       "H": 4,
@@ -549,6 +555,8 @@
       "arm": "D4",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 277378319599488,
       "flops_per_step": 69344579899872,
       "masks": [
@@ -644,7 +652,8 @@
         "B2",
         "B3"
       ],
-      "restart_estimate": 6047247360
+      "restart_estimate": 6047247360,
+      "tokens_per_step": 65536
     },
     "A-150M-O-p50": {
       "H": 1,
@@ -658,6 +667,8 @@
       "arm": "O",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 40310692869120,
       "flops_per_step": 40310692869120,
       "masks": [
@@ -718,9 +729,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215856,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832672,
       "overlap": [
         [
@@ -751,7 +762,8 @@
       "predicts": [
         "B11"
       ],
-      "restart_estimate": 4087114752
+      "restart_estimate": 4087114752,
+      "tokens_per_step": 65536
     },
     "A-150M-R-p100": {
       "H": 1,
@@ -765,6 +777,8 @@
       "arm": "R",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 69344542104576,
       "flops_per_step": 69344542104576,
       "masks": [
@@ -858,7 +872,8 @@
       "predicts": [
         "B10"
       ],
-      "restart_estimate": 6047247360
+      "restart_estimate": 6047247360,
+      "tokens_per_step": 65536
     },
     "A-400M-C4-p50": {
       "H": 4,
@@ -872,6 +887,8 @@
       "arm": "C4",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 374241023645184,
       "flops_per_step": 93560255911296,
       "masks": [
@@ -932,9 +949,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 679550976,
       "modeled_per_sync": 3897888768,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 1359101952,
       "operands_per_sync": 3504660480,
       "overlap": [
         [
@@ -967,7 +984,8 @@
         "C8",
         "C9"
       ],
-      "restart_estimate": 10120753152
+      "restart_estimate": 10120753152,
+      "tokens_per_step": 65536
     },
     "A-400M-C4-p75": {
       "H": 4,
@@ -981,6 +999,8 @@
       "arm": "C4",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 522699557230080,
       "flops_per_step": 130674889307520,
       "masks": [
@@ -1041,9 +1061,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 339775488,
       "modeled_per_sync": 6616092672,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 679550976,
       "operands_per_sync": 4863762432,
       "overlap": [
         [
@@ -1076,7 +1096,8 @@
         "C5",
         "C6"
       ],
-      "restart_estimate": 12838957056
+      "restart_estimate": 12838957056,
+      "tokens_per_step": 65536
     },
     "A-400M-D4-p100": {
       "H": 4,
@@ -1090,6 +1111,8 @@
       "arm": "D4",
       "checkpoint_estimate": 1555716096,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops_per_round": 671158090814976,
       "flops_per_step": 167789522703744,
       "masks": [
@@ -1185,11 +1208,13 @@
         "C2",
         "C3"
       ],
-      "restart_estimate": 15557160960
+      "restart_estimate": 15557160960,
+      "tokens_per_step": 65536
     }
   },
   "protocol": {
     "analysis": {
+      "communication_basis": "modeled_training_tensor_bytes",
       "communication_steps": [
         1200,
         2400
@@ -1203,10 +1228,14 @@
       "max_median_bytes_ratio": 0.8,
       "max_median_flops_ratio": 1.1,
       "max_median_tokens_ratio": 1.8,
-      "max_median_wall_ratio": 1.1,
       "max_paired_loss": 0.04,
-      "max_peak_allocated_ratio": 1.0,
       "max_upper_loss": 0.02,
+      "selection_order": [
+        "training",
+        "flops",
+        "tokens",
+        "slot"
+      ],
       "sensitivity_intervals": [
         400,
         800
@@ -1238,6 +1267,7 @@
     "evaluation": {
       "interval": 200,
       "microbatch": 4,
+      "partial_model_rank": 0,
       "segments": 512
     },
     "holdout_seconds": 240,
@@ -1315,6 +1345,8 @@
       "arm": "D50",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 166424237843245056,
       "flops_per_round": 3467171621734272,
       "flops_per_step": 69343432434685,
@@ -1411,7 +1443,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 174160723968,
+      "training_operands": 116107149312
     },
     "B10": {
       "H": 1,
@@ -1425,6 +1460,8 @@
       "arm": "R",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 166426901050982400,
       "flops_per_round": 69344542104576,
       "flops_per_step": 69344542104576,
@@ -1521,7 +1558,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 8708036313600,
+      "training_operands": 5805357542400
     },
     "B11": {
       "H": 1,
@@ -1535,6 +1575,8 @@
       "arm": "O",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 96745662885888000,
       "flops_per_round": 40310692869120,
       "flops_per_step": 40310692869120,
@@ -1596,9 +1638,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215856,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832672,
       "overlap": [
         [
@@ -1631,7 +1673,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 4003718054400,
+      "training_operands": 3453198412800
     },
     "B2": {
       "H": 100,
@@ -1645,6 +1690,8 @@
       "arm": "D100",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 166424118107747328,
       "flops_per_round": 6934338254489472,
       "flops_per_step": 69343382544894,
@@ -1741,7 +1788,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 87080361984,
+      "training_operands": 58053574656
     },
     "B3": {
       "H": 200,
@@ -1755,6 +1805,8 @@
       "arm": "D200",
       "checkpoint_estimate": 604724736,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 166424058239998464,
       "flops_per_round": 13868671519999872,
       "flops_per_step": 69343357599999,
@@ -1851,7 +1903,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 43540180992,
+      "training_operands": 29026787328
     },
     "B4": {
       "H": 50,
@@ -1865,6 +1920,8 @@
       "arm": "C50",
       "checkpoint_estimate": 604724736,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 175445154316541952,
       "flops_per_round": 2741330536195968,
       "flops_per_step": 54826610723919,
@@ -1926,9 +1983,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 122508288,
       "modeled_per_sync": 2648282112,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 245016576,
       "operands_per_sync": 1928865792,
       "overlap": [
         [
@@ -1961,7 +2018,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 169490055168,
+      "training_operands": 123447410688
     },
     "B5": {
       "H": 100,
@@ -1975,6 +2035,8 @@
       "arm": "C100",
       "checkpoint_estimate": 604724736,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 175445026031333376,
       "flops_per_round": 5482657063479168,
       "flops_per_step": 54826570634791,
@@ -2036,9 +2098,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 122508288,
       "modeled_per_sync": 2648282112,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 245016576,
       "operands_per_sync": 1928865792,
       "overlap": [
         [
@@ -2071,7 +2133,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 84745027584,
+      "training_operands": 61723705344
     },
     "B6": {
       "H": 200,
@@ -2085,6 +2150,8 @@
       "arm": "C200",
       "checkpoint_estimate": 604724736,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 175444961888729088,
       "flops_per_round": 10965310118045568,
       "flops_per_step": 54826550590227,
@@ -2146,9 +2213,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 122508288,
       "modeled_per_sync": 2648282112,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 245016576,
       "operands_per_sync": 1928865792,
       "overlap": [
         [
@@ -2181,7 +2248,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 42372513792,
+      "training_operands": 30861852672
     },
     "B7": {
       "H": 50,
@@ -2195,6 +2265,8 @@
       "arm": "C50",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 169301113855243776,
       "flops_per_round": 2015489450657664,
       "flops_per_step": 40309789013153,
@@ -2256,9 +2328,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215808,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832640,
       "overlap": [
         [
@@ -2291,7 +2363,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 4200,
-      "tokens": 275251200
+      "tokens": 275251200,
+      "tokens_per_step": 65536,
+      "training_bytes": 140130127872,
+      "training_operands": 120861941760
     },
     "B8": {
       "H": 100,
@@ -2305,6 +2380,8 @@
       "arm": "C100",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 169300986643692288,
       "flops_per_round": 4030975872468864,
       "flops_per_step": 40309758724688,
@@ -2366,9 +2443,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215808,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832640,
       "overlap": [
         [
@@ -2401,7 +2478,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 4200,
-      "tokens": 275251200
+      "tokens": 275251200,
+      "tokens_per_step": 65536,
+      "training_bytes": 70065063936,
+      "training_operands": 60430970880
     },
     "B9": {
       "H": 200,
@@ -2415,6 +2495,8 @@
       "arm": "C200",
       "checkpoint_estimate": 604724736,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 184889752158208,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 169300923037916544,
       "flops_per_round": 8061948716091264,
       "flops_per_step": 40309743580456,
@@ -2476,9 +2558,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 1470099456,
+      "modeled_per_monitor": 245016576,
       "modeled_per_sync": 1668215808,
-      "operands_per_monitor": 1960132608,
+      "operands_per_monitor": 490033152,
       "operands_per_sync": 1438832640,
       "overlap": [
         [
@@ -2511,7 +2593,10 @@
       "scale": "150M",
       "seconds": 1080,
       "steps": 4200,
-      "tokens": 275251200
+      "tokens": 275251200,
+      "tokens_per_step": 65536,
+      "training_bytes": 35032531968,
+      "training_operands": 30215485440
     },
     "C1": {
       "H": 50,
@@ -2525,6 +2610,8 @@
       "arm": "D50",
       "checkpoint_estimate": 1555716096,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 402687769757884416,
       "flops_per_round": 8389328536622592,
       "flops_per_step": 167786570732451,
@@ -2621,7 +2708,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 448046235648,
+      "training_operands": 298697490432
     },
     "C2": {
       "H": 100,
@@ -2635,6 +2725,8 @@
       "arm": "D100",
       "checkpoint_estimate": 1555716096,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 402687461726097408,
       "flops_per_round": 16778644238587392,
       "flops_per_step": 167786442385873,
@@ -2731,7 +2823,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 224023117824,
+      "training_operands": 149348745216
     },
     "C3": {
       "H": 200,
@@ -2745,6 +2840,8 @@
       "arm": "D200",
       "checkpoint_estimate": 1555716096,
       "coverage": 1.0,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 402687307710203904,
       "flops_per_round": 33557275642516992,
       "flops_per_step": 167786378212584,
@@ -2841,7 +2938,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 2400,
-      "tokens": 157286400
+      "tokens": 157286400,
+      "tokens_per_step": 65536,
+      "training_bytes": 112011558912,
+      "training_operands": 74674372608
     },
     "C4": {
       "H": 50,
@@ -2855,6 +2955,8 @@
       "arm": "C50",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 418152200074002432,
       "flops_per_round": 6533628126156288,
       "flops_per_step": 130672562523125,
@@ -2916,9 +3018,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 339775488,
       "modeled_per_sync": 6616092672,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 679550976,
       "operands_per_sync": 4863762432,
       "overlap": [
         [
@@ -2951,7 +3053,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 423429931008,
+      "training_operands": 311280795648
     },
     "C5": {
       "H": 100,
@@ -2965,6 +3070,8 @@
       "arm": "C100",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 418151876347478016,
       "flops_per_round": 13067246135858688,
       "flops_per_step": 130672461358586,
@@ -3026,9 +3133,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 339775488,
       "modeled_per_sync": 6616092672,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 679550976,
       "operands_per_sync": 4863762432,
       "overlap": [
         [
@@ -3061,7 +3168,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 211714965504,
+      "training_operands": 155640397824
     },
     "C6": {
       "H": 200,
@@ -3075,6 +3185,8 @@
       "arm": "C200",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.75,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 418151714484215808,
       "flops_per_round": 26134482155263488,
       "flops_per_step": 130672410776317,
@@ -3136,9 +3248,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 339775488,
       "modeled_per_sync": 6616092672,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 679550976,
       "operands_per_sync": 4863762432,
       "overlap": [
         [
@@ -3171,7 +3283,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 3200,
-      "tokens": 209715200
+      "tokens": 209715200,
+      "tokens_per_step": 65536,
+      "training_bytes": 105857482752,
+      "training_operands": 77820198912
     },
     "C7": {
       "H": 50,
@@ -3185,6 +3300,8 @@
       "arm": "C50",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 411657638980718592,
       "flops_per_round": 4677927715689984,
       "flops_per_step": 93558554313799,
@@ -3246,9 +3363,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 679550976,
       "modeled_per_sync": 3897888768,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 1359101952,
       "operands_per_sync": 3504660480,
       "overlap": [
         [
@@ -3281,7 +3398,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 4400,
-      "tokens": 288358400
+      "tokens": 288358400,
+      "tokens_per_step": 65536,
+      "training_bytes": 343014211584,
+      "training_operands": 308410122240
     },
     "C8": {
       "H": 100,
@@ -3295,6 +3415,8 @@
       "arm": "C100",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 411657313457719296,
       "flops_per_round": 9355848033129984,
       "flops_per_step": 93558480331299,
@@ -3356,9 +3478,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 679550976,
       "modeled_per_sync": 3897888768,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 1359101952,
       "operands_per_sync": 3504660480,
       "overlap": [
         [
@@ -3391,7 +3513,10 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 4400,
-      "tokens": 288358400
+      "tokens": 288358400,
+      "tokens_per_step": 65536,
+      "training_bytes": 171507105792,
+      "training_operands": 154205061120
     },
     "C9": {
       "H": 200,
@@ -3405,6 +3530,8 @@
       "arm": "C200",
       "checkpoint_estimate": 1555716096,
       "coverage": 0.5,
+      "evaluation_flops_per_monitor": 447363793551360,
+      "evaluation_tokens_per_monitor": 524288,
       "flops": 411657150696219648,
       "flops_per_round": 18711688668009984,
       "flops_per_step": 93558443340049,
@@ -3466,9 +3593,9 @@
           1
         ]
       ],
-      "modeled_per_monitor": 4077305856,
+      "modeled_per_monitor": 679550976,
       "modeled_per_sync": 3897888768,
-      "operands_per_monitor": 5436407808,
+      "operands_per_monitor": 1359101952,
       "operands_per_sync": 3504660480,
       "overlap": [
         [
@@ -3501,54 +3628,58 @@
       "scale": "400M",
       "seconds": 2100,
       "steps": 4400,
-      "tokens": 288358400
+      "tokens": 288358400,
+      "tokens_per_step": 65536,
+      "training_bytes": 85753552896,
+      "training_operands": 77102530560
     }
   },
   "sources": {
-    "STRESS.md": "c3a7187feb5709b7de3508b817779a539836f02b735440172173442782a03749",
+    "RESEARCH_PLAN.md": "b4469ae8fdb121f28faf7f505ee9dd0de8d945ba274e9498dabcc9277f7450a1",
+    "STRESS.md": "a45c5d55daa1a86a35d99ed22268b96f51ed33744eae65aa25f3f8265f800723",
     "__init__.py": "6d2611b39eddb9dde7ad92252123d316e969050fffd0146b50e825ef48a3644b",
     "__main__.py": "ebde7a693ef55e7539dcb3e63ede035a1cf19335258dd5cd42777290621c1e87",
     "algorithms.py": "7b357f9402dc088396f7bc6750452667daddd7cdc8d4f5fda4cc37207cc20e1d",
     "balanced.py": "17d81ff86e126ed499af2c51b7b4612a859801fef1975a21a009a2e82bd21c0e",
     "checkpoint.py": "f99187bae0647a8e411281c2d2d67ae04d5a6bdcf6486c7096c4c7fdf07a1091",
     "comparison.py": "d8fb3f1402f90fd230dcf863546355ec1cb2e604a7738d495af7415062b23ddb",
-    "config.py": "f13a0dbc30fef2cd026d79bad6bf293eb646e42835dafe2a3f8d4e89e6063776",
+    "config.py": "60da9954aca0cb2868705563d2da1d12da84814e6061edfc6e4e8c82fd4835eb",
     "configs/preliminary_r_c4.json": "ad88e48f3ee530f3fa1940ed0917bb19172d28c4f05768ba2ff61a0e11cb0774",
-    "configs/stress/protocol.json": "c3b47ac4da34c3cd2cdb0299f9dff3d89d6036e38155cb55eadae7e4f89ea625",
+    "configs/stress/protocol.json": "b5903627767349a4705b7970cce0b6bb538e41c7667cddf8a198d740364c87c8",
     "corpus.py": "78e4e5213924c1d0e12acbfe7c8c9641988996b3c51e39d6c7a53fcad8751dc0",
     "data.py": "fb78ec04b4ef73cfcf1572baeaf7af19c41eb397a2628e3a854004d2eb75ba1f",
     "data_verification.py": "3cf00d5aae2b81a1719871ac359c83527687baedb023e859be99ce930310dfa4",
     "device.py": "d2477e04f2e5e8f010077de798dd79ba17d4b5fd9a9a78aea2d54c147e07ca6b",
     "diagnostics.py": "d23f98618a2997d5a99e1f315531e097189073a8c2e098ed46df6cfa67c74b9c",
     "diloco.json": "bd86ab02d3ac1d5d713833b829d756b2634af2d891a6855f20c72d2154e6e7c7",
-    "evaluation.py": "9c9a3c7bef93e6201d8752090c230eca9b1fbe5786520daebc8958091e437a94",
+    "evaluation.py": "332ad5dd8bd11bfcb265a19d268741601098a27bea1596403df317f6bc1fad2a",
     "final_evaluation.py": "813846a4a4be86da504d2e1f1c840bd945b7027d0042a42e410ada16b2a3b7eb",
     "fused_ce.py": "ac5cd0ee9adc8f702492a916076b143691980bcc09f27b38346b0e438117ca65",
     "guard.py": "42fd418092828f2b828cb49d52c74c9ca2432c170d0d1f1f786bba450b0432c2",
     "inference.py": "4c704f5c0c3c6097a4101ea3474a70183bd39540dd257c050bf766d20d9834cb",
     "messages.py": "04caf75515699847ccccb5268b115758c8601f0ff60ac6e36e976d53c040f947",
-    "metrics.py": "1ba23cbdd6e1e2a30792a3d65884677191948d1b20d25c89deb742367edc6486",
+    "metrics.py": "662e1e902835c555b98eef5ffcce49d6648862b2e813d5198508349b7bf86ff3",
     "models.py": "cb5e087a09cba4efebc0b8960f12579040ab962da582002c450a7a7d0a6a7b7e",
     "optim.py": "8416a51bf74dce6985fbfe506b367d9d175c357b243e6ab15d014a999469238d",
     "ownership.py": "0053bc6807572ea224269ff8e5614c04b550d2f3271e1c3114d46ccd9fbc70e4",
     "requirements.blackwell.lock": "0496c146cd21807c0ba34fbab3f9750daa86e4a1b33502f3e4fda1cd199d3be8",
-    "run.py": "33380c6ba83f7c210a3d209373ed80b750e38990bc9c354dc3a4efa13d440f40",
-    "runtime.py": "219f3fea147c054d268a24eabe18641295975806743b35f45f5f7190b6324107",
+    "run.py": "d2b5bb33061520bb7225c68c83787ba688b4928a778f3d4c462b3b866c30df7d",
+    "runtime.py": "e16a21042711396c76f7a7be44ef60cb2a854c2ec1dbf0a7e03a1c10aed9b943",
     "sharded_corpus.py": "2c1e98e864a512a4807680efd970f15ee70e998336797308b1080a7860f18999",
     "state.py": "65f9b066def8c227c2e7b195cf8a271ebc1f515d13b68ceaeabcb673dccf76ff",
     "stress/__init__.py": "144dfc1d7ad0fe842c55027113e5833916debcef79fdab6bd88a111ec85bcfba",
     "stress/__main__.py": "5f34976467369bde3685cb967c65bf85a609dd11f863970bfc14ce4729333d7b",
-    "stress/analysis.py": "d013f431b76eb756350a5e726a61ade99e9dd1824ae43db1ac658b3d624ae288",
+    "stress/analysis.py": "3434cbe07d88ac04299d961d43e46cebfcc420a396b58390b4876a5447226813",
     "stress/data.py": "c3088e72de943586e7f8a9aa9394d45dc80fa3997deae6767433f2f5af88aec6",
-    "stress/fixture.py": "545e2859a0643fadb946801bff7ea520d147d80607f2832b5309cb4696f1657e",
-    "stress/operations.py": "5d7f02d7654acaa5762e8b0cdf336dd9d7094cbc00b4e0553b7e2e65c56845af",
-    "stress/plan.py": "9eb6354adf8cb87ded4a5acab9c312f12f5ad937a438636f9c5af0d30b75553c",
+    "stress/fixture.py": "c6f1068b4eb06c9b4fc9881ef902b6c42507205a4f9cb0e611f8b48d17efd599",
+    "stress/operations.py": "75d479949e24ad177419d7a4198e8879ebb6a1ac7367d0d1590cee107624db3c",
+    "stress/plan.py": "db1ea65fb24775ec7aad6c6d90e501a6ccc27b059fdeae4b1e58a086894c1b96",
     "stress/study.py": "ca8e94a48a7e8cd1886077316eb1b551de1836010cf272327902180960c31914",
-    "tensorboard_compare.py": "4583f13efd3dfb43e69cfe91c5d2d567d42323be93433a0b4cdf7c49d016387f",
-    "tensorboard_logging.py": "dfb7c5f1770ef3b5b3d78ab4eadc101433689ab2e338f896f900369adc4866e5",
+    "tensorboard_compare.py": "da3b7de02d68a05ef7105e4caa451a1ec0815d6737e8fbb86e1922276b1c8945",
+    "tensorboard_logging.py": "b67278640f1b6d4add0830331ee1d0ef30d22ec4087818485de3f8cad87df5e1",
     "token_stream.py": "d9a81d7658b209e4ce9828ace009db09bef46ad03947abfc03ad22998a868fea",
     "tokenization.py": "d363af5ad9be7c79859d5c2ce448544baae1a3c6a7c780a37bce667fce29615f",
-    "transport.py": "374ee3bc6718736ace6f33f13866b2d7333b392614bbcceda39cf2a0c653bcd3",
+    "transport.py": "10d048dd1934efa991b27c29da2b4d8c8ab926aecc414a11928652c842b85dc0",
     "utils.py": "9877d37ec619ee3e647a21845c8223c7f3ed3c9b8213d39a620161563631b227",
     "worker.py": "390b9870619866841ad52f19df445888cb9a3492a9749a033275deb153e91871"
   }

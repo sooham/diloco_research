@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .metrics import training_flops
+from .metrics import training_flops, training_flops_per_step, training_transfer_bytes
 
 
 def targets_per_step(cfg):
@@ -67,7 +67,7 @@ class Window:
 
 
 def comparison_metrics(cfg, value):
-    """Pair quality with counters at the SAME evaluation, before any later save."""
+    """Compare quality at training-only budgets. All non-training costs are diagnostics."""
     step = value['step']
     split = value['split']
     metrics = {
@@ -75,27 +75,28 @@ def comparison_metrics(cfg, value):
         'FullModel/evaluation_targets': value['target_count'],
         'Budget/training_targets': step * targets_per_step(cfg),
         'Budget/sync_rounds': step // cfg['H'],
+        'Budget/modeled_training_transfer_GiB': training_transfer_bytes(cfg, step) / 2**30,
     }
     flops = value.get('estimated_training_flops')
     if flops is None:
         flops = training_flops(cfg, step)
     metrics['Budget/estimated_training_TFLOPs'] = flops / 1e12
-    if 'elapsed_child_seconds' in value:
-        metrics['Budget/elapsed_child_seconds'] = value['elapsed_child_seconds']
     if value.get('perplexity') is not None:
         metrics[f'FullModel/{split}_perplexity'] = value['perplexity']
     comm = value.get('communication', {})
     if cfg['transport'] == 'nccl' and 'nccl_collective_operand_bytes' in comm:
         total = comm['nccl_collective_operand_bytes']
         monitor = comm.get('nccl_monitor_operand_bytes', 0)
-        metrics['Budget/NCCL_operand_GiB'] = total / 2**30
+        metrics['Diagnostics/NCCL_all_operand_GiB'] = total / 2**30
         metrics['Budget/NCCL_training_operand_GiB'] = (total - monitor) / 2**30
-        metrics['Budget/NCCL_monitor_operand_GiB'] = monitor / 2**30
+        metrics['Diagnostics/NCCL_monitor_operand_GiB'] = monitor / 2**30
+        if 'nccl_monitor_send_bytes' in comm:
+            metrics['Diagnostics/monitor_transfer_GiB'] = comm['nccl_monitor_send_bytes'] / 2**30
     if 'socket_application_bytes' in comm:
-        metrics['Budget/socket_application_MiB'] = comm['socket_application_bytes'] / 2**20
+        metrics['Diagnostics/socket_application_MiB'] = comm['socket_application_bytes'] / 2**20
     snapshot = comm.get('by_category', {}).get('snapshot_evaluation')
     if snapshot is not None:
-        metrics['Budget/socket_snapshot_subset_MiB'] = snapshot / 2**20
+        metrics['Diagnostics/socket_snapshot_subset_MiB'] = snapshot / 2**20
     return metrics
 
 
@@ -108,9 +109,8 @@ def run_guide(cfg, interval):
         f"seed {cfg['seed']} · microbatch {cfg['microbatch_size']} · "
         f"{cfg['P']:,} full parameters · {cfg['P_shared']:,} held by all workers\n\n"
         "Use **Step** with smoothing 0. FullModel evaluates the assembled model after synchronization "
-        "(step 0 is initialization). Budget counters include work through that evaluation. "
-        "NCCL operands measure tensor volume. Socket traffic includes evaluation snapshots. "
-        "Neither measures physical link traffic.\n\n"
+        "(step 0 is initialization). Budget covers training only. Diagnostics includes reconstruction, "
+        "all NCCL operands and socket traffic. Physical link traffic is unmeasured.\n\n"
         f"Training uses {interval}-step means of local pre-update losses. "
         f"Worker scope: **{training_scope(cfg)}**. Worker loss differences also reflect different batches.\n\n"
         "Worker | Blocks | Parameters\n--- | --- | ---\n" +
@@ -124,8 +124,10 @@ def add_ddp_comparison(series, reference, split):
         for step, row in rows.items():
             base = reference[step]
             row[f'VsDDP/{split}_loss_minus_DDP'] = row[loss] - base[loss]
-            if base.get('Budget/NCCL_operand_GiB', 0) > 0 and 'Budget/NCCL_operand_GiB' in row:
-                row['VsDDP/NCCL_operand_fraction'] = row['Budget/NCCL_operand_GiB'] / base['Budget/NCCL_operand_GiB']
+            for key in ('NCCL_training_operand', 'modeled_training_transfer'):
+                tag = f'Budget/{key}_GiB'
+                if base.get(tag, 0) > 0 and tag in row:
+                    row[f'VsDDP/{key}_fraction'] = row[tag] / base[tag]
 
 
 def export(paths, output, through_step):
@@ -137,12 +139,21 @@ def export(paths, output, through_step):
     reports = [json.loads((path / 'report.json').read_text()) for path in paths]
     configs = [r['config'] for r in reports]
     labels = [method_name(c) for c in configs]
+    if any(c.get('research_metrics') for c in configs):
+        labels = [f"{label}-p{c['coverage']:.0%}" if c['family'] == 'C' else label
+                  for label, c in zip(labels, configs)]
     if len(set(labels)) != len(labels):
         raise ValueError('select one run per method')
     keys = ('model', 'data_hash', 'seed', 'num_workers', 'batch_size', 'microbatch_size', 'evaluation_batch_size',
             'shuffle_block_segments', 'evaluation_segments', 'precision', 'attention_backend',
             'optimizer', 'lr', 'lr_schedule', 'compute_schedule', 'grad_clip_norm', 'transport')
     for key in keys:
+        if key == 'compute_schedule' and all(c.get('research_metrics') for c in configs):
+            # The screening schedule is normalized to a common amount of training compute.
+            schedules = [c.get(key) for c in configs]
+            if (all(schedules) and len({s['budget'] for s in schedules}) == 1
+                    and all(s['per_step'] == training_flops_per_step(c) for s, c in zip(schedules, configs))):
+                continue
         if any(c.get(key) != configs[0].get(key) for c in configs[1:]):
             raise ValueError(f'incompatible runs: {key}')
     if len({bool(c.get('parallel_monitor') or c.get('ddp_monitor')) for c in configs}) != 1:
@@ -179,7 +190,7 @@ def export(paths, output, through_step):
     if 'DDP' in labels:
         add_ddp_comparison(series, series[labels.index('DDP')], reports[0]['evaluations'][0]['split'])
         guide = ('\n\nVsDDP compares equal training targets. Negative loss gaps favor the selected method. '
-                 'An operand fraction of 0.02 means 2% of DDP tensor volume at that step. '
+                 'A training operand fraction of 0.02 means 2% of DDP training tensor volume at that step. '
                  'This does not establish savings at equal quality.')
     writer = writer_type()
     output.mkdir(parents=True, exist_ok=False)

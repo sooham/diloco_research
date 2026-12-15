@@ -26,7 +26,7 @@ checkpoints require their original source. Checkpoint and ledger records use for
 
 ## Four-GPU adversarial study
 
-Use [the staged C4 runbook](STRESS.md) for the 150M and 400M DiLoCo,
+Read the [training-only research plan](RESEARCH_PLAN.md) and use [the staged C4 runbook](STRESS.md) for the 150M and 400M DiLoCo,
 SDP and combined experiment. Start with `make stress-preview` and
 `make stress-plan` for offline setup. It has its own cache, budget and ledgers.
 
@@ -168,7 +168,7 @@ are short execution checks with different step counts across methods.
 The coordinator handles metadata only. Numerical reductions run among parameter
 holders. Subnetwork training and optimizer state stay on the assigned workers.
 The matched evaluator assembles the full union in a separate process. Fast
-monitoring assembles temporary read-only evaluation models on the paused ranks.
+monitoring assembles a single temporary read-only full model on rank 0 for partial arms.
 
 ## Experiment rules
 
@@ -285,10 +285,13 @@ NCCL groups; snapshots use measured socket frames. Budget VRAM for the temporary
 full model in addition to any resident worker state and process contexts. Peaks
 are reported per process; their sum is not a measured joint physical peak.
 
-The fast targets split the monitor prefix across devices. DiLoCo uses released
-replicas. For SDP and combined, NCCL broadcasts every block missing from at least
-one rank into temporary full models. The report separates `nccl_training_operand_bytes`
-and `nccl_monitor_operand_bytes`. Both are included in `nccl_collective_operand_bytes`.
+For full-coverage arms the fast targets split the monitor prefix across released
+replicas. For partial SDP and combined arms, rank 0 obtains exactly its missing
+FP32 tensors from their holders over NCCL, scores the entire prefix and discards
+its temporary model. The other ranks keep their own training subnetworks.
+The report separates `nccl_training_operand_bytes` from `nccl_monitor_operand_bytes`.
+The latter counts send and receive submissions. Both are included in the raw
+`nccl_collective_operand_bytes` diagnostic.
 The separate evaluator still handles other splits. The training path uses
 compiled features and fused cross-entropy for each worker's own model.
 
@@ -453,7 +456,7 @@ messages, barriers or evaluations. Expect D50 charts to advance in bursts.
 | `Training/full_replica_loss_mean_50_steps` | DDP and DiLoCo local pre-update losses over steps 1–50, 51–100, and so on. DiLoCo workers may have different weights within each interval. |
 | `Training/subnetwork_loss_mean_50_steps` | SDP and C50 local predictions through each worker's assigned blocks. These losses cannot measure the assembled model's quality. |
 | `Workers` and `Training/*worker_loss_range*` | Per-worker window means and their max minus min. Workers see different batches. This spread does not measure parameter drift. |
-| `Budget` | Cumulative training targets, estimated training TFLOPs, sync rounds, child elapsed seconds and separate communication counters at each evaluation. |
+| `Budget` | Cumulative training targets, estimated training TFLOPs, sync rounds, modeled training transfer and training NCCL operands. |
 | `Performance` | Window throughput uses total targets divided by total round time, excluding evaluation and saving. Child elapsed time includes both through the observation. |
 | `Round_H1`, `Round_H50`, etc. | Raw round timing, losses and available local gradient norms. Compare only within a common interval and scope. DDP performs reductions during backward, outside the post-local timer. |
 | `Run/guide` in Text | Model size, worker block assignments, parameters per worker, seed, batch information and chart definitions. |
@@ -462,9 +465,9 @@ Training windows use the configured evaluation interval and include equal
 numbers of targets per worker. A partial window at a pause, resume or short
 endpoint is omitted. The full-model endpoint remains visible. Use
 `Budget/training_targets` to verify equal data exposure. Compare
-`Budget/NCCL_operand_GiB` separately from `Budget/socket_application_MiB`.
-The NCCL total includes both `Budget/NCCL_training_operand_GiB` and
-`Budget/NCCL_monitor_operand_GiB`. See the [four-worker estimates](CONFIGURATION.md#four-worker-compute-and-communication)
+`Budget/modeled_training_transfer_GiB` with the separate cross-check
+`Budget/NCCL_training_operand_GiB`. The raw totals, monitoring operands,
+and socket bytes live under `Diagnostics` and do not determine the ranking. See the [four-worker estimates](CONFIGURATION.md#four-worker-compute-and-communication)
 for the expected training volume per synchronization and FLOPs per step.
 The snapshot subset is already in the socket total. The two measures cannot
 be added to infer physical network traffic. A lower operand count at one
@@ -499,7 +502,7 @@ reflect export time. Older records lack some timings, which are omitted.
 
 With native DDP included, `VsDDP/monitor_loss_minus_DDP` is negative when
 the selected method has lower full-model loss at that step. The
-`VsDDP/NCCL_operand_fraction` chart divides cumulative operand bytes by DDP's
+`VsDDP/NCCL_training_operand_fraction` chart divides cumulative training operand bytes by DDP's
 at equal step counts. It omits points with a zero denominator. Neither chart
 substitutes for a prospective quality target and a separate holdout test.
 

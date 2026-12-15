@@ -6,8 +6,9 @@ The combination is a hypothesis. A working run or a smaller update does not
 establish it. This plan extends the [preliminary protocol](PRELIMINARY.md) without
 changing any archived study, result, or resource ledger.
 
-The user's latest instruction limits execution to verification. The longer
-stages below remain proposals; see [VERIFY.md](VERIFY.md) for the current scope.
+This earlier proposal covers the preliminary experiments. For the 150M and
+400M stress study use the [revised research plan](RESEARCH_PLAN.md). It
+defines the training-only budgets, single-rank reconstruction and rerun scope.
 
 ## 1. Establish execution correctness
 

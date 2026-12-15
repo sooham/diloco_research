@@ -173,36 +173,54 @@ class ProcessTraining:
         start = time.monotonic()
         for peer in self.workers:
             self.endpoint.send(peer, 'EVALUATE', {'split': 'monitor', 'step': self.step})
+        evaluator = self.cfg.get('monitor_rank')
+        counts = []
+        for rank in range(len(self.workers)):
+            lo, hi = monitor_range(self.cfg, rank)
+            counts.append((hi - lo) * self.cfg['model']['block_size'])
         total, targets, assembly = 0., 0, 0.
         local, full, extra = [], [], 0.
         for rank, peer in enumerate(self.workers):
             part = self.endpoint.receive(peer, 'EVAL_RESULT')[0]['metrics']
-            lo, hi = monitor_range(self.cfg, rank)
-            count = (hi - lo) * self.cfg['model']['block_size']
+            count = counts[rank] if evaluator is None else (sum(counts) if rank == evaluator else 0)
             if (part['step'] != self.step or part['target_count'] != count
-                    or not math.isfinite(part['loss_sum'])):
+                    or not math.isfinite(part['loss_sum']) or (not count and part['loss_sum'] != 0)):
                 raise ValueError('invalid DDP monitor result' if self.cfg.get('ddp_monitor')
                                  else 'invalid parallel monitor result')
             assembly = max(assembly, part.get('assembly_seconds', 0.))
-            if 'subnetwork_loss_sum' in part:
-                full.append(part['loss_sum'] / count)
-                local.append(part['subnetwork_loss_sum'] / count)
+            if rank == evaluator:
+                slices = part['full_slices']
+                if ([s['target_count'] for s in slices] != counts
+                        or sum(s['loss_sum'] for s in slices) != part['loss_sum']):
+                    raise ValueError('invalid reconstructed monitor slices')
+                full = [s['loss_sum'] / s['target_count'] for s in slices]
+            if evaluator is not None and self.cfg.get('research_metrics'):
+                if (part['diagnostic_target_count'] != counts[rank]
+                        or not math.isfinite(part['subnetwork_loss_sum'])):
+                    raise ValueError('invalid subnetwork diagnostic slice')
+                local.append(part['subnetwork_loss_sum'] / counts[rank])
                 extra = max(extra, part['diagnostic_seconds'])
             total += part['loss_sum']
             targets += count
-        if self.cfg.get('parallel_monitor') and self.cfg['P_shared'] < self.cfg['P']:
-            self.snapshot_count += 1
         loss = total / targets
         tokens = 'tokenizer' in self.cfg['dataset']
         diagnostic = {}
+        device = ','.join(self.cfg['devices'])
+        if evaluator is not None:
+            self.snapshot_count += 1
+            device = self.cfg['devices'][evaluator]
+            diagnostic.update(monitor_rank=evaluator,
+                              monitor_missing_blocks=[i for i, group in enumerate(self.cfg['block_holders'])
+                                                      if evaluator not in group])
         if local:
             from .metrics import _forward_flops
-            depth = sum(0 in group for group in self.cfg['block_holders'])
-            diagnostic = dict(subnetwork_slice_losses=local, full_slice_losses=full, diagnostic_seconds_max=extra,
-                              estimated_diagnostic_flops=_forward_flops(self.cfg, targets, depth))
+            depths = [sum(i in group for group in self.cfg['block_holders']) for i in range(len(self.workers))]
+            flops = sum(_forward_flops(self.cfg, n, depth) for n, depth in zip(counts, depths))
+            diagnostic.update(subnetwork_slice_losses=local, full_slice_losses=full, diagnostic_seconds_max=extra,
+                              diagnostic_target_count=sum(counts), estimated_diagnostic_flops=flops)
         return dict(step=self.step, split='monitor', loss=loss, target_count=targets, **diagnostic,
                     evaluation_seconds=time.monotonic() - start, assembly_seconds=assembly,
-                    device=','.join(self.cfg['devices']), target_unit='token' if tokens else 'byte',
+                    device=device, target_unit='token' if tokens else 'byte',
                     perplexity=math.exp(loss), bits_per_byte=None if tokens else loss / math.log(2))
 
     def inspect(self, *, include_state=False):

@@ -146,7 +146,8 @@ class TensorBoard:
             # Retain the original full-model tags for overlays with older runs.
             metrics.update({f'Evaluation/{key}': value.get(key) for key in
                             ('target_count', 'perplexity', 'bits_per_byte', 'assembly_seconds',
-                             'evaluation_seconds', 'estimated_evaluation_flops')})
+                             'evaluation_seconds', 'estimated_evaluation_flops', 'estimated_diagnostic_flops',
+                             'monitor_rank', 'diagnostic_seconds_max')})
             metrics['Loss/' + value['split']] = value['loss']
             self._log(value['step'], metrics)
         except Exception as exc:

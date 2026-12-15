@@ -157,8 +157,13 @@ def configuration(kind='residual', arm='R', seed=0, lr=.001, coverage=None,
     if transport == 'nccl':
         volumes = nccl_training_bytes_by_rank({**ownership, **policy, 'gradient_backend': gradient_backend})
         ownership['nccl_training_operand_bytes_per_round'] = sum(volumes)
-        ownership['nccl_monitor_operand_bytes_per_evaluation'] = (
-            4 * workers * (ownership['P'] - ownership['P_shared']) if parallel_monitor else 0)
+        # Only rank 0 reconstructs a partial union. Each absent FP32 tensor
+        # crosses once, with one send operand and one receive operand.
+        if parallel_monitor and ownership['P_shared'] < ownership['P']:
+            policy['monitor_rank'] = 0
+        missing = ownership['P'] - ownership['P_i'][0] if parallel_monitor else 0
+        ownership['nccl_monitor_payload_bytes_per_evaluation'] = missing * 4
+        ownership['nccl_monitor_operand_bytes_per_evaluation'] = missing * 8
     return {'format': 4, 'kind': kind, 'model': architecture, **policy, **ownership,
             'dataset': data_options, 'batch_size': batch_size, 'microbatch_size': microbatch_size,
             'precision': precision, 'attention_backend': attention_backend, 'gradient_backend': gradient_backend,

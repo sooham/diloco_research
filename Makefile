@@ -24,6 +24,7 @@ help:
 	  'make stress-prepare   Start study clock and prepare bounded cache separately from full C4' \
 	  'Study stages          stress-a, stress-b, stress-c, stress-select, stress-d, stress-holdout-select' \
 	  '                      stress-holdout, stress-analyze, stress-export, stress-status' \
+	  'Offline results       stress-proof-a, stress-report-b, stress-report-c, stress-verify-b, stress-verify-c' \
 	  'GPU stages require STRESS_EXECUTE=1. See osp_gpu/STRESS.md for gates and budgets.' \
 	  'make venv            Create or repair the Python 3.12 Blackwell environment' \
 	  'make download-c4     Set up the environment and download or resume full English C4' \
@@ -129,3 +130,13 @@ $(stress_targets):
 
 stress-test:
 	"$(PYTHON)" -m unittest osp_gpu.tests.test_stress
+
+# Offline regeneration from the published screening trees. Training is never launched here.
+REPORT_PYTHON ?= $(PYTHON)
+.PHONY: stress-report-b stress-report-c stress-verify-b stress-verify-c stress-proof-a
+stress-proof-a:
+	"$(PYTHON)" -m osp_gpu.scripts.stage_a_evidence --root "$(STRESS_ROOT)" --destination osp_gpu/reports/stress_a
+stress-report-b stress-verify-b:
+	"$(REPORT_PYTHON)" -m osp_gpu.scripts.stress_report --stage B --directory osp_gpu/reports/stress_b_150m $(if $(filter stress-verify-b,$@),--verify)
+stress-report-c stress-verify-c:
+	"$(REPORT_PYTHON)" -m osp_gpu.scripts.stress_report --stage C --directory osp_gpu/reports/stress_c_400m $(if $(filter stress-verify-c,$@),--verify)

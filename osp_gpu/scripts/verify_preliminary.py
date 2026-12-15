@@ -72,11 +72,11 @@ def verify(root, source_revision=None):
         operand_bytes = 4 * report['round'] * sum(
             math.prod(cfg['shapes'][name]) * len(holders)
             for name, holders in cfg['holders'].items() if len(holders) > 1)
-        if arm == 'r':
+        if not cfg['local_updates']:
             operand_bytes += 8 * cfg['num_workers'] * report['steps']  # unique norm scalar
         monitor_bytes = 0
         if cfg.get('parallel_monitor'):
-            monitor_bytes = 4 * cfg['num_workers'] * (cfg['P'] - cfg['P_shared']) * len(report['evaluations'])
+            monitor_bytes = cfg['nccl_monitor_operand_bytes_per_evaluation'] * len(report['evaluations'])
         comm = report['communication']
         if (comm.get('nccl_monitor_operand_bytes', 0) != monitor_bytes
                 or comm.get('nccl_training_operand_bytes', operand_bytes) != operand_bytes

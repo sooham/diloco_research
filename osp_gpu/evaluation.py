@@ -1,7 +1,7 @@
 """Full-model evaluation at released boundaries.
 
-The separate evaluator uses host-staged snapshots. Optional parallel monitoring
-runs a temporary evaluator on each paused rank and counts its NCCL broadcasts.
+The separate evaluator uses host-staged snapshots. For in-worker monitoring,
+full replicas score disjoint slices. Only rank zero reconstructs a partial union.
 """
 from hashlib import sha256
 import math
@@ -32,36 +32,50 @@ def local_monitor(worker, stream, transport):
         return replica_monitor(worker.model, stream, cfg, rank)
 
     start = time.monotonic()
-    # Allocate only for this observation. No initialization, optimizer or changes
-    # to the owned model. Both ranks visit all unique parameters in name order.
-    with torch.device('meta'):
-        full = Model(cfg['model'], 0, 1, num_workers=cfg['num_workers'])
-    full.materialize(worker.device)
-    full.requires_grad_(False)
+    evaluator = cfg['monitor_rank']
+    if rank == evaluator:
+        # This temporary union has no optimizer and never replaces worker.model.
+        with torch.device('meta'):
+            full = Model(cfg['model'], 0, 1, num_workers=cfg['num_workers'])
+        full.materialize(worker.device)
+        full.requires_grad_(False)
+        targets = parameter_map(full)
     source = worker.x or worker.params
-    for name, target in parameter_map(full).items():
-        holders = cfg['holders'][name]
-        shared = len(holders) == cfg['num_workers']
-        if shared or rank == holders[0]:
-            target.copy_(source[name])
-        if not shared:
-            transport.broadcast_monitor(target, holders[0])
+    # The globally ordered manifest also fixes the order of sends and receives
+    # for every rank pair. Skip transfers for all tensors already held locally.
+    for name, holders in cfg['holders'].items():
+        if evaluator in holders:
+            if rank == evaluator:
+                targets[name].copy_(source[name])
+        elif rank == evaluator:
+            transport.transfer_monitor(targets[name], holders[0])
+        elif rank == holders[0]:
+            transport.transfer_monitor(source[name].detach(), rank)
     synchronize(worker.device)
     assembly = time.monotonic() - start
-    result = replica_monitor(full, stream, cfg, rank)
+    result = dict(loss_sum=0., target_count=0)
+    if rank == evaluator:
+        # Preserve the same monitor slices, batching and summation order as
+        # full-coverage arms, all scored serially on this one device.
+        slices = [replica_monitor(full, stream, cfg, rank, slice_rank=i)
+                  for i in range(cfg['num_workers'])]
+        del targets, full
+        result['full_slices'] = slices
+        result['loss_sum'] = sum(s['loss_sum'] for s in slices)
+        result['target_count'] = sum(s['target_count'] for s in slices)
     if cfg.get('research_metrics'):
-        # Same disjoint monitor slices, evaluated once more with each rank's own mask.
-        del full, target
+        # Score only this worker's diagnostic slice with its own subnetwork.
         started = time.monotonic()
         local = replica_monitor(worker.model, stream, cfg, rank)
-        result.update(subnetwork_loss_sum=local['loss_sum'], diagnostic_seconds=time.monotonic() - started)
+        result.update(subnetwork_loss_sum=local['loss_sum'], diagnostic_target_count=local['target_count'],
+                      diagnostic_seconds=time.monotonic() - started)
     return dict(result, assembly_seconds=assembly)
 
 
 @torch.no_grad()
-def replica_monitor(model, stream, cfg, rank):
-    """Evaluate one monitor slice with a full model, preserving its mode."""
-    lo, hi = monitor_range(cfg, rank)
+def replica_monitor(model, stream, cfg, rank, *, slice_rank=None):
+    """Evaluate one monitor slice on rank's device, preserving the model's mode."""
+    lo, hi = monitor_range(cfg, rank if slice_rank is None else slice_rank)
     device = cfg['devices'][rank]
     batches = stream.evaluation_batches('monitor', segments=hi, start_segment=lo)
     training = model.training

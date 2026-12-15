@@ -16,6 +16,7 @@ from ..transport import NCCLTransport
 from ..utils import write
 from .plan import P, read
 from .analysis import reconcile
+from .operations import check_monitor
 
 
 def reductions(rank, rendezvous, cfg):
@@ -62,15 +63,22 @@ def run(root):
             torch.multiprocessing.spawn(reductions, ((folder / name).as_uri(), cfg), nprocs=4)
         start = dict(**args, run_id=name, data_root=data, verified_data=verified)
         with ProcessTraining(**start) as train:
-            train.evaluate('monitor')
+            initial = train.state_hash()
+            check_monitor(cfg, train.evaluate('monitor'))
+            if initial != train.state_hash():
+                raise ValueError('step-zero monitor changed worker state')
             train.advance()
             if partial:
                 checkpoint = folder / (name + '-mid')
                 train.save(checkpoint, {})
                 train.advance()
+            pre_monitor = train.state_hash()
             metric = train.evaluate('monitor')
+            check_monitor(cfg, metric)
             end = folder / (name + '-end')
             state = train.save(end, {})['state_hash']
+            if state != pre_monitor:
+                raise ValueError('monitor changed training state')
             inspected = train.inspect(include_state=True)
             verify_holders(cfg, inspected)
             counters = communication(train, inspected)
@@ -78,13 +86,16 @@ def run(root):
         setup('cuda:0', 'flash')
         loss = independent_loss(cfg, end, data, verified)
         if abs(loss - metric['loss']) > P['stage_a']['assembly_loss_atol']:
-            raise ValueError('parallel vs independent full model loss mismatch')
+            raise ValueError('monitor vs independent full model loss mismatch')
         if partial:
             with ProcessTraining(**start, checkpoint=checkpoint) as resumed:
                 resumed.advance()
                 if resumed.state_hash() != state:
                     raise ValueError('restart divergence')
-        results[name] = dict(state_hash=state, loss=metric['loss'], independent_loss=loss,
+        results[name] = dict(state_hash=state, state_unchanged=True,
+                             monitor_rank=metric.get('monitor_rank'),
+                             monitor_missing_blocks=metric.get('monitor_missing_blocks', []),
+                             loss=metric['loss'], independent_loss=loss,
                              communication=counters, restart_checked=partial)
     d, c = (results['A-tiny-100-' + arm] for arm in ('D50', 'C50'))
     if (len(results) != 4 or d['state_hash'] != c['state_hash']

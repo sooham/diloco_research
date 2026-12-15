@@ -13,7 +13,7 @@ from .config import configuration
 from .data import data_identity, validate_capacity
 from .data_verification import verify_data
 from .guard import locked, reserve, finish, supervise
-from .metrics import communication, add_communication, training_flops, evaluation_flops
+from .metrics import communication, add_communication, training_flops, training_transfer_bytes, evaluation_flops
 from .runtime import ProcessTraining
 from .tensorboard_logging import TensorBoard, event_directory, method_name, writer_type
 from .utils import canonical, file_hash, write
@@ -208,7 +208,9 @@ def run_child(root, resume=False):
     report = {**previous, 'status': 'running', 'binding': binding, 'config': cfg,
               'evaluations': evaluations, 'communication_is_lower_bound': False,
               'data_verification_seconds': previous.get('data_verification_seconds', 0) + verification['seconds'],
-              'accounting_scope': 'cumulative through latest inspection; excludes process bootstrap and shutdown; NCCL operands are not wire bytes'}
+              'accounting_scope': 'Budget includes training targets, training FLOPs and training tensor transfer only. '
+                                  'Raw counters include monitoring through inspection and exclude process bootstrap '
+                                  'and shutdown. Physical traffic is unknown.'}
     stop = False
     def request_stop(signum, frame):
         nonlocal stop
@@ -231,6 +233,7 @@ def run_child(root, resume=False):
                       clipped_updates={name: value['clipped'] for name, value in inspected.items() if name.startswith('worker-')},
                       state_inventory={name: value['inventory'] for name, value in inspected.items()},
                       estimated_training_flops=training_flops(cfg, train.step),
+                      modeled_training_transfer_bytes=training_transfer_bytes(cfg, train.step),
                       training_targets=train.step * cfg['num_workers'] * cfg['batch_size'] *
                           (cfg['model']['block_size'] if cfg['kind'] == 'lm' else 1),
                       elapsed_child_seconds=previous.get('elapsed_child_seconds', 0) + time.monotonic() - started)
@@ -247,6 +250,8 @@ def run_child(root, resume=False):
         value['communication'] = report['communication']
         value['elapsed_child_seconds'] = report['elapsed_child_seconds']
         value['estimated_training_flops'] = report['estimated_training_flops']
+        value['modeled_training_transfer_bytes'] = report['modeled_training_transfer_bytes']
+        value['training_targets'] = report['training_targets']
         write(report_path, report)
         events.evaluation(value)
 

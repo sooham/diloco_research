@@ -6,7 +6,7 @@ from hashlib import sha256
 from pathlib import Path
 
 from ..comparison import specifications, subnetwork_assignment
-from ..metrics import training_flops, training_flops_per_step
+from ..metrics import evaluation_flops, training_flops, training_flops_per_step, training_transfer_bytes
 from ..run import resolve
 from ..utils import canonical, file_hash
 
@@ -48,8 +48,12 @@ def freeze(path, value):
 def sources():
     files = [*GPU.glob('*.py'), *GPU.glob('stress/*.py'), GPU / 'diloco.json',
              GPU / 'requirements.blackwell.lock', GPU / 'configs/preliminary_r_c4.json',
-             CONFIG, GPU / 'STRESS.md']
+             CONFIG, GPU / 'STRESS.md', GPU / 'RESEARCH_PLAN.md']
     return {str(f.relative_to(GPU)): file_hash(f) for f in sorted(files)}
+
+
+def training_targets(cfg, steps):
+    return steps * cfg['num_workers'] * cfg['batch_size'] * cfg['model']['block_size']
 
 
 def profile(cfg):
@@ -61,14 +65,22 @@ def profile(cfg):
             if count != (3 * replicas if i == j else replicas * (replicas-1)):
                 raise ValueError('unexpected pairwise overlap')
     # R/O also reduce one FP64 squared-norm scalar on all four ranks.
-    training = cfg['socket_training_payload_bytes_per_round'] + (0 if cfg['local_updates'] else 48)
-    monitor = 3 * 4 * (cfg['P'] - cfg['P_shared'])
+    training = training_transfer_bytes(cfg, cfg['H'])
+    # Only the designated evaluator acquires missing tensors. Each FP32 transfer
+    # has one payload, and two submitted operands (sender and receiver).
+    monitor = 4 * (cfg['P'] - cfg['P_i'][P['evaluation']['partial_model_rank']])
+    if (cfg['nccl_monitor_operand_bytes_per_evaluation'] != 2 * monitor
+            or cfg['nccl_monitor_payload_bytes_per_evaluation'] != monitor):
+        raise ValueError('reconstruction counters differ from missing rank-0 parameters')
+    targets = cfg['evaluation_segments'] * cfg['model']['block_size']
     return dict(arm=cfg['arm'], H=cfg['H'], coverage=cfg['coverage'], P=cfg['P'], P_i=cfg['P_i'],
                 masks=masks, overlap=matrix, flops_per_step=training_flops_per_step(cfg),
                 flops_per_round=training_flops(cfg, cfg['H']),
+                tokens_per_step=training_targets(cfg, 1),
                 operands_per_sync=cfg['nccl_training_operand_bytes_per_round'],
                 operands_per_monitor=cfg['nccl_monitor_operand_bytes_per_evaluation'],
                 modeled_per_sync=training, modeled_per_monitor=monitor,
+                evaluation_tokens_per_monitor=targets, evaluation_flops_per_monitor=evaluation_flops(cfg, targets),
                 checkpoint_estimate=4 * cfg['P'],
                 restart_estimate=8 * (cfg['P'] + sum(cfg['P_i'])))
 
@@ -123,8 +135,13 @@ def build(root):
             name = f'{stage}{n}'
             steps = 2400 if arm in ('R', 'O') else model['steps'][str(p)]
             specs[name], cfg = make(arm, p, steps)
-            rows[name] = dict(profile(cfg), scale=model['scale'], steps=steps, rounds=steps // cfg['H'],
-                              seconds=model['seconds'], tokens=steps * 65536, flops=training_flops(cfg, steps))
+            costs = profile(cfg)
+            rounds = steps // cfg['H']
+            rows[name] = dict(costs, scale=model['scale'], steps=steps, rounds=rounds,
+                              seconds=model['seconds'], tokens=training_targets(cfg, steps),
+                              flops=training_flops(cfg, steps),
+                              training_bytes=rounds * costs['modeled_per_sync'],
+                              training_operands=rounds * costs['operands_per_sync'])
             h = 1 if arm in ('R', 'O') else fixture['probe_interval']
             probe_arm = arm if h == 1 else arm[0] + str(h)
             key = f"A-{model['scale']}-{probe_arm}-p{p}"

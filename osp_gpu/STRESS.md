@@ -1,10 +1,10 @@
 # Adversarial C4 study on four RTX 5090s
 
-Can fixed overlapping subnetworks save at least 20% of the total modeled
-communication needed to reach comparable full-model quality against the
-cheapest tested DiLoCo interval? Run the whole four-rank job on one host,
-one arm at a time. This package defines a prospective screen. It contains
-no research results and gives no authorization to run it.
+Use the [revised research plan](RESEARCH_PLAN.md) for the full methods,
+training-only budgets and decision rules. Can a fixed overlapping subnetwork
+save at least 20% of modeled training transfer to comparable full-model
+quality against the cheapest tested DiLoCo interval? Run one four-rank job
+at a time. Evaluation, diagnostic and control costs are logged separately.
 
 ## Offline setup
 
@@ -30,8 +30,9 @@ temporary directories. None of these starts the machine clock.
 
 [The protocol JSON](configs/stress/protocol.json) and the [generator](stress/plan.py)
 define the matrix. The generated files bind the sampler, dataset, masks, optimizer,
-source hashes and timing limits. A changed freeze fails closed. Preserve existing
-study directories including failed attempts. Direct low-level launches bypass the
+source hashes and timing limits. A changed freeze fails closed. Existing attempts are never overwritten by routine launches.
+The explicit protocol replacement retained the original deadline and charged
+all earlier supervision against the corresponding phase limits. Direct low-level launches bypass the
 study gates. Use the targets below for this experiment.
 
 ## Operator sequence
@@ -40,6 +41,7 @@ Only execute after technical review and run authorization. The first command
 starts the **22 h 39 min** clock and can fetch missing bounded C4 shards.
 Every line with STRESS_EXECUTE=1 can perform real GPU work. Run stages
 separately and review their gates. No dependency silently runs a prior stage.
+This replacement covers A, B and C. Later commands describe the separately gated follow-up.
 
 ```sh
 make stress-prepare
@@ -110,9 +112,11 @@ All research arms use 16 sequences per GPU, context 1,024, 65,536 target
 tokens per global step. This smaller batch changes optimization relative to
 the 512-sequence preset. Microbatches are 16 for 150M and 8 for 400M. Use
 BF16 Flash attention, FP32 weights, optimizer and synchronization, compiled
-local features with fused CE and parallel full-model monitoring. R uses native
+local features with fused CE and synchronized full-model monitoring. R uses native
 DDP with compile_ddp, fused_ce and ddp_monitor. D, C and O use compile_local
-(which includes fused CE) and parallel_monitor. No automatic fallback.
+(which includes fused CE) and parallel_monitor. This flag uses rank 0
+alone for partial-model reconstruction and full-model scoring. Full replicas
+divide the prefix across ranks. No automatic fallback.
 
 AdamW uses peak 0.0004, betas 0.9 and 0.95, epsilon 1e-8, decay 0.1 on
 matrices and zero on vectors, clip norm 1. D and C use outer Nesterov at
@@ -124,7 +128,8 @@ step cost. Warmup spans 1,000 equivalent steps and cosine decay reaches
 ## Gates and primary endpoint
 
 - **A** uses seed 17, isolated from research. Tiny 12-block C4 fixtures test
-  known holder means, full-union reconstruction against separately assembled
+  known holder means, rank-0 transfer direction and missing blocks, unchanged
+  training state before and after scoring, full-union reconstruction against separately assembled
   weights (absolute loss difference at most 0.002 nats/token), exact released
   state after process restart at step 4 versus continuation through step 8,
   and full-coverage D50 versus C50 (identical state hashes and losses). Both
@@ -150,9 +155,9 @@ step cost. Warmup spans 1,000 equivalent steps and cosine decay reaches
   combined screen for that model. Use only assembled full-model monitor loss at
   step zero and every 200 steps, over 512 segments (524,288 targets), evaluation
   batch four. Attainment requires two consecutive observations at or below Q.
-  Charge through the second. Never interpolate.
+  Charge only training through the second. Never interpolate.
 - **Selection** uses the first attainment of each combined arm. Minimize modeled
-  total bytes through it, then training FLOPs, elapsed seconds and finally ID for
+  training transfer through it, then training FLOPs, training targets and finally ID for
   an exact tie. Freeze both choices before any fresh seed. With no eligible arm,
   record a negative screen and skip that architecture's confirmation.
 - **D** uses 202, 303 and 404, each with all three D references and the chosen
@@ -166,15 +171,14 @@ step cost. Warmup spans 1,000 equivalent steps and cosine decay reaches
 ## Accounting and interpretation
 
 For each FP32 tensor of size s with k holders, model training transfer as
-2(k−1)s per synchronization, including the separate FP64 norm scalar reduction
-for R/O. Add 3s per partial tensor on every full-group monitor broadcast, including
-step zero, plus observed framed socket bytes. Report training, monitoring and
-control separately. Use cumulative observations through Q and include terminal
-checkpoint coordination and elapsed time for completed endpoints. Earlier
-screen observations use counters to that actual observation. Holdout cost is
-separate. NCCL operands, operation counts, peer staging and socket traffic are
-different counters. Physical transfer stays unknown. Bootstrap, DDP startup
-broadcasts, transport internals and teardown outside the counters limit claims.
+2(k−1)s per synchronization. Include the FP64 norm reduction for R/O.
+Validate training NCCL operands separately from modeled transfer. When a
+rank lacks blocks, rank 0 receives only its missing tensors from one holder
+per tensor. Count one FP32 payload and two NCCL submissions per transfer.
+Verify both directions, the operation histogram and the monitor device.
+Step zero incurs zero training expense. Evaluation tokens, FLOPs, P2P
+transfers, socket frames, checkpoint coordination, host staging and time
+are diagnostics. Physical link bytes remain unknown.
 
 Round diagnostics include local losses and gradient norms, clipping, final
 update LR, compute and synchronization durations, pre-reduction waits,
@@ -183,32 +187,23 @@ norm-weighted mean pair cosine from individual and reduced delta norms.
 This is the pair cosine for two holders. The variance is mean squared
 distance from the mean. Partial models also score their own disjoint slices
 of the same monitor set. Their extra forward FLOPs, timing and frame bytes
-are charged separately from training FLOPs. The full-model loss is the sole
+are logged separately from training. The full-model loss is the sole
 selection measure. Wait and Dynamo timers cover the indicated regions only.
 DDP gradient reduction overlaps backward. Use warm rounds after the first for
 steady speed. Sample GPU and host telemetry approximately once a second.
 
-For each confirmation seed, divide combined modeled bytes to Q by the smallest
-eligible D total for that seed. Missing references or incomplete endpoints
-allow a narrower comparison only. Require all three ratios below 1 and median
-at most 0.80, median paired FLOP and time ratios at most 1.10, and median token
-ratio at most 1.80 against that same reference. Conservatively interpret
-no material memory increase as no increase in maximum per-process peak CUDA
-allocated bytes in any pair. Also inspect reserved and whole-device samples.
-For each D interval, require mean paired holdout difference (combined minus D)
-plus 1.8856 times sample SD divided by sqrt(3) at most 0.02 and every difference
-at most 0.04. A wide interval can prevent a pass without proving inferiority.
-Report D200 dominance explicitly. Three seeds on one host are a screen only.
+For each confirmation seed compare training bytes to Q against the least
+expensive qualifying DiLoCo arm. Use the same reference for training FLOPs
+and tokens, then perform the independent holdout checks in the plan.
+Operational costs cannot change a winner. Missing references limit any
+conclusion to completed comparisons.
 
-Offline analysis reports actual points, budget differences and loss for
-50/75/100% of the 2,400-step D100 FLOP budget (relative rounding tolerance
-0.00001), D100 training-only and modeled-total bytes at 1,200/2,400 steps,
-400-step token increments through 2,400, 50/75/100% of the shortest supported
-elapsed endpoint, and 4/8/12 rounds. Compare the per-round FLOPs of combined
-50% H100 and D50. The 400/800-step sensitivities subsample screening observations,
-reapply the two-hit rule and subtract omitted broadcasts and known evaluation
-frames. Remaining inspection/control costs are retained. These counterfactuals
-do not change the primary result.
+Use the latest observations within the three training budgets. IsoFLOPs
+uses a relative tolerance of 0.00001. IsoCommunication compares modeled
+training transfer, with training operands as an independent cross-check.
+IsoTokens uses paired training targets. Record the actual budget difference.
+Subsampling every 400 or 800 updates only changes the qualifying observation.
+The 200-step policy remains primary.
 
 ## Evidence and storage
 

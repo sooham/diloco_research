@@ -3,7 +3,7 @@
 All ranks visit components in global-name order. NCCL groups are created once in
 the same order everywhere; collectives finish before entering another group.
 Control messages and separate-evaluator snapshots use bounded socket frames.
-The parallel subnetwork monitor broadcasts temporary evaluation copies via NCCL.
+Partial monitoring sends missing weights directly to rank zero via NCCL.
 """
 from collections import Counter
 from datetime import timedelta
@@ -140,14 +140,23 @@ class NCCLTransport:
         # Order consumers and the next group on this stream without a device-wide barrier.
         work.wait()
 
-    def broadcast_monitor(self, tensor, owner):
+    def transfer_monitor(self, tensor, owner):
+        """Submit exactly one end of a missing tensor's owner-to-evaluator copy."""
+        receiver = self.cfg['monitor_rank']
+        if owner == receiver or self.rank not in (owner, receiver):
+            raise ValueError('invalid monitor transfer ranks')
+        if tensor.dtype != torch.float32 or not tensor.is_contiguous():
+            raise ValueError('monitor transfer requires a contiguous FP32 tensor')
+        if self.rank == receiver:
+            dist.recv(tensor, src=owner)
+        else:
+            dist.send(tensor, dst=receiver)
         size = tensor.numel() * tensor.element_size()
         self.operand_bytes += size
         self.count_size(tensor)
         self.monitor_bytes += size
         self.calls += 1
         self.monitor_calls += 1
-        dist.broadcast(tensor, src=owner)
 
     def mean(self, name, value, phase):
         holders = tuple(self.cfg['holders'][name])
@@ -183,7 +192,10 @@ class NCCLTransport:
         if self.cfg.get('research_metrics'):
             result['size_histogram'] = dict(self.sizes)
         if self.cfg.get('parallel_monitor'):
-            result.update(monitor_operand_bytes=self.monitor_bytes, monitor_calls=self.monitor_calls)
+            receiving = self.rank == self.cfg.get('monitor_rank')
+            result.update(monitor_operand_bytes=self.monitor_bytes, monitor_calls=self.monitor_calls,
+                          monitor_receive_bytes=self.monitor_bytes if receiving else 0,
+                          monitor_send_bytes=0 if receiving else self.monitor_bytes)
         return result
 
     def close(self):

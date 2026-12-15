@@ -1,4 +1,4 @@
-"""Verify one completed Stage B slot and copy the publishable logs to an evidence tree."""
+"""Verify one completed screening slot and copy the publishable logs to an evidence tree."""
 import argparse
 import csv
 import json
@@ -15,11 +15,24 @@ from ..stress.study import Study
 from ..utils import file_hash
 
 
+def copy_attempt(study, slot, out):
+    """Keep stable device labels without publishing physical identifiers."""
+    attempt = read(study.attempt(slot))
+    labels = {uid: f'GPU-{i}' for i, uid in enumerate(
+        re.findall(r'GPU-[0-9a-f-]{36}', attempt['hardware']['devices']))}
+    if len(labels) != 4:
+        raise ValueError('expected four physical devices')
+    for ext, filename in [('.json', 'attempt.json'), ('.jsonl', 'telemetry.jsonl')]:
+        text = study.attempt(slot).with_suffix(ext).read_text()
+        for uid, label in labels.items():
+            text = text.replace(uid, label)
+        (out / filename).write_text(text)
+
+
 def copy_slot(root, slot, destination):
     specs, plan = generate(root, check=True)
     study = Study(root, specs, plan)
     report = study.report(slot, specs[slot], verify_files=True)
-    attempt = read(study.attempt(slot))
     run = study.runs / slot
     ledger = read(run / 'ledger.json')
     if len(ledger['sessions']) != 1 or ledger['seconds'] > specs[slot]['run']['seconds']:
@@ -33,6 +46,21 @@ def copy_slot(root, slot, destination):
     if ([p.step for p in points] != [e['step'] for e in observations]
             or not all(math.isclose(p.value, e['loss'], rel_tol=1e-6) for p, e in zip(points, observations))):
         raise ValueError('TensorBoard monitor observations differ from report')
+    expected = {
+        'training_targets': lambda e: e['training_targets'],
+        'estimated_training_TFLOPs': lambda e: e['estimated_training_flops'] / 1e12,
+        'modeled_training_transfer_GiB': lambda e: e['modeled_training_transfer_bytes'] / 2**30,
+        'NCCL_training_operand_GiB': lambda e: e['communication']['nccl_training_operand_bytes'] / 2**30,
+        'sync_rounds': lambda e: e['step'] // report['config']['H'],
+    }
+    if {s for s in tb.Tags()['scalars'] if s.startswith('Budget/')} != {'Budget/'+s for s in expected}:
+        raise ValueError('unexpected budget scope in TensorBoard')
+    for tag, measure in expected.items():
+        values = tb.Scalars('Budget/' + tag)
+        if len(values) != len(observations) or not all(
+                v.step == e['step'] and math.isclose(v.value, measure(e), rel_tol=1e-6)
+                for v, e in zip(values, observations)):
+            raise ValueError(f'TensorBoard training budget mismatch at {tag}')
     rounds = tb.Scalars('Run/round')
     if [int(p.value) for p in rounds] != list(range(1, report['round']+1)):
         raise ValueError('TensorBoard rounds incomplete')
@@ -51,31 +79,26 @@ def copy_slot(root, slot, destination):
         shutil.copyfile(file, tbdir / f'events.out.tfevents.{file.name.split(".")[3]}.{slot}')
     shutil.copyfile(events / 'run.json', tbdir / 'run.json')
 
-    # Keep consistent device labels across all samples without publishing hardware serials.
-    labels = {uid: f'GPU-{i}' for i,uid in enumerate(re.findall(r'GPU-[0-9a-f-]{36}', attempt['hardware']['devices']))}
-    if len(labels) != 4:
-        raise ValueError('expected four physical devices')
-    for ext, filename in [('.json','attempt.json'),('.jsonl','telemetry.jsonl')]:
-        text = study.attempt(slot).with_suffix(ext).read_text()
-        for uid, label in labels.items():
-            text = text.replace(uid, label)
-        (out / filename).write_text(text)
+    copy_attempt(study, slot, out)
     data = curve(report)
     with (out / 'monitor.csv').open('w', newline='') as output:
         writer = csv.DictWriter(output, fieldnames=list(data[0]), lineterminator='\n')
         writer.writeheader()
         writer.writerows(data)
-    if slot == 'B3':
-        study.target('B')
-        shutil.copyfile(study.gates / 'B-Q.json', destination / 'protocol/B-Q.json')
-    if slot not in ('B1', 'B2', 'B3') and file_hash(study.gates / 'B-Q.json') != file_hash(destination / 'protocol/B-Q.json'):
+    stage = slot[0]
+    path = study.gates / f'{stage}-Q.json'
+    published = destination / 'protocol' / path.name
+    if slot == f'{stage}3':
+        study.target(stage)
+        shutil.copyfile(path, published)
+    if slot not in study.screens(stage, calibration=True) and file_hash(path) != file_hash(published):
         raise ValueError('published calibration no longer matches')
     print(slot, 'verified', len(rounds), 'rounds and', len(points), 'observations. Final loss', data[-1]['loss'])
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('slot', choices=[f'B{i}' for i in range(1, 12)])
+    parser.add_argument('slot', choices=[f'B{i}' for i in range(1, 12)] + [f'C{i}' for i in range(1, 10)])
     parser.add_argument('--root', type=Path, default=Path('.stress'))
     parser.add_argument('--destination', type=Path, required=True)
     args = parser.parse_args()

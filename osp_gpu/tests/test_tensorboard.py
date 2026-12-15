@@ -197,7 +197,7 @@ class Logging(unittest.TestCase):
         writer.close.assert_called_once()
         calls = [c.args for c in writer.add_scalar.call_args_list]
         for tag, steps in [('Training/subnetwork_loss_mean_3_steps', [3, 6]),
-                           ('FullModel/validation_loss', [0, 3, 6]), ('Budget/elapsed_child_seconds', [0, 3, 6]), ('Loss/validation', [0, 3, 6]),
+                           ('FullModel/validation_loss', [0, 3, 6]), ('Performance/elapsed_child_seconds', [0, 3, 6]), ('Loss/validation', [0, 3, 6]),
                            ('Communication/nccl_collective_operand_bytes', [0, 3, 6])]:
             self.assertEqual([step for name, _, step in calls if name == tag], steps)
         self.assertNotIn('Communication/physical_link_bytes', [name for name, _, _ in calls])
@@ -257,11 +257,14 @@ class Logging(unittest.TestCase):
                                        by_category={'snapshot_evaluation': 2**20})))
                 self.assertEqual(point['FullModel/monitor_loss'], 3.25)
                 self.assertEqual(point['Budget/sync_rounds'], 100 // h)
-                self.assertEqual(point['Budget/NCCL_operand_GiB'], 1)
+                self.assertEqual({tag for tag in point if tag.startswith('Budget/')}, {
+                    'Budget/training_targets', 'Budget/sync_rounds', 'Budget/estimated_training_TFLOPs',
+                    'Budget/NCCL_training_operand_GiB', 'Budget/modeled_training_transfer_GiB'})
+                self.assertEqual(point['Diagnostics/NCCL_all_operand_GiB'], 1)
                 self.assertEqual(point['Budget/NCCL_training_operand_GiB'], .75)
-                self.assertEqual(point['Budget/NCCL_monitor_operand_GiB'], .25)
-                self.assertEqual(point['Budget/socket_application_MiB'], 2)
-                self.assertEqual(point['Budget/socket_snapshot_subset_MiB'], 1)
+                self.assertEqual(point['Diagnostics/NCCL_monitor_operand_GiB'], .25)
+                self.assertEqual(point['Diagnostics/socket_application_MiB'], 2)
+                self.assertEqual(point['Diagnostics/socket_snapshot_subset_MiB'], 1)
                 self.assertEqual(point['Budget/training_targets'], 100 * 2 * cfg['batch_size'] * cfg['model']['block_size'])
 
     def test_resume_skips_incomplete_window(self):
@@ -285,7 +288,8 @@ class Logging(unittest.TestCase):
             write(path / 'run.json', {'run': {'evaluation_interval': 50}})
             write(path / 'report.json', {'config': cfg, 'binding': arm, 'status': 'running',
                 'evaluations': [dict(step=k, split='monitor', loss=2.5 if arm == 'R' or k == 0 else 2.25,
-                                     target_count=40, communication={'nccl_collective_operand_bytes': k // cfg['H'] * 100})
+                                     target_count=40, communication={'nccl_collective_operand_bytes': k // cfg['H'] * 100 + (700 if arm in ('O','C50') else 0),
+                                         'nccl_monitor_operand_bytes': 700 if arm in ('O','C50') else 0})
                                 for k in [0, 50]]})
             with (path / 'rounds.jsonl').open('w') as out:
                 for step in range(cfg['H'], 51, cfg['H']):
@@ -298,7 +302,7 @@ class Logging(unittest.TestCase):
             self.assertEqual([v.step for v in events.Scalars('FullModel/monitor_loss')], [0, 50])
             gap = events.Scalars('VsDDP/monitor_loss_minus_DDP')
             self.assertEqual([e.value for e in gap], [0, 0 if label == 'DDP' else -0.25])
-            ratio = events.Scalars('VsDDP/NCCL_operand_fraction')
+            ratio = events.Scalars('VsDDP/NCCL_training_operand_fraction')
             self.assertEqual([e.step for e in ratio], [50])
             self.assertAlmostEqual(ratio[0].value, .02 if 'H50' in label else 1)
             self.assertFalse(any(t.startswith('Performance/') for t in events.Tags()['scalars']))

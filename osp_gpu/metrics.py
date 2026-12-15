@@ -3,6 +3,19 @@ from collections import Counter
 import math
 
 
+_MONITOR_COUNTERS = ('monitor_operand_bytes', 'monitor_calls', 'monitor_send_bytes', 'monitor_receive_bytes')
+
+
+def training_transfer_bytes(cfg, steps):
+    """Modeled training payload at completed syncs, excluding all evaluation traffic.
+
+    Each FP32 training tensor costs 2*(holders-1) copies. Synchronous
+    optimizers also reduce a single FP64 squared norm over all workers.
+    """
+    norm = 0 if cfg['local_updates'] else 2 * (cfg['num_workers'] - 1) * 8
+    return (cfg['socket_training_payload_bytes_per_round'] + norm) * (steps // cfg['H'])
+
+
 def nccl_training_bytes_by_rank(cfg):
     """FP32 gradients or deltas submitted per round, plus the R/O FP64 norm."""
     volumes = [0 if cfg['local_updates'] else 8] * cfg['num_workers']
@@ -37,8 +50,9 @@ def communication(train, inspections):
             sizes.update(item.get('collectives', {}).get('size_histogram', {}))
         result['nccl_size_histogram'] = dict(sizes)
     if train.cfg.get('parallel_monitor'):
-        # Included in the NCCL totals above, exposed separately for attribution.
-        for key in ('monitor_operand_bytes', 'monitor_calls'):
+        # Historical aggregate NCCL counters include every submission, including
+        # both endpoints of a point-to-point copy. One send models one payload.
+        for key in _MONITOR_COUNTERS:
             result['nccl_' + key] = sum(v.get('collectives', {}).get(key, 0) for v in stats)
     result['nccl_training_operand_bytes'] = operands - result.get('nccl_monitor_operand_bytes', 0)
     return result
@@ -57,7 +71,8 @@ def add_communication(left, right):
     for key in ('socket_application_bytes', 'nccl_collective_operand_bytes', 'nccl_collective_calls',
                 'peer_h2d_bytes', 'peer_d2h_bytes'):
         result[key] = left.get(key, 0) + right[key]
-    for key in ('nccl_monitor_operand_bytes', 'nccl_monitor_calls'):
+    for counter in _MONITOR_COUNTERS:
+        key = 'nccl_' + counter
         if key in left or key in right:
             result[key] = left.get(key, 0) + right.get(key, 0)
     result['nccl_training_operand_bytes'] = (result['nccl_collective_operand_bytes']
@@ -85,7 +100,11 @@ def _forward_flops(cfg, targets, block_count):
 
 
 def training_flops(cfg, steps):
-    """Structural estimate across ranks through the given number of inner steps."""
+    """Sum only inner updates and completed training rounds over all ranks.
+
+    Validation and extra subnetwork passes have their own estimates. Neither
+    changes the compute budget or the computation-based learning rate.
+    """
     targets = cfg['batch_size'] * cfg['model'].get('block_size', 1)
     forward = sum(_forward_flops(cfg, targets, sum(rank in group for group in cfg['block_holders']))
                   for rank in range(cfg['num_workers']))
@@ -104,5 +123,5 @@ def training_flops_per_step(cfg):
 
 
 def evaluation_flops(cfg, targets):
-    """Each target is scored by the complete model once, including parallel monitors."""
+    """Each target is scored by the complete model once, independent of placement."""
     return _forward_flops(cfg, targets, cfg['model']['n_layer'])

@@ -10,11 +10,11 @@ import subprocess
 import threading
 import time
 
-from ..metrics import training_flops
+from ..metrics import evaluation_flops, training_flops, training_transfer_bytes
 from ..run import resolve
 from ..utils import file_hash, write
 from .analysis import hit, reconcile
-from .plan import P, digest, read
+from .plan import P, digest, read, training_targets
 
 
 def space(root, needed):
@@ -76,7 +76,12 @@ def allocation(root, bucket, name, seconds, *, telemetry=False):
     clock = read(root / 'clock.json')
     now = time.time()
     remaining = clock['deadline'] - now
-    available = P['minutes'][bucket] * 60
+    # A user-requested protocol replacement keeps its original deadline and
+    # already consumed supervision time even when the outputs are overwritten.
+    spent = clock.get('consumed_seconds', {}).get(bucket, 0)
+    if not math.isfinite(spent) or spent < 0:
+        raise ValueError('invalid consumed phase time')
+    available = P['minutes'][bucket] * 60 - spent
     for record in path.parent.glob('*.json'):
         old = read(record)
         if old['status'] == 'running':
@@ -118,6 +123,27 @@ def allocation(root, bucket, name, seconds, *, telemetry=False):
         write(path, entry)
 
 
+def check_monitor(cfg, metric):
+    targets = cfg['evaluation_segments'] * cfg['model']['block_size']
+    if (metric['split'] != 'monitor' or metric['target_count'] != targets
+            or metric['target_unit'] != 'token' or not math.isfinite(metric['loss'])):
+        raise ValueError('invalid full-model monitor result')
+    if cfg['coverage'] < 1:
+        rank = P['evaluation']['partial_model_rank']
+        missing = [i for i, group in enumerate(cfg['block_holders']) if rank not in group]
+        if (metric.get('monitor_rank') != rank or metric.get('device') != cfg['devices'][rank]
+                or metric.get('monitor_missing_blocks') != missing
+                or metric.get('diagnostic_target_count') != targets):
+            raise ValueError('invalid single-rank reconstruction')
+
+
+def check_training_cost(cfg, row, steps):
+    if (row['estimated_training_flops'] != training_flops(cfg, steps)
+            or row['training_targets'] != training_targets(cfg, steps)
+            or row['modeled_training_transfer_bytes'] != training_transfer_bytes(cfg, steps)):
+        raise ValueError('training budget does not match the completed steps and rounds')
+
+
 def checked_report(root, name, spec, data_hash, *, verify_files=False):
     """Bind results to exact source, data, seed, steps, observation grid and counters."""
     path = root / 'runs' / name
@@ -141,10 +167,12 @@ def checked_report(root, name, spec, data_hash, *, verify_files=False):
             or [e['step'] for e in evaluations] != list(range(0, steps+1, limits['evaluation_interval']))):
         raise ValueError(f'{name} invalid stopping point or missing observations')
     for count, e in enumerate(evaluations, 1):
-        if (e['split'] != 'monitor' or e['target_count'] != 524288 or e['target_unit'] != 'token'
-                or not math.isfinite(e['loss']) or e['estimated_training_flops'] != training_flops(cfg, e['step'])):
+        check_monitor(cfg, e)
+        check_training_cost(cfg, e, e['step'])
+        if e['estimated_evaluation_flops'] != evaluation_flops(cfg, e['target_count']):
             raise ValueError(f'{name} invalid observation')
         reconcile(cfg, e['communication'], e['step']//cfg['H'], count)
+    check_training_cost(cfg, report, steps)
     reconcile(cfg, report['communication'], report['round'], len(evaluations))
     checkpoint = path / f'checkpoint-{steps}'
     record = read(checkpoint / 'complete.json')
@@ -172,8 +200,9 @@ def project(root, name, probe, report, screens):
     for key in probe['predicts']:
         row = screens[key]
         estimate = (report['wall_seconds'] + (row['steps'] - report['steps'])*local
-                    + (row['rounds'] - len(rows))*sync + (row['steps']//200 - 1)*evaluation)
+                    + (row['rounds'] - len(rows))*sync
+                    + (row['steps']//P['evaluation']['interval'] - 1)*evaluation)
         estimates[key] = dict(seconds=estimate, fits=estimate <= row['seconds'])
     return dict(projected=estimates, local_seconds_per_step=local, sync_seconds=sync,
-                warm_targets_per_second=65536/(local + sync/probe['H']),
+                warm_targets_per_second=probe['tokens_per_step']/(local + sync/probe['H']),
                 peak_reserved=max(v['cuda_peak_reserved'] for v in report['resources'].values()))

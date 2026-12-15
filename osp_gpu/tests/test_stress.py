@@ -12,11 +12,11 @@ import torch
 
 from osp_gpu.checkpoint import read_record, restore_worker, save_worker, verify_holders
 from osp_gpu.diagnostics import summarize
-from osp_gpu.metrics import training_flops, training_flops_per_step
+from osp_gpu.metrics import evaluation_flops, training_flops, training_flops_per_step, training_transfer_bytes
 from osp_gpu.run import resolve
 from osp_gpu.stress import analysis
 from osp_gpu.stress.data import import_prefix
-from osp_gpu.stress.operations import allocation, checked_report
+from osp_gpu.stress.operations import allocation, checked_report, check_monitor, check_training_cost
 from osp_gpu.stress.plan import P, build, confirmation, digest, freeze, generate, read
 from osp_gpu.stress.study import Study
 from osp_gpu.utils import file_hash, write
@@ -29,22 +29,32 @@ def evidence(spec, start=1600):
     steps = min(start+200, spec['run']['steps']) if q else spec['run']['steps']
     memory = {'worker-0': {'cuda_peak_allocated': 1024}}
     evaluations = []
+    missing = [i for i, ranks in enumerate(cfg['block_holders']) if 0 not in ranks]
+    targets = cfg['evaluation_segments'] * cfg['model']['block_size']
+    reconstruction = (dict(monitor_rank=0, device=cfg['devices'][0], monitor_missing_blocks=missing,
+                           diagnostic_target_count=targets) if missing else {})
     for step in range(0, steps+1, 200):
         monitor = (step//200+1)*cfg['nccl_monitor_operand_bytes_per_evaluation']
+        calls = 2 * (step//200+1) * sum(0 not in ranks for ranks in cfg['holders'].values())
         train = (step//cfg['H'])*cfg['nccl_training_operand_bytes_per_round']
         frames = (step//200+1)*256
         counters = dict(nccl_monitor_operand_bytes=monitor, nccl_training_operand_bytes=train,
+                        nccl_monitor_calls=calls, nccl_monitor_send_bytes=monitor//2, nccl_monitor_receive_bytes=monitor//2,
                         nccl_collective_operand_bytes=train+monitor, nccl_collective_calls=1,
                         nccl_size_histogram={str(train+monitor): 1},
                         socket_application_bytes=frames, by_category={'snapshot_evaluation': frames})
         loss = 2 if step >= start else 4
         evaluations.append(dict(step=step, loss=loss, perplexity=math.exp(loss), split='monitor',
-                                target_unit='token', target_count=524288, elapsed_run_seconds=step+1,
+                                target_unit='token', target_count=targets, elapsed_run_seconds=step+1,
                                 communication=counters, estimated_training_flops=training_flops(cfg, step),
-                                estimated_evaluation_flops=100,
-                                resources=memory))
+                                training_targets=step*65536,
+                                modeled_training_transfer_bytes=training_transfer_bytes(cfg, step),
+                                estimated_evaluation_flops=evaluation_flops(cfg, targets),
+                                resources=memory, **reconstruction))
     return dict(config=cfg, evaluations=evaluations, steps=steps, round=steps//cfg['H'],
                 status='complete', communication_is_lower_bound=False, communication=counters,
+                estimated_training_flops=training_flops(cfg, steps), training_targets=steps*65536,
+                modeled_training_transfer_bytes=training_transfer_bytes(cfg, steps),
                 quality_target_attained=bool(q and start+200 <= steps), resources=memory,
                 wall_seconds=steps+5, binding=digest(dict(config=cfg, spec=spec)))
 
@@ -79,6 +89,16 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(spec['run']['steps'], ([2400, 3200, last][(i-1)//3] if i <= 9 else 2400))
                 self.assertEqual(cfg['H'], (50, 100, 200)[(i-1)%3] if i <= 9 else 1)
                 self.assertEqual(cfg['coverage'], (1., .75, .5)[(i-1)//3] if i <= 9 else (1 if i == 10 else .5))
+                profile = self.plan['screens'][stage + str(i)]
+                monitor = sum(4 * math.prod(cfg['shapes'][k]) for k, ranks in cfg['holders'].items()
+                              if 0 not in ranks)
+                self.assertEqual(profile['modeled_per_monitor'], monitor)
+                self.assertEqual(profile['operands_per_monitor'], monitor * 2)
+                self.assertEqual(profile['training_bytes'], profile['rounds'] * profile['modeled_per_sync'])
+                self.assertEqual(profile['training_operands'], profile['rounds'] * profile['operands_per_sync'])
+                self.assertEqual(profile['tokens_per_step'], 65536)
+                self.assertEqual(profile['evaluation_tokens_per_monitor'], 524288)
+                self.assertEqual(profile['evaluation_flops_per_monitor'], evaluation_flops(ref, 524288))
                 self.assertEqual(cfg['checkpoint_layout'], 'weights')
                 self.assertTrue(cfg.get('compile_local') or (cfg['compile_ddp'] and cfg['fused_ce']))
                 if cfg['coverage'] == .5:
@@ -116,11 +136,68 @@ class Matrix(unittest.TestCase):
             self.assertEqual(screen['to_q'][interval]['to_q']['B9']['step'], expected)
         self.assertEqual(screen['iso']['flops'][-1]['arms']['B1']['step'], 2400)
         self.assertEqual(screen['iso']['tokens'][-1]['arms']['B9']['step'], 2400)
+        self.assertEqual(set(screen['iso']), {'flops', 'tokens', 'training', 'operands_training'})
+        for field in ('total', 'seconds', 'evaluation_flops', 'evaluation_tokens', 'operands_plus_socket'):
+            with self.assertRaises(ValueError):
+                analysis.within(screen['curves']['B9'], field, 9999)
         censored = analysis.curve(reports['B9'], 400)[5]
         self.assertEqual(censored['socket'], 6*256)
         self.assertEqual(censored['monitoring'], 6*self.plan['screens']['B9']['modeled_per_monitor'])
+        self.assertEqual(censored['evaluation_tokens'], 6*524288)
+        self.assertEqual(censored['diagnostic_tokens'], 6*524288)
+        self.assertEqual(censored['training'], screen['curves']['B9'][10]['training'])
         with self.assertRaises(KeyError):
             analysis.calibrate('B', {'B1': reports['B1']})
+
+    def test_training_decisions_ignore_all_observation_costs(self):
+        reports = {k: evidence(self.specs[k]) for k in self.plan['screens'] if k.startswith('B')}
+        initial = analysis.select('B', reports, 2.02)
+        iso = analysis.screening('B', reports, 2.02)
+        first = iso['curves']['B9'][0]
+        self.assertGreater(first['monitoring'], 0)
+        self.assertEqual((first['training'], first['flops'], first['tokens']), (0, 0, 0))
+        for e in reports['B9']['evaluations']:
+            e['communication']['socket_application_bytes'] += 10**12
+            e['communication']['by_category']['snapshot_evaluation'] += 10**12
+            e['estimated_evaluation_flops'] *= 10
+            e['target_count'] *= 10
+            e['elapsed_run_seconds'] *= 1000
+            e['resources']['worker-0']['cuda_peak_allocated'] *= 2
+        changed = analysis.screening('B', reports, 2.02)
+        self.assertEqual(analysis.select('B', reports, 2.02), initial)
+        self.assertEqual(changed['iso'], iso['iso'])
+        self.assertEqual(changed['to_q'], iso['to_q'])
+        self.assertNotEqual(changed['curves']['B9'], iso['curves']['B9'])
+        self.assertEqual(changed['to_q'][200]['to_q']['B9']['ratio_vs_available'],
+                         self.plan['screens']['B9']['modeled_per_sync'] /
+                         self.plan['screens']['B3']['modeled_per_sync'])
+
+    def test_training_and_reconstruction_counter_integrity(self):
+        sample = evidence(self.specs['B11'])
+        point = sample['evaluations'][-1]
+        cfg = sample['config']
+        check_monitor(cfg, point)
+        check_training_cost(cfg, point, point['step'])
+        for key in ('estimated_training_flops', 'training_targets', 'modeled_training_transfer_bytes'):
+            with self.assertRaises(ValueError):
+                check_training_cost(cfg, {**point, key: point[key] + 1}, point['step'])
+        with self.assertRaises(ValueError):
+            check_monitor(cfg, dict(point, monitor_missing_blocks=[]))
+        for key in ('nccl_monitor_send_bytes', 'nccl_monitor_receive_bytes', 'nccl_monitor_calls'):
+            with self.assertRaises(ValueError):
+                analysis.reconcile(cfg, {**point['communication'], key: 0}, point['step'], 13)
+
+    def test_training_ranking_can_reverse_monitor_inclusive_ranking(self):
+        # Two real grid positions where reconstruction cost could flip the choice.
+        reports = {'B'+str(i): evidence(self.specs['B'+str(i)], {6: 2000, 9: 3000}.get(i, 5000))
+                   for i in range(4, 10)}
+        a, b = [analysis.hit(analysis.curve(reports[k]), 2.02) for k in ('B6', 'B9')]
+        self.assertLess(b['training'], a['training'])
+        self.assertGreater(b['training'] + b['monitoring'], a['training'] + a['monitoring'])
+        choice = analysis.select('B', reports, 2.02)
+        self.assertEqual(choice['winner'], 'B9')
+        self.assertEqual(choice['selection_order'], ['training', 'flops', 'tokens', 'slot'])
+        self.assertTrue({'total', 'seconds', 'peak', 'monitoring'}.isdisjoint(choice['candidates']['B9']))
 
     def test_complete_reference_and_quality_gates(self):
         jobs = confirmation(self.specs, self.plan, 'B', 'B9', 2.02)
@@ -128,6 +205,13 @@ class Matrix(unittest.TestCase):
         losses = dict.fromkeys(jobs, 2.)
         def result():
             return analysis.decisions('B', 'B9', 2.02, reports, losses)
+        self.assertEqual(result()['status'], 'pass')
+        self.assertEqual(set(result()['medians']), {'training', 'flops', 'tokens'})
+        for name, report in reports.items():
+            if name.endswith('B9'):
+                report['wall_seconds'] *= 10
+                report['resources']['worker-0']['cuda_peak_allocated'] *= 100
+                report['communication']['socket_application_bytes'] += 10**12
         self.assertEqual(result()['status'], 'pass')
         losses['D-B-202-B9'] = 2.05
         self.assertEqual(result()['status'], 'screen failed')
@@ -197,6 +281,10 @@ class Operations(unittest.TestCase):
                 pass
             write(root / 'clock.json', dict(started=now-60, deadline=now-1))
             with self.assertRaises(TimeoutError), allocation(root, 'a', 'other', 10):
+                pass
+            write(root / 'clock.json', dict(started=now, deadline=now+60,
+                                             consumed_seconds={'a': P['minutes']['a']*60}))
+            with self.assertRaises(TimeoutError), allocation(root, 'a', 'replacement', 10):
                 pass
 
     def test_bounded_import_does_not_touch_source(self):

@@ -133,8 +133,11 @@ class Comparison(unittest.TestCase):
                     self.assertEqual(plan['nccl_monitor_operand_bytes_per_evaluation'], 0)
                     spec = specs[arm]
                     parallel = resolve({**spec, 'execution': {**spec['execution'], 'parallel_monitor': True}})[1]
+                    missing = sum(4 * prod(plan['shapes'][name]) for name, owners in plan['holders'].items()
+                                  if 0 not in owners)
+                    self.assertEqual(parallel['nccl_monitor_payload_bytes_per_evaluation'], missing)
                     self.assertEqual(parallel['nccl_monitor_operand_bytes_per_evaluation'],
-                                     16 * (plan['P'] - plan['P_shared']))
+                                     2 * missing)
                     if replicas == 2:
                         self.assertEqual(volumes, [359708160] * 4)
                         self.assertEqual(plan['P_i'], [89927040] * 4)

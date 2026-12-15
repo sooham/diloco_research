@@ -10,9 +10,11 @@
   "permutation_seed": 61739,
   "train_shards": [0, 1],
   "sequences_per_gpu": 16,
-  "evaluation": {"interval": 200, "segments": 512, "microbatch": 4},
+  "evaluation": {"interval": 200, "segments": 512, "microbatch": 4, "partial_model_rank": 0},
   "calibration": {"step": 1600, "offset": 0.02},
   "analysis": {
+    "communication_basis": "modeled_training_tensor_bytes",
+    "selection_order": ["training", "flops", "tokens", "slot"],
     "flop_fractions": [0.5, 0.75, 1.0],
     "flop_rounding_relative": 0.00001,
     "communication_steps": [1200, 2400],
@@ -20,9 +22,7 @@
     "sensitivity_intervals": [400, 800],
     "max_median_bytes_ratio": 0.8,
     "max_median_flops_ratio": 1.1,
-    "max_median_wall_ratio": 1.1,
     "max_median_tokens_ratio": 1.8,
-    "max_peak_allocated_ratio": 1.0,
     "t90": 1.8856,
     "max_upper_loss": 0.02,
     "max_paired_loss": 0.04

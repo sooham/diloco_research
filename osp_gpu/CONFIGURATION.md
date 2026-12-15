@@ -138,6 +138,7 @@ download. Text may cross document boundaries at the configured separator.
 
 ### Four-worker compute and communication
 
+For the 16-sequence stress study see the [revised plan](RESEARCH_PLAN.md).
 The [comparison generator](comparison.py) uses 512 sequences of 1,024 tokens per
 worker, or 2,097,152 targets per step across four workers. At 50% balanced coverage,
 each worker runs six blocks and each block has two holders. The table sums all
@@ -175,11 +176,13 @@ holder. The plan's `socket_training_payload_bytes_per_round` excludes framing
 and control messages.
 
 Monitoring is separate. The default socket snapshot sends four bytes per
-unique full-model parameter. With `parallel_monitor`, all ranks participate in
-broadcasts for every parameter missing from at least one worker. The plan gives
-`nccl_monitor_operand_bytes_per_evaluation` for this cost. Neither transport
-counter measures physical link traffic. Compare cumulative costs through the
-same full-model quality target when evaluating savings.
+unique full-model parameter. For partial `parallel_monitor` arms, rank 0
+receives the missing FP32 weights from one holder per tensor and scores every
+monitor segment on that worker. The payload per evaluation is
+`4 * (P - P_i[0])` bytes. The aggregate NCCL operand count includes the send
+and receive, twice that payload. Full replicas need no transfer. Monitor
+tokens, FLOPs, operands and payload are diagnostics. Only training costs
+enter stress-study comparisons. Hardware traffic is unmeasured.
 
 ## Worker membership and assignments
 
