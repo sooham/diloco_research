@@ -3,7 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from .stress_report import comparisons, reconcile_counters, tables, targets
+from .stress_report import (comparisons, reconcile_counters, tables, targets,
+                            verify_optimizer, verify_round_rates)
 
 
 def fixture(stage):
@@ -20,6 +21,35 @@ def fixture(stage):
 
 
 class ReportTests(unittest.TestCase):
+    def test_shared_optimizer_settings(self):
+        config = dict(lr=.0004, compute_schedule=None, grad_clip_norm=1.,
+                      lr_schedule=dict(type="constant", warmup_steps=1000),
+                      optimizer=dict(type="adamw", betas=[.9, .95]))
+        verify_optimizer("B1", config, config)
+        for changes in (dict(compute_schedule={"per_step": 1, "budget": 88000}),
+                        dict(lr=.004), dict(grad_clip_norm=.5),
+                        dict(lr_schedule=dict(type="cosine", warmup_steps=1000)),
+                        dict(lr_schedule=dict(type="constant", warmup_steps=999)),
+                        dict(optimizer=dict(type="adamw", betas=[.9, .999]))):
+            invalid = config | changes
+            with self.subTest(changes=changes):
+                with self.assertRaisesRegex(ValueError, "optimizer"):
+                    verify_optimizer("C6", invalid, invalid)
+                with self.assertRaisesRegex(ValueError, "optimizer"):
+                    verify_optimizer("C6", invalid, config)
+
+    def test_every_round_learning_rate(self):
+        rows = [dict(step=step, summary=dict(lr=lr)) for step, lr in
+                [(1, 4e-7), (50, 2e-5), (999, .0003996), (1000, .0004),
+                 (1001, .0004), (2400, .0004), (4400, .0004)]]
+        verify_round_rates("B11", rows)
+        # The first corruption is between monitor observations, the second after warmup.
+        for index in (1, 4):
+            invalid = [r.copy() for r in rows]
+            invalid[index]["summary"] = dict(lr=rows[index]["summary"]["lr"] * .999999)
+            with self.assertRaisesRegex(ValueError, f"step {rows[index]['step']}"):
+                verify_round_rates("C9", invalid)
+
     def test_selection_ignores_nontraining_and_controls(self):
         for stage in "BC":
             curves = fixture(stage)

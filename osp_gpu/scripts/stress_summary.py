@@ -155,8 +155,10 @@ def markdown(base, stage, data):
         "![Loss and budget use for two training communication budgets](plots/isocommunication.png)",
         "### IsoTokens",
         "All arms saw the same paired order without cycling. Four ranks each used 16 sequences of length "
-        "1,024 per local update for 65,536 global training targets. The learning-rate schedule follows "
-        "cumulative training compute, so paired token counts can have different learning rates.",
+        "1,024 per local update for 65,536 global training targets. Every arm used the same learning "
+        "rate at matched token counts. The rate increased linearly from 0.0000004 at update 1 to "
+        "0.0004 at update 1,000 and stayed at 0.0004 thereafter. Only local optimizer updates "
+        "advanced the schedule. AdamW used betas 0.9 and 0.95 and a gradient clipping norm of 1.0.",
         "![Loss at six matched training token counts](plots/isotokens.png)",
         "## Completed trajectories",
         f"All {len(names)} runs continued to their step caps. The [endpoint table](endpoints.csv) covers "
@@ -174,7 +176,8 @@ def markdown(base, stage, data):
         "separately, alongside optimizer summaries for the preceding observation window. "
         "Reconstruction, evaluation, control traffic, checkpointing, timing and memory never rank methods. "
         "The [matrix](protocol/matrix.json) binds costs, source hashes, configs and assignments. "
-        "The [TensorBoard events](tensorboard/) mirror each run.",
+        "The [TensorBoard events](tensorboard/) mirror each run. Verification checks the optimizer "
+        "configuration and the learning rate recorded at the end of every synchronization round.",
         "From the repository root, verify the tables with Python 3.12 or reproduce the figures with "
         "Matplotlib 3.11.2 and NumPy 2.5.5.",
         f"```sh\nDIR=osp_gpu/reports/stress_{stage.lower()}_{scale.lower()}\n"

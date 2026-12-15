@@ -1,6 +1,7 @@
 """Verify and publish the current Stage A checks and all eight short probes."""
 import argparse
 import csv
+import json
 from pathlib import Path
 import shutil
 
@@ -9,6 +10,7 @@ from ..stress.plan import generate, read
 from ..stress.study import Study
 from ..utils import file_hash, write
 from .stage_b_evidence import copy_attempt
+from .stress_report import verify_optimizer, verify_round_rates
 
 
 def export(root, out):
@@ -39,6 +41,12 @@ def export(root, out):
     rows = []
     for name, probe in matrix['probes'].items():
         report = study.report(name, specs[name], verify_files=True)
+        verify_optimizer(name, specs[name]['training'], report['config'])
+        with (study.runs / name / 'rounds.jsonl').open() as records:
+            rows_for_probe = [json.loads(record) for record in records]
+        if [row['step'] for row in rows_for_probe] != list(range(probe['H'], report['steps']+1, probe['H'])):
+            raise ValueError(f'{name} missing round record')
+        verify_round_rates(name, rows_for_probe)
         dest = out / 'runs' / name
         dest.mkdir(parents=True, exist_ok=True)
         copy_attempt(study, name, dest)

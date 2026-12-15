@@ -22,6 +22,8 @@ from ..utils import canonical, file_hash
 
 
 TRAINING_POINT = ("step", "rounds", "loss", "perplexity", "tokens", "flops", "training", "operands_training")
+PEAK_LR = 0.0004
+WARMUP_UPDATES = 1000
 
 
 def read(path):
@@ -31,6 +33,29 @@ def read(path):
 def require(ok, message):
     if not ok:
         raise ValueError(message)
+
+
+def verify_optimizer(slot, training, config):
+    """Check the assigned and independently resolved training settings."""
+    schedule = config["lr_schedule"]
+    optimizer = config["optimizer"]
+    require(all(training[k] == config[k] for k in ("lr", "lr_schedule", "grad_clip_norm", "optimizer"))
+            and training.get("compute_schedule") is None and config["compute_schedule"] is None
+            and config["lr"] == PEAK_LR and schedule["type"] == "constant"
+            and schedule["warmup_steps"] == WARMUP_UPDATES
+            and config["grad_clip_norm"] == 1.0 and optimizer["type"] == "adamw"
+            and optimizer["betas"] == [0.9, 0.95],
+            f"{slot} unexpected optimizer or learning-rate schedule")
+
+
+def verify_round_rates(slot, rounds):
+    """The stored rate is for the last local update of each round, starting at 1."""
+    for row in rounds:
+        step = row["step"]
+        expected = PEAK_LR * min(step, WARMUP_UPDATES) / WARMUP_UPDATES
+        actual = row["summary"].get("lr")
+        require(isinstance(actual, (int, float)) and math.isclose(actual, expected, rel_tol=1e-13),
+                f"{slot} unexpected learning rate at step {step}: {actual} vs {expected}")
 
 
 def reconcile_counters(counters, profile, rounds, observations, tensors_missing, where):
@@ -83,6 +108,7 @@ def verify_run(base, matrix, slot, data_hash):
             and config["block_holders"] == spec["experiment"]["assignment"]["block_holders"]
             and config["model"]["n_layer"] == 12 and not spec["run"]["allow_data_reuse"],
             f"{slot} unexpected training configuration")
+    verify_optimizer(slot, spec["training"], config)
     # Independently price every unique parameter. The synchronous controls
     # additionally reduce one FP64 norm scalar on all four ranks.
     training = 0 if config["local_updates"] else 48
@@ -138,6 +164,7 @@ def read_observations(base, slot, report, profile, interval):
             and report["modeled_training_transfer_bytes"] == profile["modeled_per_sync"] * len(rounds)
             and report["estimated_training_flops"] == profile["flops"],
             f"{slot} round log, evaluation grid or training endpoint mismatch")
+    verify_round_rates(slot, rounds)
     reconcile_counters(report["communication"], profile, len(rounds), len(evaluations), tensors_missing, slot)
     extra_flops = extra_tokens = eval_flops = 0
     for n, (e, row) in enumerate(zip(evaluations, exported), 1):

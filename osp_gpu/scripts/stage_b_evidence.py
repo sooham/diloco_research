@@ -13,6 +13,7 @@ from ..stress.analysis import curve
 from ..stress.plan import generate, read
 from ..stress.study import Study
 from ..utils import file_hash
+from .stress_report import verify_optimizer, verify_round_rates
 
 
 def copy_attempt(study, slot, out):
@@ -64,9 +65,14 @@ def copy_slot(root, slot, destination):
     rounds = tb.Scalars('Run/round')
     if [int(p.value) for p in rounds] != list(range(1, report['round']+1)):
         raise ValueError('TensorBoard rounds incomplete')
+    verify_optimizer(slot, specs[slot]['training'], report['config'])
+    rates = tb.Scalars('Optimizer/learning_rate')
     with (run/'rounds.jsonl').open() as records:
-        if [json.loads(s)['step'] for s in records] != [p.step for p in rounds]:
-            raise ValueError('round log and TensorBoard disagree')
+        for row, point, rate in zip(map(json.loads, records), rounds, rates, strict=True):
+            verify_round_rates(slot, [row])
+            if (row['step'] != point.step or rate.step != row['step']
+                    or not math.isclose(rate.value, row['summary']['lr'], rel_tol=1e-6)):
+                raise ValueError('round log and TensorBoard learning rate disagree')
 
     out = destination / 'runs' / slot
     out.mkdir(exist_ok=True, parents=True)

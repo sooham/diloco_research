@@ -120,10 +120,13 @@ divide the prefix across ranks. No automatic fallback.
 
 AdamW uses peak 0.0004, betas 0.9 and 0.95, epsilon 1e-8, decay 0.1 on
 matrices and zero on vectors, clip norm 1. D and C use outer Nesterov at
-0.7 with momentum 0.9. Training compute per step uses the runtime integer
-estimate. All arms have the same budget of 88,000 times the model's D100
-step cost. Warmup spans 1,000 equivalent steps and cosine decay reaches
-10% of peak at 88,000. Equal-token comparisons include different LR progress.
+0.7 with momentum 0.9. All arms use linear warmup over 1,000 local updates,
+then hold 0.0004. Cosine decay and FLOP normalization are disabled.
+The constant schedule ignores the schema's decay shape and floor fields.
+The first update uses 0.0000004 and update 1,000 reaches the peak.
+Equal-token comparisons share the same LR. At equal training FLOPs the
+cheaper arms can have completed more warmup updates. Check each logged
+round against its final update and calibrate fresh targets for both scales.
 
 ## Gates and primary endpoint
 

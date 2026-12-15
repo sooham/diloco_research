@@ -12,7 +12,8 @@ import torch
 
 from osp_gpu.checkpoint import read_record, restore_worker, save_worker, verify_holders
 from osp_gpu.diagnostics import summarize
-from osp_gpu.metrics import evaluation_flops, training_flops, training_flops_per_step, training_transfer_bytes
+from osp_gpu.metrics import evaluation_flops, training_flops, training_transfer_bytes
+from osp_gpu.optim import schedule
 from osp_gpu.run import resolve
 from osp_gpu.stress import analysis
 from osp_gpu.stress.data import import_prefix
@@ -64,6 +65,19 @@ class Matrix(unittest.TestCase):
     def setUpClass(cls):
         cls.specs, cls.plan = build(Path('/not-used'))
 
+    def test_schedule(self):
+        for name, spec in self.specs.items():
+            with self.subTest(name=name):
+                cfg = resolve(spec)[1]
+                self.assertIsNone(cfg['compute_schedule'])
+                self.assertEqual(cfg['lr_schedule']['type'], 'constant')
+                self.assertEqual(cfg['lr_schedule']['warmup_steps'], 1000)
+                self.assertEqual(cfg['grad_clip_norm'], 1.0)
+                self.assertEqual(cfg['optimizer']['betas'], [.9, .95])
+                for update in (1, 500, 999, 1000, 1001, 2400, 4400, 88000):
+                    actual = schedule(cfg['lr'], update-1, cfg['compute_schedule'], cfg['lr_schedule'])
+                    self.assertAlmostEqual(actual, .0004 * min(update/1000, 1), places=15)
+
     def test_matrix(self):
         self.assertEqual(len(self.plan['screens']), 20)
         self.assertEqual(sum(P['minutes'].values()), 1359)
@@ -81,8 +95,6 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(cfg['batch_size'] * cfg['num_workers'] * cfg['model']['block_size'], 65536)
                 self.assertEqual(cfg['evaluation_segments']*cfg['model']['block_size'], 524288)
                 self.assertEqual(cfg['seed'], 101)
-                self.assertEqual(cfg['compute_schedule'], {'per_step': training_flops_per_step(cfg),
-                                                           'budget': 88000 * training_flops_per_step(ref)})
                 self.assertIsNone(spec['run']['quality_target'])
                 self.assertFalse(spec['run']['allow_data_reuse'])
                 self.assertEqual(spec['run']['evaluation_interval'], 200)

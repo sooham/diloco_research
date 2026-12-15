@@ -26,7 +26,7 @@ Use the pinned English C4 and SentencePiece identities, train shards 00000 and 0
 
 Train with 16 sequences per GPU instead of the older 512-sequence regime. Microbatches are 16 for 150M and 8 for 400M. Use BF16 Flash attention, FP32 parameters, state and synchronization, compiled features and fused cross-entropy. AdamW uses peak 0.0004, betas 0.9 and 0.95, epsilon 1e-8, matrix decay 0.1, vector decay 0 and global clip 1.0 within each optimizer. DiLoCo and combined apply outer Nesterov with rate 0.7 and momentum 0.9. DDP and synchronous SDP average gradients before clipping.
 
-Schedule warmup for 1,000 full-model H100 equivalents, then cosine decay to 10% of peak at 88,000 equivalents. Each method advances by its amortized **training** step estimate against 88,000 times the full-model H100 training step. At equal tokens the LR can differ.
+Use the same local-update schedule in every arm, including the synchronous controls. For update u starting at 1, the learning rate is 0.0004 × min(u/1,000, 1). Linear warmup starts at 0.0000004 and reaches 0.0004 on update 1,000. Hold that rate thereafter. Disable cosine decay and FLOP normalization. At equal tokens all arms now have identical learning rates. At equal FLOPs a cheaper step can move an arm through warmup sooner. Regenerate both calibration targets from the replacement DiLoCo runs and exclude all earlier trajectories from these analyses.
 
 ## Revised training costs
 

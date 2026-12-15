@@ -94,8 +94,6 @@ def build(root):
     for stage, model in P['models'].items():
         base = specifications('screening', 2400, model['seconds'], data, seed=P['screen_seed'],
                               model_scale=model['scale'], workers=4, sync_interval=100)
-        reference = training_flops_per_step(resolve(base['D100'] | {
-            'training': dict(base['D100']['training'], batch_size=P['sequences_per_gpu'])})[1])
 
         def make(arm, coverage, steps, *, probe=False, tiny=False):
             template = arm if arm in ('R', 'O') else arm[0] + '100'
@@ -103,7 +101,8 @@ def build(root):
             files = [f'en/c4-train.{i:05d}-of-01024.json.gz' for i in P['train_shards']]
             spec['dataset']['splits']['train'].update(files=files, max_bytes=None)
             spec['experiment'].update(arm=arm, assignment=subnetwork_assignment(12, 4, coverage / 100))
-            spec['training'].update(batch_size=P['sequences_per_gpu'], microbatch_size=model['microbatch'])
+            spec['training'].update(deepcopy(P['training']), batch_size=P['sequences_per_gpu'],
+                                    microbatch_size=model['microbatch'])
             spec['execution'].update(evaluation_segments=ev['segments'], evaluation_batch_size=ev['microbatch'],
                                      research_metrics=True, checkpoint_layout='shared' if tiny else 'weights')
             if arm == 'R':
@@ -119,10 +118,6 @@ def build(root):
                 spec['model'].update(n_embd=64, n_head=1, head_dim=64, block_size=64)
                 spec['training'].update(batch_size=1, microbatch_size=1)
                 spec['execution'].update(evaluation_segments=16, evaluation_batch_size=2)
-            _, cfg, _ = resolve(spec)
-            cost = training_flops_per_step(cfg)
-            spec['training']['compute_schedule'] = {'budget': 88000 * (cost if tiny else reference),
-                                                     'per_step': cost}
             return resolve(spec)[:2]
 
         if stage == 'B':

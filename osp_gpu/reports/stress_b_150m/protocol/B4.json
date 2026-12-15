@@ -169,16 +169,13 @@
   },
   "training": {
     "batch_size": 16,
-    "compute_schedule": {
-      "budget": 6102217663950672000,
-      "per_step": 54826610723919
-    },
+    "compute_schedule": null,
     "grad_clip_norm": 1.0,
     "lr": 0.0004,
     "lr_schedule": {
-      "decay_steps": 88000,
-      "min_lr_ratio": 0.1,
-      "type": "cosine",
+      "decay_steps": 4400,
+      "min_lr_ratio": 1.0,
+      "type": "constant",
       "warmup_steps": 1000
     },
     "microbatch_size": 16,

@@ -7,7 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from .metrics import training_flops, training_flops_per_step, training_transfer_bytes
+from .metrics import training_flops, training_transfer_bytes
 
 
 def targets_per_step(cfg):
@@ -148,12 +148,6 @@ def export(paths, output, through_step):
             'shuffle_block_segments', 'evaluation_segments', 'precision', 'attention_backend',
             'optimizer', 'lr', 'lr_schedule', 'compute_schedule', 'grad_clip_norm', 'transport')
     for key in keys:
-        if key == 'compute_schedule' and all(c.get('research_metrics') for c in configs):
-            # The screening schedule is normalized to a common amount of training compute.
-            schedules = [c.get(key) for c in configs]
-            if (all(schedules) and len({s['budget'] for s in schedules}) == 1
-                    and all(s['per_step'] == training_flops_per_step(c) for s, c in zip(schedules, configs))):
-                continue
         if any(c.get(key) != configs[0].get(key) for c in configs[1:]):
             raise ValueError(f'incompatible runs: {key}')
     if len({bool(c.get('parallel_monitor') or c.get('ddp_monitor')) for c in configs}) != 1:

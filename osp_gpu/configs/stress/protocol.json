@@ -10,6 +10,13 @@
   "permutation_seed": 61739,
   "train_shards": [0, 1],
   "sequences_per_gpu": 16,
+  "training": {
+    "lr": 0.0004,
+    "grad_clip_norm": 1.0,
+    "optimizer": {"type": "adamw", "betas": [0.9, 0.95], "eps": 1e-8, "weight_decay": 0.1, "vector_weight_decay": 0.0},
+    "compute_schedule": null,
+    "lr_schedule": {"type": "constant", "warmup_steps": 1000, "decay_steps": 4400, "min_lr_ratio": 1.0}
+  },
   "evaluation": {"interval": 200, "segments": 512, "microbatch": 4, "partial_model_rank": 0},
   "calibration": {"step": 1600, "offset": 0.02},
   "analysis": {

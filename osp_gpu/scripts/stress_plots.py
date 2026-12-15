@@ -127,7 +127,7 @@ def tokens(path, stage, arms, points):
     fig.text(.024, .46, "Monitor loss   /   nats per token", rotation=90, va="center", color=FAINT)
     fig.text(.53, .081 if stage == "B" else .102, "Training targets in millions", ha="center", color=FAINT)
     finish(fig, path,
-           "Training steps 400 through 2,400 in increments of 400. Learning rates follow cumulative compute, so they can differ at equal token counts.")
+           "Each arm uses the same linear warmup over 1,000 optimizer updates, followed by a constant learning rate of 0.0004.")
 
 
 def render(base, stage, data):
