@@ -40,6 +40,7 @@ help:
 	  'make diloco-fast, sdp-fast, c50-fast     Two RTX 5090s, or four for 150M/400M C50' \
 	  'make diloco-bench, sdp-bench, c50-bench   One local interval or eight SDP steps' \
 	  'Tuned options        LM_MICROBATCH, LM_EVAL_BATCH, LM_MONITOR, LM_PREVIEW' \
+	  'make tensorboard     Serve study events on localhost (TB_PORT, TB_LOGDIR)' \
 	  'make clean-preview   List logs eligible for archiving' \
 	  'make clean           Archive TensorBoard events and session logs' \
 	  'make clean-tensorboard  Archive only TensorBoard events' \
@@ -120,6 +121,13 @@ clean-all clean-all-preview:
 # Separate from the historical pilots and the full-C4 unpacker. No target
 # implicitly schedules an earlier GPU stage. The study also locks across makes.
 STRESS_ROOT ?= $(CURDIR)/.stress
+
+TB_LOGDIR ?= $(STRESS_ROOT)/tensorboard
+TB_PORT ?= 16006
+.PHONY: tensorboard
+tensorboard:
+	"$(PYTHON)" -m tensorboard.main --logdir "$(TB_LOGDIR)" --host 127.0.0.1 --port "$(TB_PORT)"
+
 stress_commands := plan preview check status prepare a b-calibrate b c-calibrate c select \
                    d-150 d-400 d holdout-select holdout analyze export
 stress_targets := $(addprefix stress-,$(stress_commands))
