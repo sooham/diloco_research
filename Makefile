@@ -25,6 +25,9 @@ help:
 	  'Study stages          stress-a, stress-b, stress-c, stress-select, stress-d, stress-holdout-select' \
 	  '                      stress-holdout, stress-analyze, stress-export, stress-status' \
 	  'Offline results       stress-proof-a, stress-report-b, stress-report-c, stress-verify-b, stress-verify-c' \
+	  'Confirmation reports  stress-report-d, stress-report-d-holdout and matching stress-verify targets' \
+	  'Extension             stress-e-preview, stress-e-plan, stress-e-prepare, stress-e-run E_SLOT=E-150M-01' \
+	  '                      stress-report-e and stress-verify-e E_SCALE=150M or 400M, stress-e-verify' \
 	  'GPU stages require STRESS_EXECUTE=1. See osp_gpu/STRESS.md for gates and budgets.' \
 	  'make venv            Create or repair the Python 3.12 Blackwell environment' \
 	  'make download-c4     Set up the environment and download or resume full English C4' \
@@ -155,3 +158,19 @@ D_REPORT_DIR ?= osp_gpu/reports/stress_d
 stress-report-d stress-verify-d stress-report-d-holdout stress-verify-d-holdout:
 	"$(REPORT_PYTHON)" -m osp_gpu.scripts.confirmation_report --directory "$(D_REPORT_DIR)" \
 	  --stage $(if $(findstring holdout,$@),D-holdout,D) $(if $(findstring verify,$@),--verify)
+
+# Independent 18-hour Stage E allocation. Metadata preview and tests need no GPU.
+E_ROOT ?= $(CURDIR)/.stress-e
+E_REPORT_DIR ?= osp_gpu/reports/stress_e
+E_SCALE ?= 150M
+.PHONY: stress-e-preview stress-e-plan stress-e-prepare stress-e-run stress-e-verify stress-e-test stress-report-e stress-verify-e
+stress-e-preview stress-e-plan stress-e-prepare stress-e-run stress-e-verify:
+	"$(PYTHON)" -m osp_gpu.extended.runner $(patsubst stress-e-%,%,$@) \
+	  --root "$(E_ROOT)" --previous "$(STRESS_ROOT)" --full "$(C4_ROOT)" --destination "$(E_REPORT_DIR)" \
+	  $(if $(E_SLOT),--slot "$(E_SLOT)") $(if $(filter 1,$(STRESS_EXECUTE)),--execute)
+stress-e-test:
+	"$(PYTHON)" -m unittest osp_gpu.extended.test_runner osp_gpu.extended.test_analysis
+	"$(REPORT_PYTHON)" -m unittest osp_gpu.extended.test_plots
+stress-report-e stress-verify-e:
+	"$(REPORT_PYTHON)" -m osp_gpu.extended.report --scale "$(E_SCALE)" --directory "$(E_REPORT_DIR)" \
+	  $(if $(filter stress-verify-e,$@),--verify)

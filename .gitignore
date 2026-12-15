@@ -27,3 +27,6 @@ phase6-artifacts*.tar.gz
 .phase6-direct/
 .stress/
 gpu-bc-results*.tar.gz
+
+# Stage E includes large training checkpoints and prepared binary data.
+.stress-e/
