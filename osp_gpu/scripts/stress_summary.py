@@ -142,6 +142,11 @@ def markdown(base, stage, data):
         sections.append(details.read_text().strip())
     sections.extend([
         quality_table(hits, names, frozen, interval),
+        "The [additional loss check](reference_loss.csv) compares each combined arm with each "
+        "DiLoCo reference at the loss actually observed on its second qualifying evaluation. "
+        "It uses the first single combined observation at least that good and reports the ratios "
+        "of training costs at those two observations. Empty match fields indicate an unavailable "
+        "reference or no match by the cap. This post hoc diagnostic leaves selection unchanged.",
         budget_section(data["budgets"], stage == "B"),
         "### IsoFLOPs",
         f"Full compute is DiLoCo H100 through 2,400 updates ({limits:.6f} PFLOPs). "

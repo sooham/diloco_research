@@ -226,6 +226,28 @@ def targets(curves, q, interval):
                    **{field: point[field] if point else None for field in TRAINING_POINT})
 
 
+def reference_loss(curves, primary):
+    """Post hoc check of overshoot at the frozen target. Never used for selection.
+
+    Anchor at each DiLoCo qualifying observation, then locate the first actual
+    combined observation with equal or better loss. The comparison at this
+    reference-specific loss uses one observation on each side.
+    """
+    for d in primary[:3]:
+        for c in primary[3:9]:
+            match = None
+            if d["attained"]:
+                match = next((p for p in curves[c["slot"]] if p["loss"] <= d["loss"]), None)
+            yield dict(reference=d["slot"], reference_step=d["step"], reference_loss=d["loss"],
+                       reference_training=d["training"], slot=c["slot"],
+                       qualifying_loss_difference=(c["loss"] - d["loss"]
+                                                   if d["attained"] and c["attained"] else None),
+                       first_match_step=match["step"] if match else None,
+                       first_match_loss=match["loss"] if match else None,
+                       **{key + "_ratio": match[key] / d[key] if match else None
+                          for key in ("training", "operands_training", "tokens", "flops")})
+
+
 def comparisons(curves, rules):
     """Latest affordable actual observation, including step zero if necessary."""
     reference = {p["step"]: p for p in curves[list(curves)[1]]}
@@ -279,7 +301,8 @@ def analyze(base, stage):
             "calibration evidence differs from the frozen target")
     hits = [p for period in [interval, *rules.get("sensitivity_intervals", [])]
             for p in targets(curves, q, period)]
-    return dict(endpoints=ends, to_q=hits, budgets=list(comparisons(curves, rules)), diagnostics=diag)
+    return dict(endpoints=ends, to_q=hits, budgets=list(comparisons(curves, rules)), diagnostics=diag,
+                reference_loss=list(reference_loss(curves, hits[:len(slots)])))
 
 
 def tables(base, data, verify):
@@ -302,7 +325,7 @@ def main():
     parser.add_argument("--directory", type=Path, required=True)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--verify", action="store_true", help="reconcile raw evidence and compare CSVs without writing")
-    modes.add_argument("--tables-only", action="store_true", help="refresh only the four CSVs")
+    modes.add_argument("--tables-only", action="store_true", help="refresh only the CSVs")
     args = parser.parse_args()
     base = args.directory.resolve()
     data = analyze(base, args.stage)

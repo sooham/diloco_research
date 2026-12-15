@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from .stress_report import (comparisons, reconcile_counters, tables, targets,
+from .stress_report import (comparisons, reconcile_counters, reference_loss, tables, targets,
                             verify_optimizer, verify_round_rates)
 
 
@@ -75,6 +75,23 @@ class ReportTests(unittest.TestCase):
         self.assertFalse(rows[2]["attained"])
         self.assertIsNone(rows[2]["ratio_vs_available"])
         self.assertIsNone(rows[0]["selected_combined"])
+
+    def test_reference_loss_uses_first_actual_match_and_preserves_misses(self):
+        curves = fixture("B")
+        for point in curves["B9"]:
+            point["loss"] = 3.1 if point["step"] < 1800 else 2.9
+        for point in curves["B6"]:
+            point["loss"] = 3.2
+        primary = list(targets(curves, 4, 200))
+        checks = list(reference_loss(curves, primary))
+        self.assertEqual(len(checks), 18)
+        self.assertEqual(checks[-1]["reference"], "B3")
+        self.assertEqual(checks[-1]["reference_step"], 1000)
+        self.assertEqual(checks[-1]["first_match_step"], 1800)
+        self.assertAlmostEqual(checks[-1]["training_ratio"], 9*15 / (5*20))
+        self.assertAlmostEqual(checks[-1]["qualifying_loss_difference"], .1)
+        self.assertIsNone(checks[-4]["training_ratio"])
+        self.assertIsNone(checks[-4]["first_match_step"])
 
     def test_budget_grid_rounding_and_step_zero(self):
         curves = fixture("B")
