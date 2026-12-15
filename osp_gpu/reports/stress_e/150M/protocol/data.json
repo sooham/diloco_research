@@ -1,0 +1,10 @@
+{
+  "hash": "894cd25117fa67fcff06130b9fcf568384de623254e2161b381200a340d462f0",
+  "segments": {
+    "holdout": 1900,
+    "monitor": 1910,
+    "train": 702823,
+    "tune": 1910
+  },
+  "usable_training_targets": 719650816
+}

@@ -1,0 +1,223 @@
+{
+  "allocation_seconds": 64800,
+  "checkpoint_bytes": 25925289984,
+  "runs": {
+    "E-150M-01": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.1405345467687089,
+      "monitor_seconds": 0.47553608384138596,
+      "recovered_supervision": false,
+      "screen": "B1",
+      "seconds": 1485.051490035893,
+      "sync_seconds": 0.22134340913629436
+    },
+    "E-150M-02": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.140823898442373,
+      "monitor_seconds": 0.4605626348250856,
+      "recovered_supervision": false,
+      "screen": "B2",
+      "seconds": 1465.5330316320676,
+      "sync_seconds": 0.22136668576454016
+    },
+    "E-150M-03": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.1404084076122804,
+      "monitor_seconds": 0.45306060430205736,
+      "recovered_supervision": false,
+      "screen": "B3",
+      "seconds": 1449.835794125756,
+      "sync_seconds": 0.22069642690687694
+    },
+    "E-150M-04": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.1404084076122804,
+      "monitor_seconds": 0.45306060430205736,
+      "recovered_supervision": false,
+      "screen": "B3",
+      "seconds": 1444.318383453084,
+      "sync_seconds": 0.22069642690687694
+    },
+    "E-150M-05": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.11060325114344735,
+      "monitor_seconds": 2.1852876352349995,
+      "recovered_supervision": false,
+      "screen": "B4",
+      "seconds": 1229.2827653139823,
+      "sync_seconds": 0.2056216142982954
+    },
+    "E-150M-06": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.11064981264467802,
+      "monitor_seconds": 2.1742275157303084,
+      "recovered_supervision": false,
+      "screen": "B5",
+      "seconds": 1209.1528909788908,
+      "sync_seconds": 0.20552195909793577
+    },
+    "E-150M-07": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.11069449348010434,
+      "monitor_seconds": 2.1715475129167316,
+      "recovered_supervision": false,
+      "screen": "B6",
+      "seconds": 1199.2909711636573,
+      "sync_seconds": 0.20503694758129618
+    },
+    "E-150M-08": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.11069449348010434,
+      "monitor_seconds": 2.1715475129167316,
+      "recovered_supervision": false,
+      "screen": "B6",
+      "seconds": 1194.165047474125,
+      "sync_seconds": 0.20503694758129618
+    },
+    "E-150M-09": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.08048838985141321,
+      "monitor_seconds": 2.108487259707458,
+      "recovered_supervision": false,
+      "screen": "B7",
+      "seconds": 934.0290310203172,
+      "sync_seconds": 0.2519700670115515
+    },
+    "E-150M-10": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.08035968261089449,
+      "monitor_seconds": 2.097786879045002,
+      "recovered_supervision": false,
+      "screen": "B8",
+      "seconds": 907.7128281883743,
+      "sync_seconds": 0.25197287322385464
+    },
+    "E-150M-11": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.08030044782388723,
+      "monitor_seconds": 2.0974578545428813,
+      "recovered_supervision": false,
+      "screen": "B9",
+      "seconds": 894.2091467173188,
+      "sync_seconds": 0.24920622305944562
+    },
+    "E-150M-12": {
+      "checkpoint_bytes": 604724736,
+      "local_step_seconds": 0.08030044782388723,
+      "monitor_seconds": 2.0974578545428813,
+      "recovered_supervision": false,
+      "screen": "B9",
+      "seconds": 887.9789911408327,
+      "sync_seconds": 0.24920622305944562
+    },
+    "E-400M-01": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.3127575461993469,
+      "monitor_seconds": 0.9629059845659261,
+      "recovered_supervision": false,
+      "screen": "C1",
+      "seconds": 3296.7320101889045,
+      "sync_seconds": 0.5362000196151673
+    },
+    "E-400M-02": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.31282213634315315,
+      "monitor_seconds": 0.9511426636017859,
+      "recovered_supervision": false,
+      "screen": "C2",
+      "seconds": 3243.175444429305,
+      "sync_seconds": 0.5357712259131443
+    },
+    "E-400M-03": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.3126681890864645,
+      "monitor_seconds": 0.9470655697708329,
+      "recovered_supervision": false,
+      "screen": "C3",
+      "seconds": 3214.96247218883,
+      "sync_seconds": 0.5363943189890548
+    },
+    "E-400M-04": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.3126681890864645,
+      "monitor_seconds": 0.9470655697708329,
+      "recovered_supervision": false,
+      "screen": "C3",
+      "seconds": 3201.5526142141034,
+      "sync_seconds": 0.5363943189890548
+    },
+    "E-400M-05": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.24379214625583873,
+      "monitor_seconds": 4.7677079947752645,
+      "recovered_supervision": false,
+      "screen": "C4",
+      "seconds": 2695.5984369923017,
+      "sync_seconds": 0.4894935176818676
+    },
+    "E-400M-06": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.24371271534289624,
+      "monitor_seconds": 4.753573374502594,
+      "recovered_supervision": false,
+      "screen": "C5",
+      "seconds": 2644.824939805754,
+      "sync_seconds": 0.48886615922674537
+    },
+    "E-400M-07": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.24366098358808086,
+      "monitor_seconds": 4.759867331740679,
+      "recovered_supervision": true,
+      "screen": "C6",
+      "seconds": 2620.3874170792583,
+      "sync_seconds": 0.4885985961649567
+    },
+    "E-400M-08": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.24366098358808086,
+      "monitor_seconds": 4.759867331740679,
+      "recovered_supervision": true,
+      "screen": "C6",
+      "seconds": 2608.1724521751344,
+      "sync_seconds": 0.4885985961649567
+    },
+    "E-400M-09": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.1739474524620749,
+      "monitor_seconds": 4.6846612715374,
+      "recovered_supervision": false,
+      "screen": "C7",
+      "seconds": 2018.9965463250696,
+      "sync_seconds": 0.6338528328569841
+    },
+    "E-400M-10": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.17387936814747706,
+      "monitor_seconds": 4.674784137126566,
+      "recovered_supervision": false,
+      "screen": "C8",
+      "seconds": 1955.2290150833041,
+      "sync_seconds": 0.6351006028762217
+    },
+    "E-400M-11": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.17385498451750858,
+      "monitor_seconds": 4.675649923875674,
+      "recovered_supervision": false,
+      "screen": "C9",
+      "seconds": 1923.0745479272305,
+      "sync_seconds": 0.6339378214130799
+    },
+    "E-400M-12": {
+      "checkpoint_bytes": 1555716096,
+      "local_step_seconds": 0.17385498451750858,
+      "monitor_seconds": 4.675649923875674,
+      "recovered_supervision": false,
+      "screen": "C9",
+      "seconds": 1907.2261023919034,
+      "sync_seconds": 0.6339378214130799
+    }
+  },
+  "training_seconds": 45630.492370045395
+}
