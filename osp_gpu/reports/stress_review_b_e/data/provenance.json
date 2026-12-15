@@ -1,5 +1,5 @@
 {
-  "revision": "1f19f1cdb61127d0c3400d5ca8537aac9357c029",
+  "revision": "7c6b2b2d3e8378a7e852e5db320d61c3a13af425",
   "source_sha256": {
     "osp_gpu/reports/stress_b_150m/plots/isoflops.png": "189aa2a7184b7c117fdffe671e6d325f46a75b8fa264e0e177f69cd7d1c8c538",
     "osp_gpu/reports/stress_b_150m/plots/isocommunication.png": "12cd2bccecc01ab193def3c85b858fb522e323164b7eff42fcab77d4bcc09f00",
@@ -30,6 +30,16 @@
     "osp_gpu/reports/stress_d/holdout.csv": "fe75acb2c39d729c0964ccc48f0b6caad40985eca364131a9b9fb5ce41b2a3eb",
     "osp_gpu/reports/stress_d/protocol/manifest.json": "ba495085469ca7327ce1460b3e19560a6bc9b199cf02908f79cb2ff14e5f4f20",
     "osp_gpu/reports/stress_d/protocol/data.json": "7f4d6f5951d209701ccff505e2ae97be7914abfebeb698feaf7992bb0985bbb1",
+    "osp_gpu/reports/stress_e/150M/diagnostics.csv": "07ceedc885e23d6bd29e4a4e26705a6693ea16c9f87353a00a04a96999c00925",
+    "osp_gpu/reports/stress_e/150M/figures.json": "ab2ba48ee3b7257b761c6e1d775f92ca5897b80433da0992bb1efaaaee0c7ec6",
+    "osp_gpu/reports/stress_e/150M/plots/transfer.png": "3f9e7797f98e0382911005a575b4592a056bdb60f21dd8b9719bef461b771177",
+    "osp_gpu/reports/stress_e/150M/plots/costs.png": "a7903947875faeee7de13b359aad341dce3961065f0dd853604007db6b49a4f7",
+    "osp_gpu/reports/stress_e/150M/plots/gaps.png": "ff99ace22df7b81977906f37d02f8738cc07ab9b352519fd162a407d766d5373",
+    "osp_gpu/reports/stress_e/150M/plots/matched.png": "179b7315a4c9231cd53ee5e200d34f1c254ad273b36533b6a831ef9b9c4d6b39",
+    "osp_gpu/reports/stress_e/150M/plots/compute.png": "1cd5ad81bd19105ee53ada30bc26e34d17cdf341d2fd720f2ee90e6709178a8e",
+    "osp_gpu/reports/stress_e/150M/plots/flops.png": "8efc89c218060aaa3309d7816ac1f66e8768cb0ee3866e87adfb0ea2f3e08ad2",
+    "osp_gpu/reports/stress_e/150M/plots/communication.png": "8257a44ee09f4a91378c0245eddbc1209cd262df0fe88f5d39fd2b24db1d6465",
+    "osp_gpu/reports/stress_e/150M/plots/operands.png": "02cade253109c7a7cecc54c5c8b8212ca003565782526648ba2552b4e22179a5",
     "osp_gpu/reports/stress_e/150M/protocol/manifest.json": "0579a8106b48ca405f17002f86869e720be6679f4902784224c11995af5c0186",
     "osp_gpu/reports/stress_e/150M/protocol/data.json": "46cb2e65466e88f7d8d81526ad5d15a209f2fc9358ffef95964bf9d0b44857b2",
     "osp_gpu/reports/stress_study/isovalidation.png": "e2fd537ca86d34a2b4dac051160a6f81464fae05d2e9aa5d0653a618b561a2d5",
@@ -246,6 +256,22 @@
     "osp_gpu/reports/stress_e/150M/runs/E-150M-08/run.json": "d202862346c8790b5b0237f1bb6243a1de7dda507857a0d9592d247a7040e69b",
     "osp_gpu/reports/stress_e/150M/runs/E-150M-08/attempt.json": "19909ed6d81b7e0967d107dd6b9d5a2c5fc3ac9ad6bd2d352dc55d5cb260c8e6",
     "osp_gpu/reports/stress_e/150M/runs/E-150M-08/report.json": "b227c750e028c59d4bb8c3ff019f79ab6c75b7c4aab3adc6ffa1fe98fdb9c91c",
-    "osp_gpu/reports/stress_e/150M/runs/E-150M-08/monitor.csv": "f607ca4edccd9d9e87e52e868b56588c0f9d853cd7a3cc08c26a58a30242e9dc"
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-08/monitor.csv": "f607ca4edccd9d9e87e52e868b56588c0f9d853cd7a3cc08c26a58a30242e9dc",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-09/run.json": "407ab26b22361b93c60f9185d629a5bf1be2488513c830941fa9b350412b27b5",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-09/attempt.json": "4f19ab467ae01b4d22a41737561a19275c4a36ae72ba3143b67df24a0ececa8b",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-09/report.json": "8c98bbc2a2b504925ff23e23423c59b595e6bcea38f48c88acb7740bf179facc",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-09/monitor.csv": "434644f6f8e24935fccdb2c0bce439e55cd2af8efd4d3a94e418bd3eaf2ff4ee",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-10/run.json": "a97e1a367a1b5ed300b5a382be9b412fdd37ef4c4adf6803e29089dd51912442",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-10/attempt.json": "d2668354a26d9393b0099bf7f87ff08682130473ca5eef03611b1ef3f6a9d8c9",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-10/report.json": "6809f953e256bd0c80f1a3ffd8707eed8985f934c10487fe5d57bb13d45aad00",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-10/monitor.csv": "8e9c07b9c54d551b3ab9140f0ddfd323f6307e7895beda00eecd9ffe12a17054",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-11/run.json": "db32414062aea53eebd9a76292e1663357f4ccd53621cb3598a90d46954940ad",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-11/attempt.json": "ddaa851ca44d7cf10dfa7a593988200047459b744021d71e9f605571e1af197c",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-11/report.json": "013907bfc642162fb10bc4b91b5066c205813458f5367f65671d4ee51864553b",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-11/monitor.csv": "f1f0ead408185a80a4abf3b4d1f5d3e57da1bad476dd1a8229c0ade2436b91fe",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-12/run.json": "f9afde0a97195f84b4054efa3ca0842030494fa36a8247fa7aae2c53b0515d40",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-12/attempt.json": "f6c709bfbbab9f8de9af51708b9d2286106c99f5d928b8fe0da9a541914b268b",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-12/report.json": "1322bba7c05a71c77e0fb59938ba8078289784fec29e5dacef21a32db45dd033",
+    "osp_gpu/reports/stress_e/150M/runs/E-150M-12/monitor.csv": "6031357b07e94498c689218a78c01757ccc85665e45f46dedcdf9f3ebc2c4d47"
   }
 }

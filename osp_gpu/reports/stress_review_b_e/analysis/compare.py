@@ -118,7 +118,7 @@ def extended():
         slots=[f'E-{scale}-{i:02d}' for i in range(1,13)]
         done=[k for k in slots if k in curves]
         if scale=='150M':
-            assert done==slots[:8]
+            assert done==slots
             for j,t in enumerate([2000,4000,6000,8000,9200],1):
                 q=targets['E']['targets']['Q'+str(j)]
                 check(q,median(curves[k][t//400]['loss'] for k in slots[:4])+.02)

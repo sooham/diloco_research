@@ -1,0 +1,42 @@
+[
+  [
+    "Full-model loss over modeled training transfer",
+    "transfer.png",
+    "3f9e7797f98e0382911005a575b4592a056bdb60f21dd8b9719bef461b771177"
+  ],
+  [
+    "Training GB and savings at Q1\u2013Q5",
+    "costs.png",
+    "a7903947875faeee7de13b359aad341dce3961065f0dd853604007db6b49a4f7"
+  ],
+  [
+    "Actual qualifying loss gaps",
+    "gaps.png",
+    "ff99ace22df7b81977906f37d02f8738cc07ab9b352519fd162a407d766d5373"
+  ],
+  [
+    "Transfer ratios at matched observed losses",
+    "matched.png",
+    "179b7315a4c9231cd53ee5e200d34f1c254ad273b36533b6a831ef9b9c4d6b39"
+  ],
+  [
+    "Full-model loss over training compute",
+    "compute.png",
+    "1cd5ad81bd19105ee53ada30bc26e34d17cdf341d2fd720f2ee90e6709178a8e"
+  ],
+  [
+    "IsoFLOPs at both sets of budgets",
+    "flops.png",
+    "8efc89c218060aaa3309d7816ac1f66e8768cb0ee3866e87adfb0ea2f3e08ad2"
+  ],
+  [
+    "IsoCommunication by modeled training transfer",
+    "communication.png",
+    "8257a44ee09f4a91378c0245eddbc1209cd262df0fe88f5d39fd2b24db1d6465"
+  ],
+  [
+    "IsoCommunication by training NCCL operands",
+    "operands.png",
+    "02cade253109c7a7cecc54c5c8b8212ca003565782526648ba2552b4e22179a5"
+  ]
+]

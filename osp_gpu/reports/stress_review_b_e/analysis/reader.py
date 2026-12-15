@@ -23,7 +23,7 @@ body=body.replace('<table>','<div class="scroll"><table>').replace('</table>','<
 body=body.replace('<p><img','<p class="chart"><img')
 body=body.replace('<p><em>Figure','<p class="caption"><em>Figure')
 body=body.replace('<h2 id="abstract">',md.toc+'<h2 id="abstract">')
-extra='<section id="gallery"><h2>Original figures</h2><p>These ten images are embedded from the archived study. Each can be opened offline.</p>'
+extra='<section id="gallery"><h2>Original figures</h2><p>These 18 figures are embedded from the archived study. Each can be opened offline.</p>'
 for p in sorted((root/'original').glob('*.png')):
     title=p.stem.replace('-',' · ').replace('isoflops','IsoFLOPs').replace('isocommunication','IsoCommunication').replace('isotokens','IsoTokens').replace('isovalidation','IsoValidationLoss')
     extra+=f'<h3 id="{p.stem}">{html.escape(title)}</h3><img src="{uri(p)}" alt="{html.escape(title)}"><p><a href="#top">Return to contents</a></p>'
@@ -49,6 +49,6 @@ pre{padding:15px 20px;overflow:auto;background:#f0f5f7;font-size:14px}code{font-
 @media print{body{background:white;font-size:10.6pt}main{margin:0;max-width:none;border:none;padding:0}h1{font-size:25pt}h2{font-size:18pt}h3{font-size:14pt}h1,h2,h3,.chart{break-after:avoid}tr,img,.caption,blockquote{break-inside:avoid}
 .scroll{overflow:visible}table{font-size:8pt}td,th{padding:5px}th{background:#dbe7ed;color:#112f42}p{orphans:3;widows:3}#gallery h3{break-before:page}img{max-height:82vh}a{color:#173147;text-decoration:none}}
 """
-reader='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DiLoCo and overlapping subnetworks · English C4 · B–E</title><style>'''+style+'''</style></head><body><main id="top"><div class="brand">DISTRIBUTED LANGUAGE MODEL TRAINING &nbsp; / &nbsp; RESEARCH REPORT</div>'''+body+extra+'</main></body></html>'
+reader='''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DiLoCo and overlapping subnetworks · English C4 · A–E</title><style>'''+style+'''</style></head><body><main id="top"><div class="brand">DISTRIBUTED LANGUAGE MODEL TRAINING &nbsp; / &nbsp; RESEARCH REPORT</div>'''+body+extra+'</main></body></html>'
 (root/'REPORT.html').write_text(reader)
 print('Tables',reader.count('<table>'),'images',reader.count('<img '),'bytes',len(reader))

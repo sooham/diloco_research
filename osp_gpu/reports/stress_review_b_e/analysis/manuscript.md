@@ -1,9 +1,9 @@
 # Can overlapping subnetworks reduce DiLoCo communication at comparable language-model quality?
 
 **An experimental study of two 12-block Transformers on English C4**  
-Research report for principal-investigator review · 15 December 2026 · Stages B–D complete · Stage E interim
+Research report for principal-investigator review · 15 December 2026 · Stages A–D complete · Stage E complete at 150M
 
-> **Evidence through E‑150M‑08.** This edition covers all 44 screening and confirmation runs, their 24 once-only holdout evaluations and the first eight completed extension runs. The evidence cutoff is the last complete 150M coverage group at 09:19 Mexico City time on 15 December. The four 50% runs at 150M and all twelve 400M runs in E are outside this snapshot. Pending outcomes carry no loss, cost-to-target or failure label. [Frozen report sources](@TREE@/osp_gpu/reports) · [Full B–E design](@BLOB@/osp_gpu/RESEARCH_PLAN.md) · [Numerical evidence](data/runs.csv)
+> **Evidence through 15 December 2026 at 10:22 Mexico City time.** The report covers 44 screening and confirmation runs, their 24 holdout evaluations and all 12 longer runs at 150M. The 400M extension has no completed results in this snapshot. [Frozen report sources](@TREE@/osp_gpu/reports) · [Full B–E design](@BLOB@/osp_gpu/RESEARCH_PLAN.md) · [Numerical evidence](data/runs.csv)
 
 ## Abstract
 
@@ -11,9 +11,46 @@ We trained two causal Transformers with 151.2 million and 388.9 million paramete
 
 Both single-seed screens selected 50% coverage with synchronization every 200 local updates. Across three new paired seeds, this configuration reduced median modeled training transfer to a common validation threshold by **28.9% at 150M and 27.9% at 400M**. At the selected checkpoints, full DiLoCo achieved lower held-out loss in all 18 paired comparisons. Against the cheapest reference, the mean deficits were **0.0968 and 0.0448 nats per token**. Both exceeded the study's allowance. Much of the gap was already present on the validation monitor at stopping.
 
-The 75% configurations yielded the lowest losses at the four fixed transfer budgets in B and C, with extra data exposure and one supervision caveat. In the longer 150M experiment, DiLoCo synchronizing every 400 updates was the cheapest reference at each of five targets. All four 75% configurations missed the primary late target by 10,000 updates. **The tested 50% strategy failed independent confirmation at both sizes.** The extension provides evidence that the value of overlap changes with the quality level and the reference interval. Generalization to other masks, data, schedules or network topologies remains open.
+At the four fixed communication budgets in the two screens, 75% coverage gave the lowest loss, with extra training data and one run-supervision caveat. In the longer 150M study, full DiLoCo synchronizing every 400 updates was the cheapest reference at all five quality targets. All four full-model configurations reached the primary late target. None of the eight combined configurations reached it by 10,000 updates. **The 50% strategy failed independent confirmation at both sizes.** The longer study shows how the target loss and the choice of reference interval affect the apparent benefit.
 
-**Reading guide.** Sections 1–3 describe the models, data and comparison rules. Sections 4–6 present the screens and cross-scale checks. Section 7 covers the independent test. Section 8 covers the longer runs. Sections 9–10 give the decision and limitations. The appendices contain the checkpoint ledger, original figures and reproduction instructions.
+## Introduction and guide to Stages A–E
+
+Four GPUs train a language model to predict the next token of English C4 web text. Both model sizes use 12 Transformer blocks in sequence. In **DiLoCo**, each GPU trains a full copy for several local updates before the workers exchange changes to the weights. In **subnetwork data parallelism (SDP)**, different workers train overlapping subsets of the blocks. Combining the two lets workers exchange smaller updates less frequently. If the assembled model learns more slowly, extra rounds of communication can erase the savings.
+
+The study asks how many bytes it takes to reach a given **full-model validation loss**. Lower loss means better predictions. We call a fixed loss threshold **Q** and require two consecutive scheduled scores at or below it. Reaching Q establishes a common stopping rule. The independent holdout test then asks whether prediction quality at those checkpoints is close enough. Each reported communication saving uses a model of tensor transfer. Section 3 explains what this measure counts.
+
+### What each stage contributes
+
+A **seed** controls random choices such as initialization and the order of training examples. Using the same seed across methods allows a paired comparison. Using new seeds in Stage D tests whether the selected configuration works again.
+
+| Stage | Experiment | How its results are used |
+|---|---|---|
+| **A · Verify** | Four small correctness tests and eight short probes on four GPUs, seed 17 | Check synchronization, restart, full-model reconstruction, memory and accounting. Probe scores stay out of calibration. |
+| **B · Screen 150M** | 11 runs, seed 101, two training shards of C4 | Use three full-model runs to set the 150M target. Compare six combined configurations and two synchronous controls. Select one combined configuration for confirmation. |
+| **C · Screen 400M** | 9 runs, seed 101, the same two shards | Repeat the nine infrequently synchronized configurations at 400M. Set a separate loss target and select a candidate for this size. |
+| **D · Confirm** | 24 fresh runs on the same two shards, using seeds 202, 303 and 404 | For each size and seed, compare the selected candidate with three full references. Score the 24 chosen checkpoints once each on held-out C4. |
+| **E · Extend** | 12 runs per size planned, seed 101, four training shards and 10,000 updates per run | Add a longer interval and five targets, Q1 through Q5. Q4 is primary. The 150M results are complete. This separate experiment leaves the Stage D selections unchanged. |
+
+### How to read a run ID
+
+**Coverage** is the fraction of the 12 blocks trained by each GPU. The size labels **150M** and **400M** refer to approximate full-model parameter counts. The letter in a screening ID names the stage. The number identifies a configuration within that stage. The column gives **H**, the number of local updates between synchronizations. Each cell below names a run or, for Stage E, a configuration planned for each model size.
+
+| Stage | Coverage and method | H50 | H100 | H200 | H400 |
+|---|---|---|---|---|---|
+| B / C | 100% · full DiLoCo, 12 blocks | B1 / C1 | B2 / C2 | B3 / C3 | — |
+| B / C | 75% · combined, 9 blocks | B4 / C4 | B5 / C5 | B6 / C6 | — |
+| B / C | 50% · combined, 6 blocks | B7 / C7 | B8 / C8 | B9 / **C9** | — |
+| E | 100% · full DiLoCo, 12 blocks | E1 | E2 | E3 | E4 |
+| E | 75% · combined, 9 blocks | E5 | E6 | E7 | E8 |
+| E | 50% · combined, 6 blocks | E9 | E10 | E11 | E12 |
+
+For example, **C9** is the 400M combined run in which each GPU trains six blocks and synchronizes every 200 updates. To isolate the effect of coverage at that interval, compare it with **C6** (nine blocks) and **C3** (all 12). **B9** is its 150M counterpart. The two additional 150M controls synchronize every update. **B10** uses full-model distributed data parallelism (DDP) and **B11** uses 50% SDP.
+
+In the run table, **C4** means the fourth Stage C configuration. **English C4** always means the text dataset.
+
+The ledger entry `D-C-202-C9` means a new Stage D run using the Stage C model size, seed 202 and the C9 configuration. In the extension, `E-150M-11` is shortened to **E11** when the size is clear. Adding H400 changes the numbering, so E11 has the same coverage and interval as B9 and C9. Every extension run starts from step zero.
+
+Sections 1–3 explain the model, data and comparisons. Sections 4–6 compare the screens. Sections 7 and 8 report confirmation and the longer experiment. Sections 9–10 discuss limitations and conclusions. The appendices contain the checkpoint ledger, original plots and reproduction instructions.
 
 ## 1. Models and dataset
 
@@ -22,6 +59,12 @@ The 75% configurations yielded the lowest losses at the four fixed transfer budg
 The task is next-token prediction. A segment contains 1,025 consecutive token IDs. The model sees the first 1,024 positions and predicts the last 1,024, shifted by one. A causal attention mask prevents a position from reading future tokens. For each target, the model assigns a probability to the correct next token. We average the negative natural logarithm of this probability across scored targets. The result is **loss in nats per target token**, where lower is better. Perplexity is the exponential of this loss. A difference of +0.02 nats corresponds to about 2.02% higher perplexity at the same tokenizer.
 
 Both models are decoder-only Transformers. An embedding maps each token ID to a vector. Each of 12 residual blocks applies pre-normalized multi-head self-attention, then a pre-normalized gated feed-forward network. A final RMS normalization precedes the vocabulary projection. The projection shares weights with the input embedding. Rotary position embeddings (RoPE, base 10,000) encode order in the attention queries and keys. There is no learned position table. The projections have no bias and the attention dropout probability is zero.
+
+![One pre-normalized decoder block. Attention uses rotary queries and keys and a causal mask. A gated feed-forward layer follows. Each sublayer adds its input back to its output.](figures/01-transformer.png)
+
+*Figure 1a. One of the 12 decoder blocks. Each row starts with root mean square normalization (RMSNorm). A residual path carries the input around that row and adds it back at the plus sign. Every worker that owns the block runs both rows. A worker that skips the block passes x through unchanged. Full-model evaluation runs all 12 blocks.*
+
+In the first row, each token's **query** (Q) is compared with the **keys** (K) of the positions it may read. The resulting attention weights mix the **values** (V) across those positions. Here Q is an attention vector. In the experiment tables Q denotes a loss threshold. The second row operates separately on each position. Its SiLU activation transforms the gate, which scales each channel of the value branch before projection back to the model width. The two additions preserve the shape of the input, so a worker can omit an entire block without changing the input shape expected by the next block.
 
 | Property | 150M | 400M |
 |---|---:|---:|
@@ -104,7 +147,7 @@ Coverage is the fraction of the **blocks** held by each worker. A missing block 
 
 ![Actual worker-to-block assignment at full, 75% and 50% coverage](figures/01-masks.png)
 
-*Figure 1. New rendering of the recorded assignment matrices. For example, worker 0 at 50% executes blocks 1, 2, 3, 7, 10 and 11 in that order. The other workers supply the six missing blocks during full-model reconstruction. The assignments balance ownership counts, but different holders can send different inputs into the same block.*
+*Figure 1b. Block assignments across the four workers. For example, worker 0 at 50% executes blocks 1, 2, 3, 7, 10 and 11 in that order. The other workers supply the six missing blocks during full-model reconstruction. The assignments balance ownership counts, but different holders can send different inputs into the same block.*
 
 | Coverage | Blocks per worker | Workers per block | Shared blocks per worker pair | Missing on worker 0 |
 |---|---:|---:|---:|---:|
@@ -344,17 +387,19 @@ The gap grows between qualifying observations because DiLoCo improves more over 
 
 **Planned grid.** At each size the first four arms are full DiLoCo H50, H100, H200 and H400. E5–E8 repeat these intervals at 75% and E9–E12 at 50%. Each trajectory continues for 10,000 updates with 200, 100, 50 or 25 synchronizations respectively. Observations at zero and every 400 updates give 26 per complete run. The 24-arm design calls for 624 monitor observations and 2,250 synchronizations.
 
-**Available evidence.** This cut contains the complete 150M full-model and 75% sweeps, eight runs, 750 synchronizations and 208 monitor observations. The 150M 50% sweep and all 400M extension results are pending in this edition. Consequently every observed E comparison here concerns **150M full versus 75%**. A missing run is different from a completed run that never qualified. The [published E matrix](@TREE@/osp_gpu/reports/stress_e) and [analysis rules](@BLOB@/osp_gpu/extended/protocol.json) specify both sizes.
+**Completed at 150M.** The [150M extension report](@BLOB@/osp_gpu/reports/stress_e/150M/README.md) covers all 12 configurations, 1,125 synchronizations and 312 monitor observations. All runs reached the step cap. The sessions totaled 3.97 hours. Peak allocated GPU memory was 11.67 GiB at full coverage, 9.23 GiB at 75% and 6.78 GiB at 50%. The [published matrix](@TREE@/osp_gpu/reports/stress_e) and [analysis rules](@BLOB@/osp_gpu/extended/protocol.json) specify both sizes. All observed results in this section are for 150M. We report only the planned budgets for the 400M extension.
 
 ### 8.2 IsoValidationLoss with five targets
 
 At each calibration update, average the two middle losses of the four full references and add 0.02. Freeze these five thresholds for each scale before its combined runs. Qualification still requires two successive observations, now 400 updates apart. The primary test uses **Q4** at 8,000 updates, leaving 2,000 updates of headroom. Q5 tests a later point with less headroom. The 400M thresholds depend on its own references and were unavailable at this cut.
 
-| Target | Calibration update | 150M threshold | Full H400 step | Full H400 GB | Best 75% step | Best 75% GB | 75% saving |
+| Target | Calibration update | 150M threshold | Full H400 step | Full H400 GB | Best combined step | Combined GB | Saving |
 |---|---:|---:|---:|---:|---:|---:|---:|
 @@E_TARGETS@@
 
-All four full references qualified at every target. H400 minimized full training transfer throughout. E8, the 75% H400 arm, was the cheapest observed 75% option for Q1–Q3. It saved 16.6% at Q1 and Q2 and only 2.7% at Q3. At Q3 it needed 9,600 updates compared with H400's 7,200. **There is no 75% cost ratio at Q4 or Q5.** None of the four runs reached either threshold by the cap.
+All four full references qualified at every target. H400 minimized full training transfer throughout. **Coverage separates the results sharply.** All four 75% configurations reached Q1–Q3. All four 50% configurations reached Q1 alone. E8, the 75% H400 run, was the cheapest combined option through Q3. It saved 16.6% at Q1 and Q2, then 2.7% at Q3, where it needed 9,600 updates against E4's 7,200. It submitted 6.3% more operand bytes at Q3. No combined configuration met the 20% saving requirement at any of the five targets.
+
+**No combined run scored at or below Q4 even once.** The two-observation requirement therefore cannot explain the late misses. Cost to Q4 and Q5 remains unknown beyond the cap, so neither target has a combined savings ratio.
 
 | 150M arm | Coverage | H | Q1 step | Q2 step | Q3 step | Q4 step | Q5 step | Final loss | Final GB |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -368,11 +413,11 @@ A dash denotes a completed miss here. The closest 75% result, E7's 3.634665, was
 |---|---:|---:|---:|---:|---:|---:|---:|
 @@E_Q4@@
 
-**Effect of allowing a longer interval.** At Q3, E8's 63.56 GB would save 45.3% against the 116.11 GB of full H200. Adding H400 reduces the saving to 2.7%. At the actual loss reached by full H400 at step 5,600, E8 first matched it at step 6,000, saving 21.8% on that single-observation diagnostic. E8 never matched H400's step-7,600 loss by its cap. The [400 observed reference-to-candidate matches](data/E-anchors.csv) retain unmatched anchors explicitly.
+**Effect of allowing a longer interval.** At Q3, E8's 63.56 GB would save 45.3% against the 116.11 GB of full H200. Adding H400 reduces the saving to 2.7%. At the actual loss reached by full H400 at step 5,600, E8 first matched it at step 6,000, saving 21.8% on that single-observation diagnostic. E8 never matched H400's step-7,600 loss by its cap. The [800 comparisons against actual reference losses](data/E-anchors.csv) include all 25 post-initialization observations from each of four full references paired with each of eight combined trajectories. Unmatched losses remain in the table.
 
-![Late monitor trajectories and full versus 75 percent loss at six transfer limits for 150M](figures/06-extension.png)
+![At 150M, all H400 loss curves spike at step 4,400. Full DiLoCo leads at five of the six modeled transfer budgets.](figures/06-extension.png)
 
-*Figure 6. Interim E results. The left panel shows four intervals per family. The darker curves highlight full H400 and 75% H200. The right panel allows capped runs. At the smallest limit the 75% family wins, then full DiLoCo leads at the other five.*
+*Figure 6. The left panel follows the three H400 runs from step 2,400 and shades the interval from 4,000 to 4,800. The right panel compares the lowest available loss for each coverage across all four intervals. An open square means the winning run has reached its step cap. Crossing the dashed Q4 line once is insufficient for qualification.*
 
 ### 8.3 IsoFLOPs in E
 
@@ -382,13 +427,13 @@ Calculate the minimum 10,000-step training cost across the **planned** matrix at
 |---|---:|---:|---:|---:|
 @@E_FPLAN@@
 
-The two series below compare the completed 150M families. For the all-coverage grid the 50% family has yet to contribute results. Values in the two loss columns give the winning arm, update and monitor loss.
+Each entry gives the run, the last affordable update and its monitor loss. The gap is the best 75% loss minus the best full loss, so a positive value favors full DiLoCo. A dash marks the grid that excludes 50% by design.
 
-| Grid | PFLOPs | Best full | Best 75% | Loss gap |
-|---|---:|---|---|---:|
+| Grid | PFLOPs | Best full | Best 75% | Best 50% | 75% gap |
+|---|---:|---|---|---|---:|
 @@E_FLOSS@@
 
-The 75% family wins at the smallest point on each grid and loses at the other three. At 100.774 PFLOPs, full H50 reaches step 1,200, while 75% H50 reaches step 1,600. Those steps use 82.6% and 87.0% of the allowed compute, respectively. The first budget is sensitive to evaluation spacing and unused compute. At 548.265 PFLOPs, the best 75% result trails by 0.0445. No claim about the pending 50% family follows.
+The 75% family wins at the smallest point on each grid and loses at the other three. At 100.774 PFLOPs, full H50 reaches step 1,200, while 75% H50 reaches step 1,600. Those steps use 82.6% and 87.0% of the allowed compute, respectively. The first budget is sensitive to evaluation spacing and unused compute. At the common 403.097 PFLOP limit, the best 75% result trails by 0.0389. The difference grows to 0.0445 at 548.265 PFLOPs on the longer grid. The 50% family has the lowest computation per update and never leads at the four common limits.
 
 ### 8.4 IsoCommunication in E
 
@@ -398,15 +443,53 @@ The limits use 8, 16, 24, 48, 72 and 96 full-model synchronizations. Repeat the 
 |---:|---:|---:|---:|---:|
 @@E_CPLAN@@
 
-**150M available and restricted comparisons.** The available view allows capped runs. The restricted view includes only trajectories whose final cost reaches or exceeds the budget. In both views each arm still contributes the latest actual observation within the limit. The restricted view can exclude a cheap method that finishes below budget. A dagger marks an available winner already at its 10,000-step cap.
+**Available trajectories.** Each run contributes its latest actual observation within the limit. For each coverage, the table shows the run with the lowest such loss. A dagger in either table marks a run already at its 10,000-update cap. The left half uses modeled transfer. The right half applies the same number of full-model synchronizations as a budget for submitted operands.
 
-| Modeled GB | Full available | 75% available | Full restricted | 75% restricted | Operand GB | Full / 75% operand losses |
-|---:|---|---|---|---|---:|---|
+| Modeled GB | Full | 75% | 50% | Operand GB | Full | 75% | 50% |
+|---:|---|---|---|---:|---|---|---|
 @@E_CLOSS@@
 
-At 29.03 GB, E8 reached 3.9187 and E4 reached 3.9452. At 58.05 GB, E4 narrowly led by 0.0034. At 87.08 GB, E8 had already spent its entire 66.21 GB trajectory, while E4 could reach step 9,600 and loss 3.5910. Restricting to 75% arms capable of spending that limit leaves E7 at 3.7362. The operand comparison also favors 75% only at the smallest tested budget. [All observed E budgets](data/E-observed-budgets.csv) · [Exact planned limits](data/E-planned-budgets.csv)
+**Restricted trajectories.** Here a run must have enough recorded training to spend the entire budget, even if its latest affordable evaluation leaves some of it unused. A dash means no run at that coverage could spend the amount. This restriction can exclude a low-cost method whose training ended below the limit.
 
-**The remaining challenge.** The design pairs 50% H200 with full H400 because their planned 10,000-update transfer costs are relatively close. They are 83.41 versus 90.71 GB at 150M and 194.89 versus 233.36 GB at 400M. These are structural estimates. The missing paired results prevent a conclusion about whether the shorter subnetwork can reach late quality at these budgets. No independent holdout result for 75% or H400 is available from E.
+| Modeled GB | Full | 75% | 50% | Operand GB | Full | 75% | 50% |
+|---:|---|---|---|---:|---|---|---|
+@@E_RESTRICTED@@
+
+At 29.03 GB, E8 reached 3.9187 and E4 reached 3.9452. At 58.05 GB, E4 narrowly led by 0.0034. At 87.08 GB, E8 had spent its entire 66.21 GB trajectory, while E4 could reach step 9,600 and loss 3.5910. Restricting to 75% runs capable of spending that limit leaves E7 at 3.7362. Across both accounting conventions and either eligibility rule, 75% coverage leads at the smallest budget and full DiLoCo leads at the other five. [All observed E budgets](data/E-observed-budgets.csv) · [Exact planned limits](data/E-planned-budgets.csv)
+
+### 8.5 IsoTokens in E
+
+At every one of the 25 scheduled observations after initialization, the lowest loss across all 12 runs came from a full model. The table samples every fifth observation. We compare the best interval at each coverage for the same number of training targets. The gaps subtract the best full-model loss. This is a descriptive comparison of the recorded curves.
+
+| Update | Targets, M | Full | 75% | 50% | 75% gap | 50% gap |
+|---:|---:|---|---|---|---:|---:|
+@@E_EXPOSURE@@
+
+By the last observation, the best 75% and 50% runs trailed the best full model by 0.0849 and 0.3371 nats per token respectively. The extra updates available to smaller subnetworks at fixed compute help explain why the earliest IsoFLOPs comparison looks more favorable to them. At equal data exposure, the lead disappears.
+
+### 8.6 Can full DiLoCo get the same benefit by doubling H?
+
+The 150M screen selected 50% coverage with H200. Stage E tests that combination again as **E11** and lets a full model synchronize half as often in **E4**. At 10,000 steps, E11 uses 8.0% less modeled transfer than E4. This makes E4 a useful challenge to the original selection. The following table uses actual observations. The rows bounded by E11's compute and transfer are additional comparisons at its endpoint budgets.
+
+| 150M observation | Update | Loss | Modeled GB | Operand GB | PFLOPs | Targets, M |
+|---|---:|---:|---:|---:|---:|---:|
+@@E_DIRECT@@
+
+At the same token count, E11 used **41.9% fewer training FLOPs** and 8.0% less modeled transfer. It submitted 19.0% more operand bytes and finished 0.3529 nats/token worse. Even at step 5,600, E4 had lower loss than E11 at step 10,000 while using less compute, less modeled transfer and fewer training tokens. E11 retained the lower peak GPU memory requirement.
+
+The difference between a near match and a strict budget matters. E4's second qualifying observation costs **41.22 MB more** than E11's entire 83.411 GB budget. At that exact limit, E4's last affordable score is 3.611974 at step 8,800. That is its first observation below Q4, so neither method has qualified within the strict limit. The [full comparison](original/E-transfer.png) shows why a small difference in bytes at the cap says little about the loss reached.
+
+### 8.7 How sensitive is the early advantage to one more evaluation?
+
+Between updates 4,000 and 4,400 the full-model loss rose from 3.872 to 4.867 for E4, from 3.919 to 4.861 for E8 and from 4.190 to 5.153 for E12. E12 peaked at 5.419 at step 4,800. All three H400 configurations recovered below their own step-4,000 losses by 5,600. All nine shorter-interval runs improved between 4,000 and 4,400. The [round diagnostics](data/E-diagnostics.csv) show falling average training loss through the jump. E4 already holds all 12 blocks on each GPU. Its spike rules out subnetwork reconstruction as the sole explanation for the shared event. This single seed cannot identify its cause.
+
+**Exploratory sensitivity check.** The first row below repeats the smallest scheduled budget for modeled transfer. The second raises the limit just enough to admit E8's next observation at step 4,400. Each cell gives the lowest loss across intervals after taking the latest eligible observation per run. This check was chosen after seeing the spike and carries no independent confirmatory weight.
+
+| Modeled GB | Best full | Best 75% | Best 50% |
+|---:|---|---|---|
+@@E_SENSITIVITY@@
+
+A **0.36%** increase in the limit reverses the ranking. E8's newly eligible loss is 4.8614. E12 now leads the combined runs at 4.0327, behind E4 at 3.9452. A larger budget can produce a worse score under a rule that always uses the latest observation. Choosing the best earlier checkpoint would answer a different question. We retain the scheduled results and every observed spike.
 
 ## 9. Limitations and experiments that would resolve them
 
@@ -419,13 +502,13 @@ At 29.03 GB, E8 reached 3.9187 and E4 reached 3.9452. At 58.05 GB, E4 narrowly l
 | One host, modeled transfer and aggregate operands | Topology, collective algorithm, contention and inter-machine latency remain unmeasured | Reconcile application counters with link-level measurements on the intended network before claiming physical savings. |
 | Short bounded English C4 selection and repeated validation prefixes | The study cannot establish language, domain or corpus generality | Reserve genuinely new validation and holdout slices before a larger follow-up. Keep their hashes and prohibit selection on held-out data. |
 
-The most useful follow-up is to finish the planned E matrix and check how the family ranking changes with loss. If a candidate remains competitive against full H400 at a prospectively chosen loss, test it under a new paired confirmation protocol. The already scored D holdout cannot supply an independent test for a candidate chosen using these findings.
+The most useful follow-up is to complete the 400M extension and check whether the 150M ranking and H400 spike recur. Additional seeds with the same data order paired across intervals would help distinguish a repeatable interval effect from a one-seed event. If a candidate remains competitive against full H400 at a prospectively chosen loss, test it under a new paired confirmation protocol. The already scored D holdout cannot supply an independent test for a candidate chosen using these findings.
 
 ## 10. Conclusion
 
 The fixed 50% H200 strategy reduced modeled training transfer to an early validation threshold at both model sizes. Its endpoints consistently had worse held-out loss. **It fails the study's practical case for comparable-quality savings.** Requiring closer observed quality, changing the accounting convention and extending the reference interval all reduce the apparent advantage.
 
-The 75% masks remain informative because they produced better full-model loss under the four original fixed transfer limits, subject to the C6 exception. Their early advantage did not persist to the primary late loss target in the completed 150M Stage E sweep. The strongest defensible conclusion is specific to these masks, endpoints and training budgets. The broader hypothesis remains open, especially for the pending 400M extension and for independently tested alternative designs.
+The 75% masks gave the lowest loss at each of the four original transfer limits, subject to the C6 supervision caveat. In the longer 150M study, all four 75% runs reached Q3. The four 50% runs reached only Q1. All four full references reached the primary late target. Full H400 was the cheapest reference at each of the five targets. The early Stage E win at a fixed transfer budget proved sensitive to the timing of a loss spike. The strongest defensible conclusion is specific to these masks, endpoints and training budgets. The broader hypothesis remains open, especially for the pending 400M extension and for independently tested alternative designs.
 
 ## Appendix A. Evidence inventory and endpoint accounting
 
@@ -435,7 +518,7 @@ The inventory counts only the included trajectories. The same examples recur acr
 |---|---:|---:|---:|---:|---:|---:|---:|
 @@TOTALS@@
 
-Training steps are counted once across the four workers. Training FLOPs and communication sum their work. The 52 trajectories contribute 854 scheduled monitor observations in total. The following totals use the final cumulative counters of each included run. Repeatedly summing cumulative monitor rows would overcount.
+Training steps are counted once across the four workers. Training FLOPs and communication sum their work. The 56 trajectories contribute 958 scheduled monitor observations in total. The following totals use the final cumulative counters of each included run. Repeatedly summing cumulative monitor rows would overcount.
 
 | Stage | Full monitor PFLOPs | Extra subnetwork PFLOPs | Reconstruction GB | Recorded socket MB through last observation |
 |---|---:|---:|---:|---:|
@@ -461,18 +544,18 @@ A row below uses the final step cap, even when qualification happened earlier. T
 
 ## Appendix B. Figure index, data and reproducibility
 
-**Embedded figures 1–6** were generated for this report from the recorded matrices and curves. The ten existing study plots are linked below and included unchanged in the offline bundle. Each online link points to a specific archived revision.
+**Figures 1a and 1b** illustrate the implemented Transformer block and the recorded worker assignments. **Figures 2–6** use the observed training and evaluation records. The 18 original study plots are linked below and included unchanged in the offline bundle. Each online link points to a specific archived revision.
 
 | Stage | Plot | Local copy | Pinned source |
 |---|---|---|---|
 @@ORIGINALS@@
 
-The evidence snapshot is [`1f19f1cdb61127d0c3400d5ca8537aac9357c029`](@TREE@). This is the publication revision. The training host recorded base revision `d819ad21f3668017e7df97991b3f010ac0f527e5` with source-file hashes frozen in the individual matrices. Use those hashes to identify executed sources. The [B/C matrix](@BLOB@/osp_gpu/reports/stress_b_150m/protocol/matrix.json), [D matrix](@BLOB@/osp_gpu/reports/stress_d/protocol/matrix.json), [E design](@BLOB@/osp_gpu/RESEARCH_PLAN.md#stage-e), [150M E target record](@BLOB@/osp_gpu/reports/stress_e/150M/protocol/150M-Q.json) and [400M E matrix](@BLOB@/osp_gpu/reports/stress_e/400M/protocol/matrix.json) specify the configurations.
+The evidence snapshot is [`7c6b2b2d3e8378a7e852e5db320d61c3a13af425`](@TREE@). This is the publication revision. The training host recorded base revision `d819ad21f3668017e7df97991b3f010ac0f527e5` with source-file hashes frozen in the individual matrices. Use those hashes to identify executed sources. The [B/C matrix](@BLOB@/osp_gpu/reports/stress_b_150m/protocol/matrix.json), [D matrix](@BLOB@/osp_gpu/reports/stress_d/protocol/matrix.json), [E design](@BLOB@/osp_gpu/RESEARCH_PLAN.md#stage-e), [150M E target record](@BLOB@/osp_gpu/reports/stress_e/150M/protocol/150M-Q.json) and [400M E matrix](@BLOB@/osp_gpu/reports/stress_e/400M/protocol/matrix.json) specify the configurations.
 
-- **Primary reports.** [B, 150M](@BLOB@/osp_gpu/reports/stress_b_150m/README.md) · [C, 400M](@BLOB@/osp_gpu/reports/stress_c_400m/README.md) · [D, confirmation](@BLOB@/osp_gpu/reports/stress_d/README.md) · [Threshold analysis](@BLOB@/osp_gpu/reports/stress_study/README.md) · [E, available run reports](@TREE@/osp_gpu/reports/stress_e/150M/runs).
+- **Primary reports.** [B, 150M](@BLOB@/osp_gpu/reports/stress_b_150m/README.md) · [C, 400M](@BLOB@/osp_gpu/reports/stress_c_400m/README.md) · [D, confirmation](@BLOB@/osp_gpu/reports/stress_d/README.md) · [Threshold analysis](@BLOB@/osp_gpu/reports/stress_study/README.md) · [E, 150M](@BLOB@/osp_gpu/reports/stress_e/150M/README.md) · [E, individual runs](@TREE@/osp_gpu/reports/stress_e/150M/runs).
 - **Underlying outputs.** The source folders contain timestamped attempts, per-round logs, checkpoint manifests, rank and transport information, and TensorBoard events for [B](@TREE@/osp_gpu/reports/stress_b_150m/tensorboard), [C](@TREE@/osp_gpu/reports/stress_c_400m/tensorboard), [D](@TREE@/osp_gpu/reports/stress_d/tensorboard) and [E](@TREE@/osp_gpu/reports/stress_e/150M/tensorboard). Access to the source repository may be required.
 - **Offline data.** [Source checksums](data/provenance.json) · [All method profiles](data/profiles.json) · [Frozen targets](data/targets.json) · [B costs](data/B-to_q.csv) · [C costs](data/C-to_q.csv) · [Family comparisons](data/BC-family.csv) · [D endpoint scores](data/D-holdout.csv) · [D paired bounds](data/D-paired.csv) · [E target crossings](data/E-targets.csv).
-- **Reproduction.** The [extraction script](analysis/extract.py) checks exported observations and cumulative costs against the pinned run reports. The [comparison script](analysis/compare.py) recalculates crossings, all B/C budget picks, D paired bounds, reconstruction sensitivity, the joint cost test and E tables. The [figure script](analysis/figures.py) renders the six new PNGs. Existing B/C/D reports and their checksum manifests were checked separately. The review uses published measurements and does not rerun any model or access raw text.
+- **Reproduction.** The [extraction script](analysis/extract.py) checks exported observations and cumulative costs against the pinned run reports. The [comparison script](analysis/compare.py) recalculates crossings, all B/C budget picks, D paired bounds, reconstruction sensitivity, the joint cost test and E tables. The [figure script](analysis/figures.py) renders the seven new PNGs. Existing B/C/D and 150M E reports and their checksum manifests were checked separately. The review uses published measurements and does not rerun any model or access raw text.
 
 To reproduce the derived tables, figures and Markdown from this bundle, run the following commands in the extracted directory. The comparison and manuscript scripts use the Python standard library. The figure script was tested with Matplotlib 3.11.2 and NumPy 2.5.5. The optional HTML build uses Python-Markdown 3.11.3.
 
@@ -483,5 +566,5 @@ python analysis/manuscript.py
 python analysis/reader.py
 ```
 
-To re-extract the input tables and original figures, first run `python analysis/extract.py /path/to/diloco_research` with the pinned publication commit available in the repository. This optional step reads Git objects at that revision. The report deliberately freezes the last complete 150M coverage group available at the evidence cutoff. It makes no inference from a running job.
+To re-extract the input tables and original figures, first run `python analysis/extract.py /path/to/diloco_research` with the pinned publication commit available in the repository. This optional step reads Git objects at that revision. The evidence cutoff includes the complete 150M extension. No values are imputed for the 400M extension.
 

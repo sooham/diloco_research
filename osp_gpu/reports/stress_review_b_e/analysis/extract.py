@@ -4,7 +4,7 @@ Only archived reports are read. No model, GPU, live job, or holdout documents ar
 from pathlib import Path
 import csv, hashlib, io, json, os, subprocess, sys
 root=Path(__file__).resolve().parents[1]
-revision='1f19f1cdb61127d0c3400d5ca8537aac9357c029'
+revision='7c6b2b2d3e8378a7e852e5db320d61c3a13af425'
 repo=Path(sys.argv[1]).resolve()
 base='osp_gpu/reports/'
 folders={'B':'stress_b_150m','C':'stress_c_400m','D':'stress_d','E':'stress_e/150M'}
@@ -27,7 +27,15 @@ for d in ('data','original'):
 for stage,folder in folders.items():
     for plot in (('isoflops','isocommunication','isotokens') if stage in 'BC' else ('ratios','qualification','holdout') if stage=='D' else ()):
         (root/'original'/f'{stage}-{plot}.png').write_bytes(get(f'{folder}/plots/{plot}.png'))
-    if stage!='E':
+    if stage=='E':
+        (root/'data'/'E-diagnostics.csv').write_bytes(get(folder+'/diagnostics.csv'))
+        figures=load(folder+'/figures.json')
+        dump('E-figures.json',figures)
+        for title,filename,checksum in figures:
+            buf=get(f'{folder}/plots/{filename}')
+            assert hashlib.sha256(buf).hexdigest()==checksum
+            (root/'original'/('E-'+filename)).write_bytes(buf)
+    else:
         for file in (('budgets','endpoints','to_q','reference_loss','diagnostics') if stage in 'BC' else ('endpoints','ratios','paired','holdout')):
             (root/'data'/f'{stage}-{file}.csv').write_bytes(get(f'{folder}/{file}.csv'))
     for item in ('manifest','data'):
@@ -54,7 +62,7 @@ for s,folder in folders.items():
     if s=='D':
         cases=[(v['name'],v['slot'],int(v['seed'])) for v in readcsv(folder+'/endpoints.csv')]
     elif s=='E':
-        cases=[(f'E-150M-{i:02d}',f'E-150M-{i:02d}',101) for i in range(1,9)]
+        cases=[(f'E-150M-{i:02d}',f'E-150M-{i:02d}',101) for i in range(1,13)]
     else:
         cases=[(s+str(i),s+str(i),101) for i in range(1,12 if s=='B' else 10)]
     for name,slot,seed in cases:
