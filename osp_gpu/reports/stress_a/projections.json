@@ -1,0 +1,146 @@
+{
+  "A-150M-C4-p50": {
+    "local_seconds_per_step": 0.0815674993985643,
+    "peak_reserved": 8174698496,
+    "projected": {
+      "B7": {
+        "fits": true,
+        "seconds": 431.0083879843975
+      },
+      "B8": {
+        "fits": true,
+        "seconds": 420.461126515797
+      },
+      "B9": {
+        "fits": true,
+        "seconds": 415.18749578149675
+      }
+    },
+    "sync_seconds": 0.25112527306191623,
+    "warm_targets_per_second": 454011.3390642945
+  },
+  "A-150M-C4-p75": {
+    "local_seconds_per_step": 0.11183662250793229,
+    "peak_reserved": 11553210368,
+    "projected": {
+      "B4": {
+        "fits": true,
+        "seconds": 431.2264216713763
+      },
+      "B5": {
+        "fits": true,
+        "seconds": 424.63113501644693
+      },
+      "B6": {
+        "fits": true,
+        "seconds": 421.3334916889823
+      }
+    },
+    "sync_seconds": 0.20610270796654126,
+    "warm_targets_per_second": 401169.6713425209
+  },
+  "A-150M-D4-p100": {
+    "local_seconds_per_step": 0.14168885059189051,
+    "peak_reserved": 14271119360,
+    "projected": {
+      "B1": {
+        "fits": true,
+        "seconds": 377.91399196341325
+      },
+      "B2": {
+        "fits": true,
+        "seconds": 372.6104640438377
+      },
+      "B3": {
+        "fits": true,
+        "seconds": 369.9587000840499
+      }
+    },
+    "sync_seconds": 0.2209803299823155,
+    "warm_targets_per_second": 332781.65409356746
+  },
+  "A-150M-O-p50": {
+    "local_seconds_per_step": 0.07513039691063265,
+    "peak_reserved": 7438598144,
+    "projected": {
+      "B11": {
+        "fits": true,
+        "seconds": 804.4305325149713
+      }
+    },
+    "sync_seconds": 0.23964212966772416,
+    "warm_targets_per_second": 208201.1435762518
+  },
+  "A-150M-R-p100": {
+    "local_seconds_per_step": 0.2548439710711439,
+    "peak_reserved": 12383682560,
+    "projected": {
+      "B10": {
+        "fits": true,
+        "seconds": 700.6520079118975
+      }
+    },
+    "sync_seconds": 0.022933140009020764,
+    "warm_targets_per_second": 235930.16625868334
+  },
+  "A-400M-C4-p50": {
+    "local_seconds_per_step": 0.17509910134443393,
+    "peak_reserved": 10573840384,
+    "projected": {
+      "C7": {
+        "fits": true,
+        "seconds": 961.8777843965994
+      },
+      "C8": {
+        "fits": true,
+        "seconds": 933.9843503041969
+      },
+      "C9": {
+        "fits": true,
+        "seconds": 920.0376332579957
+      }
+    },
+    "sync_seconds": 0.6339416839182377,
+    "warm_targets_per_second": 196459.95426714755
+  },
+  "A-400M-C4-p75": {
+    "local_seconds_per_step": 0.24490363983204588,
+    "peak_reserved": 14428405760,
+    "projected": {
+      "C4": {
+        "fits": true,
+        "seconds": 929.7376039889641
+      },
+      "C5": {
+        "fits": true,
+        "seconds": 914.1361919559228
+      },
+      "C6": {
+        "fits": true,
+        "seconds": 906.3354859394021
+      }
+    },
+    "sync_seconds": 0.4875441260325412,
+    "warm_targets_per_second": 178674.60596843867
+  },
+  "A-400M-D4-p100": {
+    "local_seconds_per_step": 0.31330093388290453,
+    "peak_reserved": 18331205632,
+    "projected": {
+      "C1": {
+        "fits": true,
+        "seconds": 823.9859871755664
+      },
+      "C2": {
+        "fits": true,
+        "seconds": 811.0993142075215
+      },
+      "C3": {
+        "fits": true,
+        "seconds": 804.6559777234991
+      }
+    },
+    "sync_seconds": 0.5369447070018699,
+    "warm_targets_per_second": 146437.0181664955
+  }
+}
